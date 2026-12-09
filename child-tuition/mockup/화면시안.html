@@ -72,6 +72,7 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertic
 th{background:var(--head);white-space:nowrap}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 tr.click{cursor:pointer} tr.click:hover td{background:var(--accent-soft)}
+table.wide td{white-space:nowrap} table.wide td:last-child{white-space:normal;min-width:260px}
 tr.sum td{background:var(--head);font-weight:bold}
 .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;margin:1px 2px 1px 0;white-space:nowrap}
 .t-bad{background:var(--bad-soft);color:var(--bad)} .t-warn{background:var(--warn-soft);color:var(--warn)}
@@ -180,9 +181,12 @@ const go = k => `<button class="b sm" type="button" data-go="${k}">${STEPS.find(
 const gate = (msg, k) => `<div class="gate"><div class="notice">${msg}</div>${k ? go(k) : ''}</div>`;
 const sum = l => l.reduce((s, a) => s + a.pay, 0);
 
+const DEPT = ['산부인과','감염내과','마취통증의학과','재활의학과','소아청소년과','정형외과','영상의학과'];
+const extra = a => ({dept: DEPT[a.id % DEPT.length], rank: a.id % 3 ? '부교수' : '교수', sab: (a.org === '차의과학대학교' && a.id === 13 ? 'U' : 'P') + String(1000 + a.id * 37).slice(0, 4), kw: a.id === 13 ? '직원' : '교원', ap: `20${String(5 + a.id % 15).padStart(2, '0')}-03-01`, grade: a.kind === '대학생' ? 1 + a.id % 4 : 1 + a.id % 3, bank: '우리은행', acct: `1002-***-***${String(100 + a.id).slice(-3)}`, rc: a.id === 8 ? 'X' : 'O', fam: a.id === 13 ? 'X' : 'O', cum: a.kind === '대학생' ? a.id % 7 : '-'});
 function appTable(list, cols = 'full') {
-  return `<div class="scroll"><table><thead><tr><th>상태</th><th>소속</th><th>신청인</th><th>자녀</th><th>구분</th><th>학교</th><th class="n">신청금액</th><th class="n">실 지급(예정)</th>${cols === 'full' ? '<th>확인할 점</th>' : ''}</tr></thead><tbody>
-  ${list.map(a => `<tr class="click" data-app="${a.id}"><td>${pill(a)}</td><td>${esc(a.org)}</td><td>${esc(a.n)}</td><td>${esc(a.child)}</td><td>${a.kind === '대학생' ? '대' : '고'}</td><td>${esc(a.school)}</td><td class="n">${won(a.req)}</td><td class="n"><b>${won(a.pay)}</b></td>${cols === 'full' ? `<td>${tags(a, ['bad','warn','wait'])}</td>` : ''}</tr>`).join('')}
+  const ten = ap => { const y = 2026 - +ap.slice(0, 4); return `${y - (ap.slice(5, 7) > '09' ? 1 : 0)}년`; };
+  return `<div class="scroll"><table class="wide"><thead><tr><th>no.</th><th>상태</th><th>구분</th><th>소속</th><th>부서</th><th>직급</th><th>사번</th><th>성명</th><th>교원/직원</th><th>임용일자</th><th>근속</th><th>자녀성명</th><th>학교명</th><th>학년</th><th class="n">신청금액</th><th class="n">실 지급</th><th>은행·계좌</th><th>영수증</th><th>가족관계</th><th>누적</th>${cols === 'full' ? '<th>비고(확인할 점)</th>' : ''}</tr></thead><tbody>
+  ${list.map((a, i) => { const x = extra(a); return `<tr class="click" data-app="${a.id}"><td>${i + 1}</td><td>${pill(a)}</td><td>${a.kind}</td><td>${esc(a.org)}</td><td>${x.dept}</td><td>${x.rank}</td><td>${x.sab}</td><td>${esc(a.n)}</td><td>${x.kw}</td><td>${x.ap}</td><td>${ten(x.ap)}</td><td>${esc(a.child)}</td><td>${esc(a.school)}</td><td>${x.grade}</td><td class="n">${won(a.req)}</td><td class="n"><b>${won(a.pay)}</b></td><td>${x.bank} ${x.acct}</td><td>${x.rc}</td><td>${x.fam}</td><td>${x.cum}</td>${cols === 'full' ? `<td>${tags(a, ['bad','warn','wait','info'])}</td>` : ''}</tr>`; }).join('')}
   </tbody></table></div>`;
 }
 
@@ -205,7 +209,7 @@ ${memo('0 현황 (예전 "진행·마감" 탭 앞부분)', ['분기를 열면 �
 <div class="card"><h2>분기 정보</h2><div class="kv"><span>기준일</span><span>2026-09-01 (재직기간 계산 기준)</span><span>신청 마감일</span><span>2026-09-11</span><span>예산 잔액</span><span>설정한 배정액 기준으로 4 기안에서 표시</span></div></div>`;
 
 V.intake = () => `
-${memo('1 접수 (예전 "전체 신청내역")', ['<b>스캔 PDF를 올리면 앱 안의 Claude가 신청서·영수증·가족관계증명서를 읽어 1차로 정리합니다.</b> 엑셀(지원내역·스캔 추출 양식)도 그대로 받습니다. (PDF 읽기는 승인 여부 확인 중)', '읽은 결과는 바로 저장하지 않고 "읽은 결과 확인" 표에서 확인 필요 칸을 본 뒤 "신청 목록에 넣기"를 누릅니다.', '분기 정보(기준일·신청 마감일)를 여기서 고칩니다. "일괄 지급" 버튼은 3 검토·판정으로 옮겼습니다.', '목록은 전체 신청 확인용입니다. 줄을 누르면 한 명 상세 카드가 열립니다(어느 화면에서나 같음).'])}
+${memo('1 접수 (예전 "전체 신청내역")', ['<b>스캔 PDF를 올리면 앱 안의 Claude가 신청서·영수증·가족관계증명서를 읽어 1차로 정리합니다.</b> 엑셀(지원내역·스캔 추출 양식)도 그대로 받습니다. (PDF 읽기는 승인 여부 확인 중)', '읽은 결과는 바로 저장하지 않고 "읽은 결과 확인" 표에서 확인 필요 칸을 본 뒤 "신청 목록에 넣기"를 누릅니다.', '분기 정보(기준일·신청 마감일)를 여기서 고칩니다. "일괄 지급" 버튼은 3 검토·판정으로 옮겼습니다.', '목록은 전체 신청 확인용입니다. 줄을 누르면 한 명 상세 카드가 열립니다(어느 화면에서나 같음).', '<b>신청 목록 열은 지원내역 엑셀(3분기 양식)과 같은 순서입니다.</b> 신청금액과 실 지급 두 금액만 쓰고, 확인할 점은 비고 칸에 적습니다. 이 목록 그대로 붙임 엑셀로 내려받습니다.'])}
 ${countBar('1 접수 · 2 신청인 확인 · 3 검토·판정에 같은 숫자가 나옵니다')}
 <div class="grid2">
   <div class="card"><h2>신청 받기</h2><div class="row">
