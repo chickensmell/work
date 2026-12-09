@@ -92,6 +92,7 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--accent-soft)}
 .icard li{margin:2px 0}
 .li-bad{color:var(--bad)} .li-warn{color:var(--warn)} .li-info{color:var(--muted)}
 dialog.wide{max-width:1100px}
+.pdfp td{white-space:nowrap} .pdfp td:nth-child(6),.pdfp td:nth-child(8),.pdfp td:nth-child(9){white-space:normal;min-width:120px} .pdfp td:last-child{white-space:normal;min-width:260px} .pdfp .tag{white-space:normal}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:800px){.dgrid{grid-template-columns:1fr}}
 .dbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
@@ -124,6 +125,8 @@ tr.sub td{background:var(--head);font-weight:bold}
 <div id="toast"></div>
 
 <script>/*XLSX_LIB*/</script>
+<script>/*PDFJS_LIB*/</script>
+<script type="text/plain" id="pdfjsWorker">/*PDFJS_WORKER*/</script>
 <script>
 'use strict';
 // ===== 규정 기준 (교직원 자녀 학비보조에 관한 규정, 2024.12.26.)
@@ -370,7 +373,7 @@ function evaluate(q) {
     if (paid == null) add('warn', '영수증 금액 미입력');
     let pay = base == null ? 0 : Math.min(base, limit);
     if (req != null && pay > req) pay = req;
-    if (req != null && paid != null && req !== paid) add('warn', `신청서 금액(${won(req)})과 영수증 금액(${won(paid)}) 다름`);
+    if (req != null && paid != null && req !== paid) add('info', `신청서 금액(${won(req)})과 영수증 금액(${won(paid)}) 다름 → 실 지급액은 서류 기준`);
     else if (req != null && base != null && req > base) add('warn', `신청액이 실납부액보다 큼(${won(base)})`);
     if (a.judge === '지급' && s.confAt && a.judgedAt && s.confAt > a.judgedAt) add('warn', '판정 후 임용일 정정됨: 다시 확인');
     if (base != null && base > limit) add('info', `한도 적용(${won(limit)})`);
@@ -522,6 +525,7 @@ function vAll(v, q) {
   v.innerHTML = `${strip(q.apps, r)}<div class="card"><div class="row">
     <button class="b p" onclick="editApp()">+ 신청 입력</button>
     <label>엑셀 가져오기 (스캔 추출 파일·지원내역)<input type="file" id="impApps" accept=".xlsx,.xls"></label>
+    ${SAMPLE ? '<label>스캔 PDF 읽기 (Claude)<input type="file" id="impPdf" accept=".pdf,application/pdf" multiple></label>' : ''}
     <label>검색<input id="flt" value="${esc(filt)}" placeholder="성명·자녀·학교·사번"></label>
     <div class="flt">${fb(fKind, '', '전체', 'k')}${fb(fKind, '고등학생', '고등학생', 'k')}${fb(fKind, '대학생', '대학생', 'k')}</div>
     <div class="flt">${fb(fState, '', '모든 상태', 's')}${['오류', '확인 필요', '검토 대기', '지급', '보류', '제외'].map(t => fb(fState, t, t, 's')).join('')}</div>
@@ -536,6 +540,7 @@ function vAll(v, q) {
     </tbody></table></div>`;
   $('#flt').oninput = e => { filt = e.target.value; const p = e.target.selectionStart; render(); const f = $('#flt'); f.focus(); f.setSelectionRange(p, p); };
   $('#impApps').onchange = e => importApps(e.target.files[0]);
+  if ($('#impPdf')) $('#impPdf').onchange = e => { readPdfs([...e.target.files]); e.target.value = ''; };
   v.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { fKind = b.dataset.k; render(); });
   v.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { fState = b.dataset.s; render(); });
   v.querySelectorAll('[data-open]').forEach(tr => tr.onclick = () => showApp(tr.dataset.open));
@@ -637,6 +642,7 @@ function vApps(v, q) {
   v.innerHTML = `<div class="card"><div class="row">
     <button class="b p" onclick="editApp()">+ 신청 입력</button>
     <label>엑셀에서 가져오기 (지원내역 양식·스캔 추출 양식)<input type="file" id="impApps" accept=".xlsx,.xls"></label>
+    ${SAMPLE ? '<label>스캔 PDF 읽기 (Claude)<input type="file" id="impPdf" accept=".pdf,application/pdf" multiple></label>' : ''}
     <button class="b" onclick="exportImportTemplate()">스캔 추출 양식 내려받기</button>
     <label>검색<input id="flt" value="${esc(filt)}" placeholder="성명·사번·학교"></label>
     <span class="muted">${q.apps.length}건 · 노란 칸은 입력값, 점검은 저장 즉시 표시됩니다</span></div></div>
@@ -651,6 +657,7 @@ function vApps(v, q) {
     </tbody></table></div>`;
   $('#flt').oninput = e => { filt = e.target.value; const p = e.target.selectionStart; render(); const f = $('#flt'); f.focus(); f.setSelectionRange(p, p); };
   $('#impApps').onchange = e => importApps(e.target.files[0]);
+  if ($('#impPdf')) $('#impPdf').onchange = e => { readPdfs([...e.target.files]); e.target.value = ''; };
 }
 function editApp(id) {
   if (!guard()) return;
@@ -800,6 +807,131 @@ function exportImportTemplate() {
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '신청내역'); saveWb(wb, '자녀학비보조_스캔추출_양식.xlsx');
 }
 
+
+// ===== 스캔 PDF 읽기 (앱 안의 Claude가 쪽 그림을 읽음, 자료는 앱 밖 다른 곳으로 보내지 않음)
+let SAMPLE = null, PDF_CTL = null;
+function pdfLib() {
+  if (!window.pdfjsLib) throw new Error('PDF 읽기 도구를 불러오지 못했습니다.');
+  if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([$('#pdfjsWorker').textContent], {type: 'text/javascript'}));
+  return pdfjsLib;
+}
+async function pdfPages(file, longSide, onPage) {
+  const doc = await pdfLib().getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise; const out = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p); const v1 = page.getViewport({scale: 1});
+    const vp = page.getViewport({scale: longSide / Math.max(v1.width, v1.height)});
+    const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({canvasContext: ctx, viewport: vp}).promise;
+    out.push(await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85))); onPage && onPage(p, doc.numPages);
+  }
+  await doc.destroy(); return out;
+}
+function pdfPrompt(name, a, b, n) {
+  return `대학 총무팀의 교직원 자녀 학비보조 신청 스캔을 쪽마다 읽어 JSON으로 옮겨 주세요.
+첨부 이미지는 PDF "${name}"의 ${a}~${b}쪽(전체 ${n}쪽)이고, 이미지 순서가 곧 쪽 순서입니다(첫 이미지 = ${a}쪽).
+한 신청인 묶음은 보통 "직계자녀 학비보조 신청서" 다음에 영수증(납부확인서·납입증명서·송금증 등), 가족관계증명서·주민등록등본·병원 인사시스템 화면(가족사항)이 이어집니다.
+규칙:
+- 보이는 그대로만 적고 추측하지 마세요. 손글씨도 읽되, 확실하지 않은 값은 null로 두고 note에 적으세요.
+- 주민등록번호 뒷자리·사진 설명은 적지 마세요. 날짜는 YYYY-MM-DD, 금액은 숫자만.
+- type: 신청서 | 영수증 | 가족관계증명서 | 주민등록등본 | 인사화면 | 명단 | 기타
+JSON 하나만 답하세요:
+{"pages":[{"page":${a},"type":"신청서",
+ "form":{"workplace":"근무지","dept":"부서 및 소속","sabun":"사번 칸 그대로 또는 null","position":"직위","name":"신청인","hire_date":"입사일자","apply_date":"신청 날짜","signed":true,
+   "account":{"bank":"4-1 또는 4번 칸 은행","number":"계좌번호"} 또는 null,
+   "students":[{"name":"자녀","birth":"생년월일","school":"학교명","major":"학과","grade":"학년","term":"학기분/분기 칸 그대로","amount":신청금액,"kind":"고등학생|대학생"}]}},
+ {"page":${a + 1},"type":"영수증","receipt":{"student":"학생 이름","school":"발행 학교·기관","issuer_kind":"학교|학원|은행|기타","doc_kind":"영수증|납부확인서|납입증명서|청구서|송금증|기타","currency":"KRW|USD|…","paid_dates":["YYYY-MM-DD"],"term":"차수·학기 표기","items":[{"name":"수업료","amount":1683100}],"total":1783100,"scholarship":감면·장학금 또는 0}},
+ {"page":${a + 2},"type":"가족관계증명서","family":{"person":"본인 이름","members":["가족 이름"],"issued":"발급일"}},
+ {"page":${a + 3},"type":"인사화면","family":{"person":"성명","sabun":"사원번호","hire_date":"입사일자","members":["가족 이름"]}}],
+ "note":"전체에서 이상한 점 또는 null"}
+명단·기타 쪽은 {"page":n,"type":"명단"}만 적으세요.`;
+}
+const ORG_MAP = [[/분당/, '분당차병원'], [/강남/, '강남차병원'], [/일산/, '일산차병원'], [/구미/, '구미차병원']];
+const orgOf = w => (ORG_MAP.find(([re]) => re.test(w || '')) || [0, '차의과학대학교'])[1];
+function groupPages(pages, fileName) {
+  const groups = []; let g = null;
+  for (const p of pages.sort((x, y) => x.page - y.page)) {
+    if (p.type === '신청서' && p.form) { g = {file: fileName, pages: [p.page], form: p.form, receipts: [], family: []}; groups.push(g); continue; }
+    if (!g) continue; g.pages.push(p.page);
+    if (p.type === '영수증' && p.receipt) g.receipts.push({...p.receipt, page: p.page});
+    if (['가족관계증명서', '주민등록등본', '인사화면'].includes(p.type) && p.family) g.family.push({...p.family, type: p.type, page: p.page});
+  }
+  return groups;
+}
+function groupRows(groups, q) {
+  const head = ['구분', '소속', '부서', '직급', '교번/사번', '신청서 사번', '성명', '교원/직원', '임용일자', '자녀성명', '학교명', '학년', '신청금액', '영수증항목', '계좌구분', '은행', '계좌번호',
+    '신청서', '신청서확인란', '가족관계증명서', '납입영수증', '영수증형태', '국외', '접수일', '확인필요', '쪽'];
+  const base = new Date(q.base); const lo = new Date(base); lo.setMonth(lo.getMonth() - 3); const hi = new Date(base); hi.setMonth(hi.getMonth() + 3);
+  const nm = s => String(s || '').replace(/\s/g, '');
+  const rows = [];
+  for (const g of groups) {
+    const f = g.form || {}; const raw = String(f.sabun || '').trim(); const isP = /^P\d+$/i.test(raw);
+    for (const st of f.students || []) {
+      const chk = [];
+      if (!isP) chk.push(raw ? `신청서 사번 ${raw}(P 아님, 확인)` : '신청서에 사번 없음(확인)');
+      const kind = st.kind === '대학생' || /대학교|대학$|univ/i.test(st.school || '') && !/고/.test(st.school || '') ? '대학생' : '고등학생';
+      if (kind === '대학생' && ![1, 3].includes(q.q)) chk.push(`${q.q}분기 대학생 신청(원칙상 1·3분기)`);
+      const rc = g.receipts.filter(r => !r.student || nm(r.student).includes(nm(st.name)) || nm(st.name).includes(nm(r.student)) || g.form.students.length === 1);
+      const krw = rc.filter(r => !r.currency || r.currency === 'KRW');
+      if (!rc.length) chk.push('영수증 없음');
+      rc.forEach(r => {
+        if (r.doc_kind === '청구서') chk.push(`${r.page}쪽 영수증이 아닌 청구서(납부 확인)`);
+        if (r.issuer_kind === '학원') chk.push(`${r.page}쪽 발행처가 학원(${r.school || ''})`);
+        if (r.currency && r.currency !== 'KRW') chk.push(`${r.page}쪽 외화(${r.currency}) 납부, 환산 확인`);
+        (r.paid_dates || []).forEach(d => { const t = new Date(d); if (!isNaN(t) && (t < lo || t > hi)) chk.push(`${r.page}쪽 납부일 ${d}(이번 분기 납부인지 확인)`); });
+        if (r.scholarship) chk.push(`${r.page}쪽 장학금·감면 ${won(r.scholarship)}원`);
+      });
+      const famOk = g.family.some(x => (x.members || []).some(m => nm(m).includes(nm(st.name)) || nm(st.name).includes(nm(m))));
+      if (!g.family.length) chk.push('가족 증빙 없음'); else if (!famOk) chk.push('가족 증빙에 자녀 이름이 안 보임(확인)');
+      const items = krw.length ? krw.flatMap(r => (r.items || []).map(i => `${String(i.name).replace(/[:;]/g, ' ')}:${num(i.amount) || 0}`)).join('; ') : '';
+      const hosp = g.family.find(x => x.type === '인사화면' && x.sabun);
+      if (hosp && !raw) chk.push(`인사화면 사원번호 ${hosp.sabun}`);
+      const acc = f.account && f.account.number ? f.account : null;
+      rows.push([kind, orgOf(f.workplace), f.dept || '', f.position || '', isP ? raw.toUpperCase() : '', isP ? '' : raw || (hosp && hosp.sabun) || '', f.name || '', /교수|강사|교원/.test(f.position || '') || isP ? '교원' : (/^U/i.test(raw) ? '직원' : '교원'),
+        f.hire_date || '', st.name || '', st.school || '', st.grade || '', num(st.amount) || 0, items, acc ? '별도' : '급여', acc ? acc.bank || '' : '', acc ? acc.number || '' : '',
+        'O', f.signed === false ? 'X' : 'O', famOk ? 'O' : 'X', rc.some(r => r.doc_kind !== '청구서') ? 'O' : 'X', '원본', /[A-Za-z]/.test(st.school || '') || rc.some(r => r.currency && r.currency !== 'KRW') ? 'O' : '',
+        f.apply_date || '', [...new Set(chk)].join(' / '), `${g.file} ${Math.min(...g.pages)}~${Math.max(...g.pages)}쪽`]);
+    }
+  }
+  return {head: head.map(h => h.replace(/\s/g, '')), rows};
+}
+async function readPdfs(files) {
+  if (!files.length || !guard()) return; const q = Q();
+  if (!SAMPLE) { alertBox('PDF 읽기는 Claude 앱 안에서만 됩니다.'); return; }
+  PDF_CTL = new AbortController();
+  const status = m => openDlg(`<h3>스캔 PDF 읽는 중</h3><p>${esc(m)}</p><p class="muted">쪽 수가 많으면 몇 분 걸립니다. 창을 닫지 마세요.</p><div class="row"><button class="b" onclick="PDF_CTL.abort()">그만 읽기</button></div>`);
+  const groups = []; const notes = [];
+  try {
+    const lim = await SAMPLE.limits().catch(() => null); const max = Math.max(1, Math.min(8, (lim && lim.images && lim.images.maxCount) || 8));
+    for (const file of files) {
+      const blobs = await pdfPages(file, 1600, (p, n) => status(`${file.name}: 쪽 그림 만드는 중 ${p}/${n}`));
+      const pages = [];
+      for (let a = 1; a <= blobs.length; a += max) {
+        const b = Math.min(blobs.length, a + max - 1); status(`${file.name}: Claude가 읽는 중 ${a}~${b} / ${blobs.length}쪽`);
+        const r = await SAMPLE.json(pdfPrompt(file.name, a, b, blobs.length), {images: blobs.slice(a - 1, b), modelTier: 'complex', signal: PDF_CTL.signal});
+        if (r && Array.isArray(r.pages)) pages.push(...r.pages); if (r && r.note) notes.push(`${file.name} ${a}~${b}쪽: ${r.note}`);
+      }
+      groups.push(...groupPages(pages, file.name));
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') { alertBox('읽기를 멈췄습니다.'); return; }
+    alertBox(e && e.code === 'not_granted' ? 'Claude 사용을 허락하지 않아 읽지 못했습니다.' : e && e.code === 'rate_limited' ? '잠시 뒤 다시 시도해 주세요(사용량 제한).' : '읽지 못했습니다: ' + ((e && e.message) || e)); return;
+  }
+  const {head, rows} = groupRows(groups, q);
+  if (!rows.length) { alertBox('신청서를 찾지 못했습니다. 스캔 상태를 확인해 주세요.'); return; }
+  const H = n => head.indexOf(n);
+  openDlg(`<h3>읽은 결과 확인 · ${rows.length}건 (신청인 ${new Set(rows.map(r => r[H('성명')])).size}명)</h3>
+    <p class="muted">아직 저장하지 않았습니다. 확인 필요 칸을 원본과 대조한 뒤 "신청 목록에 넣기"를 누르세요. 넣은 뒤에도 한 건씩 고칠 수 있습니다.</p>
+    <div class="scroll" style="max-height:60vh"><table class="pdfp"><thead><tr><th>쪽</th><th>구분</th><th>소속</th><th>성명</th><th>신청서 사번</th><th>자녀·학교·학년</th><th class="n">신청금액</th><th>영수증 항목</th><th>서류</th><th>확인 필요</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r[H('쪽')])}</td><td>${esc(r[H('구분')])}</td><td>${esc(r[H('소속')])}</td><td>${esc(r[H('성명')])}<br><span class="muted">${esc(r[H('직급')])}</span></td><td>${esc(r[H('교번/사번')] || r[H('신청서사번')] || '없음')}</td>
+      <td>${esc(r[H('자녀성명')])} · ${esc(r[H('학교명')])} ${esc(r[H('학년')])}</td><td class="n">${won(r[H('신청금액')])}</td><td>${esc(r[H('영수증항목')])}</td>
+      <td>영수증 ${esc(r[H('납입영수증')])} · 가족 ${esc(r[H('가족관계증명서')])}${r[H('계좌구분')] === '별도' ? ' · 신청서 계좌' : ''}</td><td>${r[H('확인필요')] ? `<span class="tag t-warn">${esc(r[H('확인필요')])}</span>` : '<span class="tag t-ok">없음</span>'}</td></tr>`).join('')}
+    </tbody></table></div>${notes.length ? `<p class="muted">Claude 메모: ${esc(notes.join(' / '))}</p>` : ''}
+    <div class="row" style="margin-top:12px"><button class="b p" id="pdfok">신청 목록에 넣기 (${rows.length}건)</button><button class="b" onclick="closeDlg()">취소</button></div>`);
+  $('#dlg').classList.add('wide');
+  $('#pdfok').onclick = () => { $('#dlg').classList.remove('wide'); importRows(head, rows, n => `${n}건을 넣었습니다. 확인 필요 메모는 검토·판정에서 주황 표시로 보입니다.`); };
+}
+
 const isGyobun = x => /^[PU]\d{3,}$/i.test(String(x).trim());
 function resolveSab(raw, name, org) {
   raw = String(raw || '').trim(); name = String(name || '').trim();
@@ -832,7 +964,12 @@ const col = (head, ...names) => { for (const n of names) { let i = head.indexOf(
 async function importApps(file) {
   if (!file || !guard()) return;
   try {
-    const {head, rows} = sheetRows(await readBook(file)); const q = Q();
+    const {head, rows} = sheetRows(await readBook(file)); importRows(head, rows);
+  } catch (e) { alertBox(e.message); }
+}
+function importRows(head, rows, doneMsg) {
+  try {
+    const q = Q();
     const c = k => col(head, ...k);
     const I = {kind: c(['구분']), org: c(['소속']), dept: c(['부서']), rank: c(['직급']), sab: c(['교번/사번', '교번']), formSab: c(['신청서사번']), name: c(['성명']), kind2: c(['교원/직원']),
       bojik: c(['보직구분']), apply: c(['임용일자']), child: c(['자녀성명']), school: c(['학교명']), grade: c(['학년']), amt: c(['한화', '신청금액', '금액']),
@@ -881,7 +1018,7 @@ async function importApps(file) {
         judge: /불가|제외/.test(String(r[0])) ? '제외' : '', reason: /불가|제외/.test(String(r[0])) ? `${String(r[0]).trim()}: ${String(r[I.bojik] || '').trim()}` : '', received: has('recv') ? ymd(r[I.recv]) : ''});
       n++;
     }
-    save(); render(); alertBox(`${n}건을 가져왔습니다. ${has('items') ? '영수증 항목과 확인필요 메모를 함께 불러왔습니다. 검토·판정 탭에서 주황 표시를 원본과 대조해 주세요.' : '서류는 엑셀의 O/X 값으로, 영수증 금액은 신청액으로 채웠으니 원본과 대조해 주세요.'}`);
+    save(); render(); alertBox(doneMsg ? doneMsg(n) : `${n}건을 가져왔습니다. ${has('items') ? '영수증 항목과 확인필요 메모를 함께 불러왔습니다. 검토·판정 탭에서 주황 표시를 원본과 대조해 주세요.' : '서류는 엑셀의 O/X 값으로, 영수증 금액은 신청액으로 채웠으니 원본과 대조해 주세요.'}`);
   } catch (e) { alertBox(e.message); }
 }
 
@@ -1184,7 +1321,7 @@ window.addEventListener('beforeunload', e => { if (REMOTE ? unsynced : dirty) { 
 (async () => {
   let db = null;
   if (window.claude && window.claude.use) {
-    try { [db, DL] = await Promise.all([window.claude.use('db').catch(() => null), window.claude.use('downloads').catch(() => null)]); } catch (e) { db = null; }
+    try { [db, DL, SAMPLE] = await Promise.all([window.claude.use('db').catch(() => null), window.claude.use('downloads').catch(() => null), window.claude.use('sample').catch(() => null)]); } catch (e) { db = null; }
   }
   if (db) {
     REMOTE = db;
