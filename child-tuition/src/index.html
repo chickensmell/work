@@ -975,7 +975,10 @@ const col = (head, ...names) => { for (const n of names) { let i = head.indexOf(
 async function importApps(file) {
   if (!file || !guard()) return;
   try {
-    const {head, rows} = sheetRows(await readBook(file)); importRows(head, rows);
+    const wb = await readBook(file);
+    // 누적표(이전 지원기록)를 여기로 올린 경우 명부의 이전 지원기록으로 불러옴
+    if (wb.SheetNames.some(n => XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, defval: ''}).slice(0, 10).some(r => r.some(c => /기준일/.test(String(c))) && r.some(c => /교직원명/.test(String(c)))))) { await importHist(file); return; }
+    const {head, rows} = sheetRows(wb); importRows(head, rows);
   } catch (e) { alertBox(e.message); }
 }
 function importRows(head, rows, doneMsg) {
@@ -1029,6 +1032,7 @@ function importRows(head, rows, doneMsg) {
         judge: /불가|제외/.test(String(r[0])) ? '제외' : '', reason: /불가|제외/.test(String(r[0])) ? `${String(r[0]).trim()}: ${String(r[I.bojik] || '').trim()}` : '', received: has('recv') ? ymd(r[I.recv]) : ''});
       n++;
     }
+    if (!n && !doneMsg) { alertBox('가져올 신청 건이 없습니다(0건). 분기 지원내역 양식(구분·성명·자녀성명·학교명 열)이 맞는지 확인하세요. 누적표는 명부 탭의 "이전 지원기록"에서 불러옵니다.'); return; }
     save(); render(); alertBox(doneMsg ? doneMsg(n) : `${n}건을 가져왔습니다. ${has('items') ? '영수증 항목과 확인필요 메모를 함께 불러왔습니다. 검토·판정 탭에서 주황 표시를 원본과 대조해 주세요.' : '서류는 엑셀의 O/X 값으로, 영수증 금액은 신청액으로 채웠으니 원본과 대조해 주세요.'}`);
   } catch (e) { alertBox(e.message); }
 }
@@ -1331,7 +1335,7 @@ async function importHist(file) {
       const c = DB.children[k] || (DB.children[k] = {sab, name: k.slice(sab.length + 1), base: 0});
       if (c.base !== v || c.baseQ !== nextQ) ch++; c.base = v; c.baseQ = nextQ; c.note = '이전 지원기록에서 ' + file.name; }
     save(); render();
-    alertBox(`이전 지원기록 ${n.toLocaleString()}건을 불러왔습니다(~${last}). 명부에 있는 사람의 대학 누적학기 시작값 ${ch}건을 이 기록으로 맞췄습니다.`);
+    alertBox(`이전 지원기록 ${n.toLocaleString()}건을 불러왔습니다(~${last}). ${ch ? `명부에 있는 사람의 대학 누적학기 시작값 ${ch}건을 이 기록으로 맞췄습니다.` : '명부의 대학 누적학기는 바뀐 것이 없습니다(이미 같거나, 명부에 그 사번의 대학생 자녀가 없음).'} 누적내역은 명부 탭에서 내려받을 수 있습니다.`);
   } catch (e) { alertBox(e.message); }
 }
 function exportHist() {
