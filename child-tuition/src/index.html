@@ -92,7 +92,7 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--accent-soft)}
 .icard li{margin:2px 0}
 .li-bad{color:var(--bad)} .li-warn{color:var(--warn)} .li-info{color:var(--muted)}
 dialog.wide{max-width:1100px}
-.pdfp td{white-space:nowrap} .pdfp td:nth-child(6),.pdfp td:nth-child(8),.pdfp td:nth-child(9){white-space:normal;min-width:120px} .pdfp td:last-child{white-space:normal;min-width:260px} .pdfp .tag{white-space:normal}
+.pdfp td{white-space:nowrap} .pdfp td:nth-child(6),.pdfp td:nth-child(9),.pdfp td:nth-child(10){white-space:normal;min-width:120px} .pdfp td:last-child{white-space:normal;min-width:260px} .pdfp .tag{white-space:normal}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:800px){.dgrid{grid-template-columns:1fr}}
 .dbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
@@ -302,7 +302,7 @@ function confirmPlace(s) {
 }
 
 // ===== 누적학기
-function priorSem(key, qid) {
+function priorSemOld(key, qid) {
   const c = DB.children[key]; if (!c) return 0;
   const cur = DB.quarters[qid];
   let n = c.base || 0;
@@ -314,8 +314,49 @@ function priorSem(key, qid) {
   }
   return n;
 }
+// 이전 지원기록(DB.hist)이 있으면: 기록 + 기록 이후 프로그램에서 마감한 분기의 지급분으로 셈
+// 기록 행 찾기: 사번이 같은 행, 또는 사번이 비어 있는 행 중 교직원명이 같은 행
+let HC = null;  // 캐시 {rows, lastQ}
+function histIdx() {
+  const rows = histRows(); if (!rows.length) return null;
+  if (HC && HC.n === rows.length && HC.ref === DB.hist) return HC;
+  const bySab = {}, byName = {}; let lastQ = 0;
+  for (const r of rows) { lastQ = Math.max(lastQ, qOfBase(r[0])); if (r[9]) continue; (r[1] ? (bySab[r[1]] = bySab[r[1]] || []) : (byName[r[2]] = byName[r[2]] || [])).push(r); }
+  return HC = {n: rows.length, ref: DB.hist, bySab, byName, lastQ};
+}
+const normKid = n => String(n || '').replace(/\s/g, '');
+// 신청인(사번·이름)의 자녀별 횟수 {자녀: {u, h}} (이번 분기 전까지)
+function kidCounts(sab, name, qid) {
+  const H = histIdx(); const out = {};
+  const add = (child, kind) => { const k = normKid(child) || '(자녀 이름 없음)'; const o = out[k] = out[k] || {name: child || '(자녀 이름 없음)', u: 0, h: 0}; if (kind === '대학교' || kind === '대학생') o.u++; else o.h++; };
+  const cur = DB.quarters[qid]; const curK = cur ? cur.year * 10 + cur.q : 99999;
+  if (H) {
+    const rows = [...(sab && H.bySab[sab] || []), ...(name && H.byName[name] || [])];
+    for (const r of rows) if (qOfBase(r[0]) < curK) add(r[3], r[5]);
+  }
+  const from = H ? H.lastQ : 0;
+  for (const q of Object.values(DB.quarters)) {
+    const k = q.year * 10 + q.q; if (q.id === qid || !q.closed || k <= from || k >= curK) continue;
+    for (const a of q.apps) if (a.sab === sab && a.judge === '지급') add(a.child, a.kind);
+  }
+  return out;
+}
+const staffName = sab => (DB.staff[sab] || {}).name || '';
+function priorSem(key, qid) {
+  if (!histIdx()) return priorSemOld(key, qid);
+  const sab = key.split('|')[0], child = key.slice(sab.length + 1);
+  const c = kidCounts(sab, staffName(sab), qid)[normKid(child)]; return c ? c.u : 0;
+}
 function staffPriorSem(sab, qid) {
-  let n = 0; for (const k in DB.children) if (DB.children[k].sab === sab) n += priorSem(k, qid); return n;
+  if (!histIdx()) { let n = 0; for (const k in DB.children) if (DB.children[k].sab === sab) n += priorSemOld(k, qid); return n; }
+  return Object.values(kidCounts(sab, staffName(sab), qid)).reduce((t, c) => t + c.u, 0);
+}
+// 화면·붙임용 문구: 대학생은 "14회", 고등학생은 "고 n회"; 비고용 자녀별 내역 "유지승 8회, 유현승 6회"
+function countText(a, qid) {
+  const kc = kidCounts(a.sab, staffName(a.sab) || a.name, qid); const me = kc[normKid(a.child)] || {u: 0, h: 0};
+  if (a.kind === '대학생') { const tot = Object.values(kc).reduce((t, c) => t + c.u, 0); const kids = Object.values(kc).filter(c => c.u);
+    return {cell: tot, text: `대학 ${tot}회`, note: kids.length > 1 || (kids.length && normKid(kids[0].name) !== normKid(a.child)) ? kids.map(c => `${c.name} ${c.u}회`).join(', ') : ''}; }
+  return {cell: '-', text: `고교 ${me.h}회`, note: ''};
 }
 function lastAccount(sab, qid) {
   const cur = DB.quarters[qid]; let best = null;
@@ -534,11 +575,11 @@ function vAll(v, q) {
     <button class="b" id="autoj2">오류·확인 없는 건 일괄 "지급"</button>
     <button class="b" onclick="exportImportTemplate()">빈 추출 양식</button></div>
     <p class="muted" style="margin:8px 0 0">줄을 누르면 한 사람의 신청 내용을 모두 볼 수 있습니다. ${rows.length}건 표시</p></div>
-    <div class="card scroll"><table><thead><tr><th>no.</th><th>상태</th><th>소속</th><th>신청인</th><th>자녀</th><th>학교</th><th class="n">신청금액</th><th class="n">실 지급(예정)</th><th>확인할 점</th></tr></thead><tbody>
+    <div class="card scroll"><table><thead><tr><th>no.</th><th>상태</th><th>소속</th><th>신청인</th><th>자녀</th><th>학교</th><th class="n">신청금액</th><th class="n">실 지급(예정)</th><th>지원 횟수</th><th>확인할 점</th></tr></thead><tbody>
     ${rows.map((a, i) => { const s = DB.staff[a.sab] || {}; const x = r.get(a.id); return `<tr class="click ${a.judge === '제외' ? 'excluded' : ''}" data-open="${a.id}">
       <td>${i + 1}</td><td class="keep">${pill(a, x)}</td><td>${esc(s.org)}</td><td><b>${esc(s.name)}</b></td>
       <td>${esc(a.child)} <span class="muted">${a.kind === '고등학생' ? '고' : '대'}</span></td><td>${esc(a.school)}${a.foreign ? ' <span class="tag t-info">국외</span>' : ''}</td>
-      <td class="n">${won(a.amount)}</td><td class="n"><b>${won(x.payable)}</b></td><td class="keep">${issueCount(x)}</td></tr>`; }).join('')}
+      <td class="n">${won(a.amount)}</td><td class="n"><b>${won(x.payable)}</b></td><td class="nw">${(c => esc(c.text) + (c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ''))(countText(a, q.id))}</td><td class="keep">${issueCount(x)}</td></tr>`; }).join('')}
     </tbody></table></div>`;
   $('#flt').oninput = e => { filt = e.target.value; const p = e.target.selectionStart; render(); const f = $('#flt'); f.focus(); f.setSelectionRange(p, p); };
   $('#impApps').onchange = e => importApps(e.target.files[0]);
@@ -590,14 +631,14 @@ function vOrg(v, q) {
     return l.map((a, i) => { const s = DB.staff[a.sab] || {}; const x = r.get(a.id); const ac = acctOf(a); return `<tr class="click ${a.judge === '제외' ? 'excluded' : ''}" data-open="${a.id}">
       <td>${i + 1}</td><td class="keep">${pill(a, x)}</td><td>${esc(s.dept)}</td><td><b>${esc(s.name)}</b><br><span class="muted">${esc(a.sab)}</span></td><td class="nw">${x.months != null ? ym(x.months) : '<span class="muted">미확인</span>'}</td>
       <td>${esc(a.child)}</td><td>${esc(a.school)} ${a.grade ? esc(a.grade) + '학년' : ''}</td><td class="n">${won(a.amount)}</td><td class="n"><b>${won(x.payable)}</b></td>
-      <td>${esc(bankStd(ac.bank))}<br><span class="muted">${esc(ac.acct)}</span></td><td class="nw">${a.kind === '대학생' ? staffPriorSem(a.sab, q.id) + '회' : '-'}</td></tr>`; }).join('')
+      <td>${esc(bankStd(ac.bank))}<br><span class="muted">${esc(ac.acct)}</span></td><td class="nw">${esc(countText(a, q.id).text)}</td></tr>`; }).join('')
       + `<tr class="sub"><td colspan="7">${k} 소계 ${n}명</td><td></td><td class="n">${won(p)}</td><td colspan="2"></td></tr>`; };
   v.innerHTML = `<div class="card"><h2>${qLabel(q)} 기관별 합계 <span class="muted" style="font-weight:normal;font-size:12px">(제외 건 빼고, 실 지급 예정 기준)</span></h2>
     <table><thead><tr><th>기관</th><th class="n">고등학생</th><th class="n">금액</th><th class="n">대학생</th><th class="n">금액</th><th class="n">합계</th><th class="n">금액</th></tr></thead><tbody>
     ${ov.map(([o, h, u, t]) => `<tr class="click" data-org="${esc(o)}"><td><b>${esc(o)}</b></td><td class="n">${h[0]}</td><td class="n">${won(h[1])}</td><td class="n">${u[0]}</td><td class="n">${won(u[1])}</td><td class="n">${t[0]}</td><td class="n"><b>${won(t[1])}</b></td></tr>`).join('')}
     <tr class="sub"><td>합계</td><td class="n">${T[0][0]}</td><td class="n">${won(T[0][1])}</td><td class="n">${T[1][0]}</td><td class="n">${won(T[1][1])}</td><td class="n">${T[2][0]}</td><td class="n">${won(T[2][1])}</td></tr></tbody></table></div>
     <div class="card"><div class="flt" style="margin-bottom:10px">${orgs.map(o => `<button class="${o === fOrg ? 'on' : ''}" data-org="${esc(o)}">${esc(o)} ${q.apps.filter(a => ((DB.staff[a.sab] || {}).org || '기타') === o).length}</button>`).join('')}</div>
-    <div class="scroll"><table><thead><tr><th>no.</th><th>상태</th><th>부서</th><th>신청인</th><th>근속</th><th>자녀</th><th>학교·학년</th><th class="n">신청금액</th><th class="n">실 지급(예정)</th><th>지급 계좌</th><th>대학 누적</th></tr></thead><tbody>
+    <div class="scroll"><table><thead><tr><th>no.</th><th>상태</th><th>부서</th><th>신청인</th><th>근속</th><th>자녀</th><th>학교·학년</th><th class="n">신청금액</th><th class="n">실 지급(예정)</th><th>지급 계좌</th><th>지원 횟수(전분기까지)</th></tr></thead><tbody>
     ${sec('고등학생')}${sec('대학생')}</tbody></table></div></div>`;
   v.querySelectorAll('[data-org]').forEach(b => b.onclick = () => { fOrg = b.dataset.org; render(); });
   v.querySelectorAll('[data-open]').forEach(tr => tr.onclick = () => showApp(tr.dataset.open));
@@ -621,7 +662,7 @@ function showApp(id) {
         ['확인 임용일', s.confDate ? `${esc(s.confDate)} <span class="muted">${esc(s.confBy || '')}</span>` : '<span class="tag t-warn">미확인</span>'], ['신청서 입사일', esc(s.applyDate)], ['근속(기준일)', x.months != null ? `${ym(x.months)} <span class="muted">(${q.base})</span>` : ''],
         ['지원 가능 자녀', x.maxKids == null ? '' : x.maxKids + '명']])}</div>
       <div class="dbox"><h4>자녀·학교</h4>${kv([['자녀', `<b>${esc(a.child)}</b>`], ['구분', esc(a.kind)], ['학교', esc(a.school) + (a.foreign ? ' <span class="tag t-info">국외</span>' : '')], ['학년', esc(a.grade)], ['접수일', esc(a.received)]])}
-        ${a.kind === '대학생' ? `<br><h4>대학 누적 (이번 분기 전)</h4>${kv([['신청인 합계', `<b>${staffPriorSem(a.sab, q.id)}회</b>${cap ? ` / 총 ${cap}학기` : ''}`], ['자녀별', kids.map(([k, c]) => `${esc(c.name)} ${priorSem(k, q.id)}회`).join(', ')]])}` : ''}</div>
+        ${a.kind === '대학생' ? `<br><h4>대학 누적 (이번 분기 전)</h4>${kv([['신청인 합계', `<b>${staffPriorSem(a.sab, q.id)}회</b>${cap ? ` / 총 ${cap}학기` : ''}`], ['자녀별', Object.values(kidCounts(a.sab, s.name, q.id)).filter(c => c.u).map(c => `${esc(c.name)} ${c.u}회`).join(', ')]])}` : `<br><h4>고교 지원 (이번 분기 전)</h4>${kv([['이 자녀', `<b>${(kidCounts(a.sab, s.name, q.id)[normKid(a.child)] || {h: 0}).h}회</b>`]])}`}</div>
       <div class="dbox"><h4>금액</h4><div class="row" style="gap:24px"><div><span class="muted">신청금액</span><div class="big">${won(a.amount) || '-'}</div></div><div><span class="muted">실 지급(예정)</span><div class="big" style="color:var(--accent)">${won(x.payable)}</div></div></div>
         <p class="muted" style="margin:6px 0">${esc(gapNote(a, x)) || '신청금액대로 지급'}</p>${items}
         ${x.other ? `<p>장학금·타기관 지원 차감: ${won(x.other)}원</p>` : ''}<p class="muted">한도 ${won(x.limit)}원</p></div>
@@ -933,9 +974,9 @@ async function readPdfs(files) {
   const H = n => head.indexOf(n);
   openDlg(`<h3>읽은 결과 확인 · ${rows.length}건 (신청인 ${new Set(rows.map(r => r[H('성명')])).size}명)</h3>
     <p class="muted">아직 저장하지 않았습니다. 확인 필요 칸을 원본과 대조한 뒤 "신청 목록에 넣기"를 누르세요. 넣은 뒤에도 한 건씩 고칠 수 있습니다.</p>
-    <div class="scroll" style="max-height:60vh"><table class="pdfp"><thead><tr><th>쪽</th><th>구분</th><th>소속</th><th>성명</th><th>신청서 사번</th><th>자녀·학교·학년</th><th class="n">신청금액</th><th>영수증 항목</th><th>서류</th><th>확인 필요</th></tr></thead><tbody>
+    <div class="scroll" style="max-height:60vh"><table class="pdfp"><thead><tr><th>쪽</th><th>구분</th><th>소속</th><th>성명</th><th>신청서 사번</th><th>자녀·학교·학년</th><th class="n">신청금액</th><th>지원 횟수<br>(전분기까지)</th><th>영수증 항목</th><th>서류</th><th>확인 필요</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td>${esc(r[H('쪽')])}</td><td>${esc(r[H('구분')])}</td><td>${esc(r[H('소속')])}</td><td>${esc(r[H('성명')])}<br><span class="muted">${esc(r[H('직급')])}</span></td><td>${esc(r[H('교번/사번')] || r[H('신청서사번')] || '없음')}</td>
-      <td>${esc(r[H('자녀성명')])} · ${esc(r[H('학교명')])} ${esc(r[H('학년')])}</td><td class="n">${won(r[H('신청금액')])}</td><td>${esc(r[H('영수증항목')])}</td>
+      <td>${esc(r[H('자녀성명')])} · ${esc(r[H('학교명')])} ${esc(r[H('학년')])}</td><td class="n">${won(r[H('신청금액')])}</td><td>${(c => esc(c.text) + (c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ''))(countText({sab: r[H('교번/사번')], name: r[H('성명')], child: r[H('자녀성명')], kind: r[H('구분')]}, q.id))}</td><td>${esc(r[H('영수증항목')])}</td>
       <td>영수증 ${esc(r[H('납입영수증')])} · 가족 ${esc(r[H('가족관계증명서')])}${r[H('계좌구분')] === '별도' ? ' · 신청서 계좌' : ''}</td><td>${r[H('확인필요')] ? `<span class="tag t-warn">${esc(r[H('확인필요')])}</span>` : '<span class="tag t-ok">없음</span>'}</td></tr>`).join('')}
     </tbody></table></div>${notes.length ? `<p class="muted">Claude 메모: ${esc(notes.join(' / '))}</p>` : ''}
     <div class="row" style="margin-top:12px"><button class="b p" id="pdfok">신청 목록에 넣기 (${rows.length}건)</button><button class="b" onclick="closeDlg()">취소</button></div>`);
@@ -1221,7 +1262,7 @@ function exportList() {
   const {q, r} = payRows(); const head = ['no.', '구분', '소속', '부서', '직급', '교번/사번', '성명', '교원/직원', '보직구분', '임용일자', '기준일', '근속년수', '자녀성명', '학교명', '학년', '신청금액', '영수증 인정금액', '실 지급금액', '차액(신청-실지급)', '차이 사유', '은행', '계좌번호', '납입영수증', '가족관계증명서', '누적 신청횟수(~전분기)', '판정', '비고'];
   const rows = q.apps.map((a, i) => { const s = DB.staff[a.sab] || {}; const x = r.get(a.id);
     return [i + 1, a.kind, s.org, s.dept, s.rank, a.sab, s.name, s.kind, s.bojik || '', s.confDate || '', q.base, ym(x.months), a.child, a.school, a.grade, num(a.amount) ?? '', x.paid ?? '', a.judge === '지급' ? x.pay : 0, x.req != null ? x.req - (a.judge === '지급' ? x.pay : 0) : '', gapNote(a, x),
-      bankStd(acctOf(a).bank), acctOf(a).acct, a.docs?.receipt ? 'O' : 'X', a.docs?.family ? 'O' : 'X', a.kind === '대학생' ? staffPriorSem(a.sab, q.id) : '-', a.judge + (a.exception ? '(예외)' : ''), a.reason || '']; });
+      bankStd(acctOf(a).bank), acctOf(a).acct, a.docs?.receipt ? 'O' : 'X', a.docs?.family ? 'O' : 'X', countText(a, q.id).cell, a.judge + (a.exception ? '(예외)' : ''), [countText(a, q.id).note, a.reason || ''].filter(Boolean).join(' / ')]; });
   const pl = q.apps.filter(a => a.judge === '지급');
   const foot = ['', '', '', '', '', '', '합계', '', '', '', '', '', '', '', '', pl.reduce((s, a) => s + (num(a.amount) || 0), 0), '', pl.reduce((s, a) => s + r.get(a.id).pay, 0), '', '지급 판정 건 기준'];
   const ws = XLSX.utils.aoa_to_sheet([[`${q.year}학년도 자녀학비 보조금 신청(${q.year}년 ${q.q}분기)`], [], head, ...rows, foot]);
