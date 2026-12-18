@@ -320,18 +320,27 @@ let HC = null;  // 캐시 {rows, lastQ}
 function histIdx() {
   const rows = histRows(); if (!rows.length) return null;
   if (HC && HC.n === rows.length && HC.ref === DB.hist) return HC;
-  const bySab = {}, byName = {}; let lastQ = 0;
-  for (const r of rows) { lastQ = Math.max(lastQ, qOfBase(r[0])); if (r[9]) continue; (r[1] ? (bySab[r[1]] = bySab[r[1]] || []) : (byName[r[2]] = byName[r[2]] || [])).push(r); }
-  return HC = {n: rows.length, ref: DB.hist, bySab, byName, lastQ};
+  const bySab = {}, byName = {}, byNameAll = {}, sabsOf = {}; let lastQ = 0;
+  for (const r of rows) { lastQ = Math.max(lastQ, qOfBase(r[0])); if (r[9]) continue; const nm = normKid(r[2]);
+    (r[1] ? (bySab[r[1]] = bySab[r[1]] || []) : (byName[nm] = byName[nm] || [])).push(r);
+    (byNameAll[nm] = byNameAll[nm] || []).push(r); if (r[1]) (sabsOf[nm] = sabsOf[nm] || new Set()).add(r[1]); }
+  return HC = {n: rows.length, ref: DB.hist, bySab, byName, byNameAll, sabsOf, lastQ};
 }
 const normKid = n => String(n || '').replace(/\s/g, '');
 // 신청인(사번·이름)의 자녀별 횟수 {자녀: {u, h}} (이번 분기 전까지)
-function kidCounts(sab, name, qid) {
+function kidCounts(sab, name, qid, kidHint) {
   const H = histIdx(); const out = {};
   const add = (child, kind) => { const k = normKid(child) || '(자녀 이름 없음)'; const o = out[k] = out[k] || {name: child || '(자녀 이름 없음)', u: 0, h: 0}; if (kind === '대학교' || kind === '대학생') o.u++; else o.h++; };
   const cur = DB.quarters[qid]; const curK = cur ? cur.year * 10 + cur.q : 99999;
   if (H) {
-    const rows = [...(sab && H.bySab[sab] || []), ...(name && H.byName[name] || [])];
+    const nm = normKid(name); let rows;
+    if (sab && H.bySab[sab]) rows = [...H.bySab[sab], ...(nm && H.byName[nm] || [])];
+    else if (nm) {
+      // 사번으로 못 찾으면 이름으로: 같은 이름에 사번이 둘 이상(동명이인)이면 자녀 이름이 겹치는 쪽만
+      const ss = [...(H.sabsOf[nm] || [])];
+      rows = ss.length > 1 && kidHint ? H.byNameAll[nm].filter(r => !r[1] || H.bySab[r[1]].some(x => normKid(x[3]) === normKid(kidHint))) : (H.byNameAll[nm] || []);
+      if (ss.length > 1) Object.defineProperty(out, '_ambig', {value: `동명이인 ${ss.join('·')}`, enumerable: false});
+    } else rows = [];
     for (const r of rows) if (qOfBase(r[0]) < curK) add(r[3], r[5]);
   }
   const from = H ? H.lastQ : 0;
@@ -353,10 +362,10 @@ function staffPriorSem(sab, qid) {
 }
 // 화면·붙임용 문구: 대학생은 "14회", 고등학생은 "고 n회"; 비고용 자녀별 내역 "유지승 8회, 유현승 6회"
 function countText(a, qid) {
-  const kc = kidCounts(a.sab, staffName(a.sab) || a.name, qid); const me = kc[normKid(a.child)] || {u: 0, h: 0};
+  const kc = kidCounts(a.sab, staffName(a.sab) || a.name, qid, a.child); const amb = kc._ambig; const me = kc[normKid(a.child)] || {u: 0, h: 0};
   if (a.kind === '대학생') { const tot = Object.values(kc).reduce((t, c) => t + c.u, 0); const kids = Object.values(kc).filter(c => c.u);
-    return {cell: tot, text: `대학 ${tot}회`, note: kids.length > 1 || (kids.length && normKid(kids[0].name) !== normKid(a.child)) ? kids.map(c => `${c.name} ${c.u}회`).join(', ') : ''}; }
-  return {cell: '-', text: `고교 ${me.h}회`, note: ''};
+    return {cell: tot, text: `대학 ${tot}회`, note: [kids.length > 1 || (kids.length && normKid(kids[0].name) !== normKid(a.child)) ? kids.map(c => `${c.name} ${c.u}회`).join(', ') : '', amb ? amb + ' 확인' : ''].filter(Boolean).join(' / ')}; }
+  return {cell: '-', text: `고교 ${me.h}회`, note: amb ? amb + ' 확인' : ''};
 }
 function lastAccount(sab, qid) {
   const cur = DB.quarters[qid]; let best = null;
