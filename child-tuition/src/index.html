@@ -146,10 +146,10 @@ const KEY = 'child-tuition-v1';
 // Claude 앱에서 열면 앱 저장소(db)에, 파일로 열면 이 브라우저(localStorage)에 저장한다.
 let DB;
 function blank() {
-  return {ver: 1, staff: {}, children: {}, quarters: {}, cur: null,
+  return {ver: 1, staff: {}, children: {}, quarters: {}, hist: {}, cur: null,
     settings: {orgs: ORGS_DEFAULT.slice(), bankAlias: Object.assign({}, BANK_ALIAS), budget: {}}};
 }
-function fixDB() { if (!DB.settings) DB.settings = blank().settings; for (const k of ['staff', 'children', 'quarters']) if (!DB[k]) DB[k] = {}; }
+function fixDB() { if (!DB.settings) DB.settings = blank().settings; for (const k of ['staff', 'children', 'quarters', 'hist']) if (!DB[k]) DB[k] = {}; }
 let REMOTE = null;      // Claude 앱 저장소(db). null이면 브라우저 저장 모드
 let DL = null;          // Claude 앱 파일 내려받기
 function load() {
@@ -167,8 +167,8 @@ function save() {
 }
 
 // --- 앱 저장소: 자료를 문서 단위로 나눠 저장(바뀐 문서만 다시 씀)
-// meta/main(설정·현재 분기), staff/교번, children/교번|자녀, quarters/분기(신청 건 제외), apps/분기_신청id
-const COLS = ['meta', 'staff', 'children', 'quarters', 'apps'];
+// meta/main(설정·현재 분기), staff/교번, children/교번|자녀, quarters/분기(신청 건 제외), apps/분기_신청id, hist/년도(이전 지원기록)
+const COLS = ['meta', 'staff', 'children', 'quarters', 'apps', 'hist'];
 const encId = k => String(k).replace(/[^A-Za-z0-9_-]/g, c => '~' + c.charCodeAt(0).toString(16) + '.');
 let synced = new Map();  // 문서 경로 -> 마지막으로 저장소와 맞춘 내용(JSON 문자열)
 function shards(d) {
@@ -176,6 +176,7 @@ function shards(d) {
   m.set('meta/main', {j: JSON.stringify({ver: d.ver, cur: d.cur, settings: d.settings, savedAt: d.savedAt})});
   for (const [k, v] of Object.entries(d.staff)) m.set('staff/' + encId(k), {k, j: JSON.stringify(v)});
   for (const [k, v] of Object.entries(d.children)) m.set('children/' + encId(k), {k, j: JSON.stringify(v)});
+  for (const [k, v] of Object.entries(d.hist || {})) m.set('hist/' + encId(k), {k, j: JSON.stringify(v)});
   for (const [k, q] of Object.entries(d.quarters)) {
     const {apps, ...rest} = q; const ids = (apps || []).map(a => a.id);
     m.set('quarters/' + encId(k), {k, j: JSON.stringify({...rest, appIds: ids})});
@@ -191,6 +192,7 @@ async function loadRemote() {
   if (meta) { Object.assign(d, JSON.parse(meta.b.j)); nm.set('meta/main', meta.b.j); }
   for (const x of got.staff) { d.staff[x.b.k] = JSON.parse(x.b.j); nm.set('staff/' + x.id, x.b.j); }
   for (const x of got.children) { d.children[x.b.k] = JSON.parse(x.b.j); nm.set('children/' + x.id, x.b.j); }
+  for (const x of got.hist || []) { d.hist[x.b.k] = JSON.parse(x.b.j); nm.set('hist/' + x.id, x.b.j); }
   const appsBy = {};
   for (const x of got.apps) { (appsBy[x.b.q] = appsBy[x.b.q] || {})[x.b.k] = JSON.parse(x.b.j); nm.set('apps/' + x.id, x.b.j); }
   for (const x of got.quarters) {
@@ -1249,6 +1251,9 @@ function vStaff(v) {
   const qid = DB.cur;
   v.innerHTML = `<div class="card"><div class="row"><label>검색<input id="sf" value="${esc(sfilt)}"></label><label>급여계좌 엑셀 불러오기 (사번·은행·계좌번호 열)<input type="file" id="impPay" accept=".xlsx,.xls"></label>
   <span class="muted">${Object.keys(DB.staff).length}명 · 자녀 ${Object.keys(DB.children).length}명 · 누적학기는 마감된 분기 기준</span></div></div>
+  <div class="card"><h2>이전 지원기록 (누적내역)</h2><p class="muted">${histInfo()}</p>
+  <div class="row"><label>누적표 엑셀 불러오기 (기준일·사번·교직원명·자녀명·구분 열)<input type="file" id="impHist" accept=".xlsx,.xls"></label>
+  <button class="b p" id="expHist">누적내역 엑셀 내려받기</button></div></div>
   <div class="card scroll"><table><thead><tr><th>사번</th><th>성명</th><th>소속·부서</th><th>교원/직원</th><th>보직</th><th>확인 임용일</th><th>확인처</th><th>상태</th><th>급여계좌</th><th>자녀(대학 누적학기)</th></tr></thead><tbody>
   ${list.map(s => `<tr><td>${esc(s.sab)}${(s.hospNos || []).length ? `<br><span class="muted">병원 ${esc(s.hospNos.join(', '))}</span>` : ''}</td><td>${esc(s.name)}</td><td>${esc(s.org)} ${esc(s.dept)}</td><td>${esc(s.kind)}</td><td>${esc(s.bojik)}</td>
     <td>${esc(s.confDate || '미확인')}</td><td>${esc(s.confBy || '')}</td><td>${esc(s.status || '재직')}</td>
@@ -1257,6 +1262,8 @@ function vStaff(v) {
   </tbody></table></div>`;
   $('#sf').oninput = e => { sfilt = e.target.value; const p = e.target.selectionStart; render(); const f = $('#sf'); f.focus(); f.setSelectionRange(p, p); };
   $('#impPay').onchange = e => importPayroll(e.target.files[0]);
+  $('#impHist').onchange = e => importHist(e.target.files[0]);
+  $('#expHist').onclick = () => exportHist();
   v.querySelectorAll('[data-pay]').forEach(el => el.onclick = e => { e.preventDefault(); const s = DB.staff[el.dataset.pay];
     openDlg(`<h3>${esc(s.name)} 급여계좌</h3><div class="row"><label>은행<input id="pb" list="bl2" value="${esc(s.payBank)}"><datalist id="bl2">${BANKS.map(b => `<option>${esc(b)}</option>`).join('')}</datalist></label><label>계좌번호<input id="pa" value="${esc(s.payAcct)}"></label>
       <button class="b p" id="pok">저장</button><button class="b" onclick="closeDlg()">취소</button></div>`);
@@ -1281,6 +1288,78 @@ async function importPayroll(file) {
       s.payBank = String(r[iB] || '').trim(); s.payAcct = acct; s.paySrc = file.name; n++; }
     save(); render(); alertBox(`명부에 있는 ${n}명의 급여계좌를 반영했습니다.${ch ? ` 기존과 달라진 사람 ${ch}명.` : ''}`);
   } catch (e) { alertBox(e.message); }
+}
+
+// ----- 이전 지원기록(누적내역)
+// DB.hist[년도] = [[기준일, 사번, 교직원명, 자녀명, 학교명, 구분(고등학교/대학교), 지급액, 비고, 사번 근거, 제외(1/0)], ...]
+const HIST_EXCL = /지급\s*X|반환/i;
+function histRows() { return Object.keys(DB.hist || {}).sort().flatMap(y => DB.hist[y]); }
+function histLast() { let m = ''; for (const r of histRows()) if (r[0] > m) m = r[0]; return m; }
+const qOfBase = b => { const mo = +String(b).slice(5, 7); return +String(b).slice(0, 4) * 10 + ({3: 1, 6: 2, 9: 3, 12: 4}[mo] || Math.ceil(mo / 3)); };
+function histInfo() {
+  const rows = histRows(); if (!rows.length) return '아직 불러온 기록이 없습니다. 누적표 엑셀(개인별 시트)을 불러오면, 내려받을 때 이 기록에 프로그램에서 마감한 분기의 지급분을 더해 줍니다.';
+  return `${rows.length.toLocaleString()}건 · ${rows[0] ? histRows().reduce((a, r) => r[0] < a ? r[0] : a, '9999')  : ''} ~ ${histLast()} · 사번 있는 건 ${rows.filter(r => r[1]).length.toLocaleString()}건. 비고에 "지급X"·"반환"이 있는 건은 횟수에서 뺍니다.`;
+}
+async function importHist(file) {
+  if (!file) return;
+  try {
+    const wb = await readBook(file); let head, rows;
+    for (const n of wb.SheetNames) { const rr = XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, raw: false, defval: ''});
+      const hi = rr.findIndex(r => r.some(c => /기준일/.test(String(c))) && r.some(c => /교직원명/.test(String(c))) && r.some(c => /자녀명/.test(String(c))));
+      if (hi >= 0) { head = rr[hi].map(h => String(h).replace(/\s/g, '')); rows = rr.slice(hi + 1); break; } }
+    if (!head) throw new Error('"기준일"·"교직원명"·"자녀명" 열이 있는 시트를 찾지 못했습니다.');
+    const ix = re => head.findIndex(h => re.test(h));
+    const iB = ix(/^기준일/), iS = ix(/^사번/), iE = ix(/교직원명/), iC = ix(/자녀명/), iSc = ix(/학교명/), iK = ix(/^구분/), iA = ix(/지급액/), iN = ix(/^비고/), iH = ix(/사번근거/), iX = ix(/누적계산/);
+    const out = {}; let n = 0;
+    for (const r of rows) {
+      const base = String(r[iB] || '').trim().replace(/\./g, '-').slice(0, 10); const emp = String(r[iE] || '').trim();
+      if (!/^\d{4}-\d{2}/.test(base) || !emp) continue;
+      const kind = /대/.test(String(r[iK] || '')) ? '대학교' : /고/.test(String(r[iK] || '')) ? '고등학교' : '';
+      const note = iN >= 0 ? String(r[iN] || '').trim() : '';
+      const ex = HIST_EXCL.test(note) || (iX >= 0 && /제외/.test(String(r[iX] || ''))) ? 1 : 0;
+      (out[base.slice(0, 4)] = out[base.slice(0, 4)] || []).push([base, iS >= 0 ? String(r[iS] || '').trim() : '', emp, String(r[iC] || '').trim(), iSc >= 0 ? String(r[iSc] || '').trim() : '',
+        kind, num(r[iA]) || 0, note, iH >= 0 ? String(r[iH] || '').trim() : '', ex]); n++;
+    }
+    if (!n) throw new Error('읽을 기록이 없습니다.');
+    if (histRows().length && !(await ask(`이미 불러온 이전 기록 ${histRows().length.toLocaleString()}건을 이 파일의 ${n.toLocaleString()}건으로 바꿀까요?`))) return;
+    DB.hist = out;
+    // 명부에 있는 사람의 대학 누적 시작값을 이 기록으로 맞춤(기록 마지막 분기 다음부터 프로그램 마감분을 더함)
+    const last = histLast(), nextQ = (() => { const k = qOfBase(last); return k % 10 === 4 ? k + 7 : k + 1; })();
+    const cnt = {}; for (const r of histRows()) if (r[1] && r[5] === '대학교' && !r[9]) { const k = childKey(r[1], r[3]); cnt[k] = (cnt[k] || 0) + 1; }
+    let ch = 0;
+    for (const [k, v] of Object.entries(cnt)) { const sab = k.split('|')[0]; if (!DB.staff[sab]) continue;
+      const c = DB.children[k] || (DB.children[k] = {sab, name: k.slice(sab.length + 1), base: 0});
+      if (c.base !== v || c.baseQ !== nextQ) ch++; c.base = v; c.baseQ = nextQ; c.note = '이전 지원기록에서 ' + file.name; }
+    save(); render();
+    alertBox(`이전 지원기록 ${n.toLocaleString()}건을 불러왔습니다(~${last}). 명부에 있는 사람의 대학 누적학기 시작값 ${ch}건을 이 기록으로 맞췄습니다.`);
+  } catch (e) { alertBox(e.message); }
+}
+function exportHist() {
+  const rows = histRows().map(r => r.slice());
+  const lastQ = rows.length ? qOfBase(histLast()) : 0;
+  // 프로그램에서 마감한 분기 중 이전 기록 이후 분기의 지급 건을 더함
+  for (const q of Object.values(DB.quarters).sort((a, b) => (a.year * 10 + a.q) - (b.year * 10 + b.q))) {
+    if (!q.closed || q.year * 10 + q.q <= lastQ) continue;
+    for (const a of q.apps) if (a.judge === '지급') { const s = DB.staff[a.sab] || {}; const x = (evaluate(q).get(a.id) || {});
+      rows.push([q.base, a.sab, s.name || a.name || '', a.child, a.school || '', a.kind === '대학생' ? '대학교' : '고등학교', x.pay || num(a.amount) || 0, '', `프로그램 ${q.year}-${q.q}분기`, 0]); }
+  }
+  if (!rows.length) { alertBox('내려받을 기록이 없습니다. 누적표 엑셀을 먼저 불러오거나 분기를 마감하세요.'); return; }
+  rows.sort((a, b) => a[0].localeCompare(b[0]) || a[2].localeCompare(b[2]));
+  const head1 = ['년도', '분기', '기준일', '사번', '교직원명', '자녀명', '학교명', '구분', '지급액', '비고', '사번 근거', '누적 계산'];
+  const sh1 = [head1, ...rows.map(r => { const k = qOfBase(r[0]); return [Math.floor(k / 10), k % 10, r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9] ? '횟수 제외' : '']; })];
+  const g = new Map(), tot = {};
+  for (const r of rows) { if (r[9]) continue; const who = r[1] || '(' + r[2] + ')'; const k = who + '\u0001' + r[2] + '\u0001' + r[3];
+    const d = g.get(k) || {sab: r[1], emp: r[2], child: r[3], h: 0, u: 0, last: 0}; if (r[5] === '대학교') { d.u++; tot[who + r[2]] = (tot[who + r[2]] || 0) + 1; } else d.h++;
+    d.last = Math.max(d.last, qOfBase(r[0])); g.set(k, d); }
+  const list = [...g.values()].sort((a, b) => (!a.sab - !b.sab) || (a.sab || a.emp).localeCompare(b.sab || b.emp) || a.child.localeCompare(b.child));
+  const sh2 = [['사번', '교직원명', '자녀명', '고등학교 횟수', '대학교 횟수', '신청인 대학 합계', '마지막 지급'],
+    ...list.map(d => [d.sab, d.emp, d.child, d.h, d.u, tot[(d.sab || '(' + d.emp + ')') + d.emp] || 0, `${Math.floor(d.last / 10)}-${d.last % 10}분기`])];
+  const wb = XLSX.utils.book_new();
+  const w1 = XLSX.utils.aoa_to_sheet(sh1); w1['!cols'] = [6, 5, 11, 9, 10, 12, 34, 9, 11, 24, 16, 10].map(w => ({wch: w}));
+  const w2 = XLSX.utils.aoa_to_sheet(sh2); w2['!cols'] = [9, 10, 12, 12, 12, 14, 13].map(w => ({wch: w}));
+  XLSX.utils.book_append_sheet(wb, w2, '사람별 누적'); XLSX.utils.book_append_sheet(wb, w1, '개인별');
+  const endQ = Math.max(lastQ, ...rows.map(r => qOfBase(r[0])));
+  saveWb(wb, `자녀학비 누적내역(~${Math.floor(endQ / 10)}-${endQ % 10}분기).xlsx`);
 }
 
 // ----- 설정·백업
