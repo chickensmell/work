@@ -1296,7 +1296,7 @@ function exportQ3() {
   const prev = q.q === 1 ? `${q.year - 1}년 4분기` : `${q.year}년 ${q.q - 1}분기`;
   const H = ['no.', '구분', '소속', '부서', '직급', '교번/사번', '성명', '교원\n/직원', '보직구분', '임용일자', '기준일', '근속년수', '자녀성명', '학교명', '학년', '한화', '은행', '계좌번호', '납입영수증', '가족관계\n증명서', `누적\n신청횟수\n(~${prev})`, '비고'];
   const st = a => DB.staff[a.sab] || {};
-  const sortK = (a, b) => ko(st(a).org, st(b).org) || (a.kind === b.kind ? 0 : a.kind === '고등학생' ? -1 : 1) || ko(st(a).dept, st(b).dept) || ko(st(a).name, st(b).name) || ko(a.child, b.child);
+  const sortK = (a, b) => ko(st(a).org, st(b).org) || ko(st(a).name, st(b).name) || ko(a.child, b.child);
   const pay = q.apps.filter(a => a.judge !== '제외').sort(sortK), no = q.apps.filter(a => a.judge === '제외').sort(sortK);
   const dt = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : (v || ''); };
   const line = (a, rowNo, first) => { const s = st(a), x = r.get(a.id), c = countText(a, q.id), ac = acctOf(a);
