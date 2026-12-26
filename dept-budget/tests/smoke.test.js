@@ -233,6 +233,23 @@ const ok = (cond, msg) => { console.log((cond ? '  통과 ' : '  실패 ') + msg
   ok(await p.evaluate(() => pendingFor(cyc(), 1, settleIssues(cyc()))) === 745300, '같은 증빙이 두 번 걸리면 큰 금액으로 한 번만 뺌');
   ok((await p.textContent('#main')).includes('정산서 ↔ 영수증 금액 대조'), '대조표 표시');
 
+  console.log('5-3. 부서별로 물어볼 것');
+  await p.evaluate(() => {
+    const rc = (page, o) => ({page, kind: '현금영수증', date: '2026-12-22', amount: 180000, biz_id: '12****0000', proof: '지출증빙', approval: 'Q' + page, merchant: '○○마트', readable: 'ok', ...o});
+    ST.reads[`${cyc().id}_k9`] = {name: 'k9.pdf', key: 'k9', no: 9, pages: 3, at: '2026-12-20', data: {sheet: {dept: '도서관', paid: 240000, settled: 260000, items: [{no: 1, date: '2026-12-23', desc: '다과', amount: 180000}, {no: 2, date: '2026-12-22', desc: '식사', amount: 80000}]}, receipts: [rc(2, {readable: 'partial'}), rc(3, {amount: 80000, readable: 'partial', note: '영수증 승인금액은 50,000(공급가액)'})]}};
+    render();
+  });
+  const a9 = await p.textContent('#ask-9');
+  ok(a9.includes('정산서 2026-12-23 ↔ 영수증 2026-12-22') && a9.includes('결제 80,000원 ↔ 현금영수증 승인 50,000원'), '날짜 다름·승인금액 다름이 부서 목록에 나옴');
+  ok(a9.includes('영수증 2장 중 2장이 흐리거나'), '흐린 영수증 많은 부서 → 선명도 요청 문구');
+  await p.uncheck('[data-clear="9"]'); ok(!(await p.textContent('#ask-9')).includes('흐리거나'), '선명도 요청 빼기');
+  await p.selectOption('#askUnit', '9'); await p.fill('#askNew', '원본 확인 요청'); await p.click('[data-act="addAsk"]');
+  ok((await p.textContent('#ask-9')).includes('3. 원본 확인 요청'), '직접 적은 것 추가');
+  await p.check('[data-asked="9"]'); ok(await p.evaluate(() => !!cyc().asked[9]), '연락함 기록');
+  const k9 = await p.evaluate(() => settleIssues(cyc()).find(i => i.no === 9 && i.t.includes('날짜 다름')).key);
+  await p.click(`[data-decs="${k9}"][data-v="ok"]`); ok(!(await p.textContent('#ask-9')).includes('↔ 영수증 2026-12-22'), '이상 없음 → 부서 목록에서도 빠짐');
+  await p.evaluate(() => { delete ST.reads[`${cyc().id}_k9`]; render(); });
+
   console.log('6. 명단 엑셀 내보내기 → 다시 읽기');
   const back = await p.evaluate(() => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, rosterSheet(cyc(), cyc().people, true), 'x'); const out = XLSX.write(wb, {bookType: 'xlsx', type: 'array'}); const r = readRoster(new Uint8Array(out)); return {u: r.units.length, p: r.people.length, sum: totalOf(r.people), cur: totalOf(cyc().people.filter(x => amt(x) > 0)), holder: r.units[3].holder, bank: r.units[3].bank}; });
   ok(back.sum === back.cur, `내보낸 명단 합계 = 현재 명단 (${back.sum} / ${back.cur})`);

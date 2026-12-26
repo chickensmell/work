@@ -341,7 +341,7 @@ function saveRosterFile(c, withUsed) {
 }
 
 // ================= 화면 상태
-const UI = {tab: 'pay', open: {roster: true, resol: false, notice: false, change: false, files: true, match: true, resol2: true, report: false}, edit: null, form: {kind: '입사'}, msg: null, issueFilter: 'open'};
+const UI = {tab: 'pay', open: {roster: true, resol: false, notice: false, change: false, files: true, ask: true, match: true, resol2: true, report: false}, edit: null, form: {kind: '입사'}, msg: null, issueFilter: 'open'};
 const F = [];   // 이번 화면에서 올린 정산 PDF {key, name, bytes, pages, text1, status, err, ms}
 const pageImg = {};
 let ctl = null, running = false;
@@ -897,6 +897,7 @@ function matchReceipts(r) {
   return {rows, extra: [...left], R};
 }
 
+const approvedOf = x => { const m = String(x.note || '').match(/승인\s*금액[^\d]{0,6}([\d,]{3,})/); return m ? num(m[1]) : null; };   // 판독 메모에 따로 적힌 승인금액
 function settleIssues(c) {
   const out = [], from = periodFrom(c), to = periodTo(c), rs = readsOf(c), appr = {}, kw = ST.meta.kw || [];
   for (const r of rs) for (const x of r.data.receipts || []) if (x.approval) (appr[String(x.approval).replace(/\s/g, '')] ||= []).push({r, x});
@@ -928,7 +929,8 @@ function settleIssues(c) {
       for (const i of m.extra) { const x = m.R[i]; add(no, 'warn', '정산서에 없는 영수증', `${x.page}쪽 · ${x.date || '날짜?'} ${x.merchant || ''} ${won(x.amount)}원`, r.docId, `${x.page}/${x.amount}`, {page: x.page}); }
     }
     // 영수증 한 장에 걸린 것은 카드 하나로 모음
-    const seen = {};
+    const seen = {}, rowOf = {};
+    if (s && (s.items || []).length) for (const row of matchReceipts(r).rows) if (!row.dateOk) row.rs.forEach(i => { rowOf[i] = row.it; });
     R.forEach((x, idx) => {
       const where = `${x.page}쪽 · ${x.date || '날짜?'} ${x.merchant || ''} ${won(x.amount)}원`, p = [], put = (lv, t, d) => p.push({lv, t, d});
       const bm = bizMatch(x);
@@ -940,13 +942,15 @@ function settleIssues(c) {
         if (x.readable === 'unreadable' || num(x.amount) == null || !x.date || (x.readable === 'partial' && bm === null)) put('warn', '영수증이 잘 안 보임', '홈택스 매입 내역 대조');
       }
       if (x.date && (x.date < from || x.date > to)) put('bad', '정산 기간 밖 영수증');
+      if (rowOf[idx]) put('warn', '정산서와 영수증 날짜 다름', `정산서 ${rowOf[idx].date} ↔ 영수증 ${x.date}`);
+      const ap = approvedOf(x); if (ap != null && ap !== num(x.amount)) put('warn', '승인금액과 결제금액 다름', `결제 ${won(x.amount)}원 ↔ 현금영수증 승인 ${won(ap)}원`);
       const hit = kwHit(kw, `${x.items || ''} ${x.sheet_desc || ''} ${x.merchant || ''}`); if (hit) put('warn', `내역 확인: ${hit}`, x.items);
       const dup = x.approval && appr[String(x.approval).replace(/\s/g, '')];
       if (dup && dup.length > 1) put('warn', '승인번호 중복', `승인번호 ${x.approval} · 같은 번호: ${dup.filter(d => d.x !== x).map(d => (c.units.find(u => u.no === d.r.no)?.dept || d.r.name) + ' ' + d.x.page + '쪽').join(', ')}`);
       const base = `${x.page}/${num(x.amount)}`; seen[base] = (seen[base] || 0) + 1;
       if (!p.length) return;
       const bad = p.filter(q => q.lv === 'bad').map(q => q.t);
-      out.push({key: hash(`${r.docId}|영수증|${base}/${seen[base]}`), old: hash(`${no}|지출증빙 표시 없음|${r.docId}|${x.page}|${where}`), no, lv: bad.length ? 'bad' : 'warn', t: p.map(q => q.t).join(' · '), bad, d: [where, ...p.map(q => q.d).filter(Boolean), x.note].filter(Boolean).join(' · '), file: r.docId, page: x.page, ref: `${r.docId}:r${idx}`, money: num(x.amount) || 0});
+      out.push({key: hash(`${r.docId}|영수증|${base}/${seen[base]}`), old: hash(`${no}|지출증빙 표시 없음|${r.docId}|${x.page}|${where}`), no, lv: bad.length ? 'bad' : 'warn', t: p.map(q => q.t).join(' · '), bad, ask: [where, ...p.map(q => q.d).filter(q => /↔/.test(q || ''))].join(' · '), d: [where, ...p.map(q => q.d).filter(Boolean), x.note].filter(Boolean).join(' · '), file: r.docId, page: x.page, ref: `${r.docId}:r${idx}`, money: num(x.amount) || 0});
     });
   }
   const subs = submitted(c);
@@ -978,6 +982,47 @@ function setDec(c, key, patch) {
 function pendingFor(c, no, iss) {
   const m = {}; for (const i of iss) if (i.no === no && i.ref && !isDoneIss(c, i)) m[i.ref] = Math.max(m[i.ref] || 0, i.money);
   return Math.min(usedFor(c, no) || 0, Object.values(m).reduce((a, b) => a + b, 0));
+}
+
+// ================= 부서별로 물어볼 것 (남은 "확인할 것" + 직접 적은 것 + 영수증 선명도 요청)
+const ASK = [
+  [/소득공제/, '소득공제용으로 발행된 것으로 보입니다. 지출증빙용으로 다시 발행하여 제출해 주시기 바랍니다.'],
+  [/승인금액과/, '결제금액과 현금영수증 승인금액이 다릅니다. 어느 금액이 맞는지 확인 부탁드립니다.'],
+  [/영수증 금액 다름/, '정산서 금액과 영수증 금액이 다릅니다. 맞는 금액을 확인 부탁드립니다.'],
+  [/날짜 다름/, '정산서 일자와 영수증 날짜가 다릅니다. 맞는 날짜를 확인 부탁드립니다.'],
+  [/기간 밖/, '사용기간에 들어가지 않는 날짜로 보입니다. 날짜를 확인 부탁드립니다.'],
+  [/증빙 사진 없음|맞는 영수증 없음/, '해당 영수증이 확인되지 않습니다. 영수증을 제출해 주시기 바랍니다.'],
+  [/번호/, '학교 사업자번호가 확인되지 않습니다. 번호가 보이는 영수증으로 다시 제출해 주시기 바랍니다.'],
+  [/지출증빙 표시/, '"지출증빙" 표시가 확인되지 않습니다. 표시가 보이는 영수증으로 다시 제출해 주시기 바랍니다.'],
+  [/잘 안 보임/, '내용이 잘 보이지 않습니다. 선명한 영수증으로 다시 제출해 주시기 바랍니다.'],
+  [/비고란/, '정산서 비고란에 함께 정산하는 부서명을 모두 적어 주시기 바랍니다.'],
+  [/적음/, '사용액이 지급액보다 적습니다. 추가 사용 내역이 있는지 확인 부탁드립니다.'],
+];
+function askText(i) {
+  const head = i.ask || i.d, t = i.t.includes('승인번호 중복') ? '같은 승인번호의 영수증이 두 번 제출되었습니다. 확인 부탁드립니다.' : ASK.filter(([re]) => re.test(i.t)).map(a => a[1]).slice(0, 2).join(' ');
+  return `${head}: ${t || i.t + ' 확인 부탁드립니다.'}`;
+}
+// 흐린 영수증이 3장 이상이거나 절반 이상이면 선명도 요청 대상(담당자가 넣고 뺄 수 있음: c.clear[순번])
+function blurOf(c, no) {
+  const R = readsOf(c).filter(r => r.no === no).flatMap(r => r.data.receipts || []), n = R.filter(x => x.readable && x.readable !== 'ok').length;
+  const auto = n >= 3 || (n >= 2 && n * 2 >= R.length) || R.some(x => x.readable === 'unreadable');
+  return {n, all: R.length, on: (c.clear || {})[no] ?? auto};
+}
+const blurText = b => `영수증 ${b.all}장 중 ${b.n}장이 흐리거나 작아 알아보기 어려웠습니다. 다음 정산부터는 금액·날짜·"지출증빙" 표시·사업자번호가 잘 보이도록 밝고 크게 첨부해 주시기 바랍니다.`;
+function askList(c, open) {
+  return c.units.map(u => {
+    const b = blurOf(c, u.no), lines = [...open.filter(i => i.no === u.no).map(askText), ...(c.asks || []).filter(a => a.no === u.no).map(a => a.text)];
+    return {u, b, lines, text: [...lines, ...(b.on && b.n ? [blurText(b)] : [])].map((t, k) => `${k + 1}. ${t}`).join('\n')};
+  }).filter(x => x.lines.length || x.b.n);
+}
+function viewAsk(c, open) {
+  const L = askList(c, open), on = L.filter(x => x.text);
+  const rows = L.map(({u, b, text}) => { const own = (c.asks || []).filter(a => a.no === u.no), at = (c.asked || {})[u.no];
+    return `<tr><td><b>${esc(u.dept)}</b></td><td><div id="ask-${u.no}" style="white-space:pre-wrap">${esc(text) || '<span class="muted">없음</span>'}</div>${own.map(a => `<button class="b sm" type="button" data-delask="${a.id}">직접 적은 것 지우기: ${esc(a.text.slice(0, 14))}</button>`).join(' ')}</td><td>${b.n ? `<label class="row" style="gap:6px"><input type="checkbox" data-clear="${u.no}"${b.on ? ' checked' : ''}> 흐림 ${b.n}/${b.all}장</label>` : ''}</td><td><label class="row" style="gap:6px;flex-wrap:nowrap;white-space:nowrap"><input type="checkbox" data-asked="${u.no}"${at ? ' checked' : ''}> ${at ? esc(at.slice(5)) : '연락함'}</label></td><td>${text ? copyBtn('ask-' + u.no) : ''}</td></tr>`; }).join('');
+  return sec('ask', '부서별로 물어볼 것', on.length ? tag('warn', `${on.length}개 부서`) : tag('ok', '없음'), `
+  <p class="muted" style="margin:0">위에서 [이상 없음]을 누르면 여기서도 빠집니다. "흐림"을 체크하면 다음부터 영수증을 잘 보이게 내 달라는 문구가 들어갑니다.</p>
+  ${rows ? `<div class="scroll"><table><thead><tr><th style="min-width:110px">부서</th><th>물어볼 것 · 요청할 것</th><th style="min-width:110px">선명도 요청</th><th style="min-width:100px">연락</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+  <div class="row"><select id="askUnit" aria-label="부서">${c.units.map(u => `<option value="${u.no}">${u.no}. ${esc(u.dept)}</option>`).join('')}</select><input type="text" id="askNew" placeholder="직접 물어볼 것 적기" aria-label="직접 물어볼 것" style="flex:1 1 260px"><button class="b" type="button" data-act="addAsk">추가</button></div>`);
 }
 
 // ================= 정산 화면
@@ -1061,6 +1106,7 @@ ${sec('files', '정산서 올리기·읽기', `${rs.length ? tag('ok', '읽은 �
   ${miss.length && c.dueDate && today() > c.dueDate ? `<div class="notice bad">미제출 ${miss.length}건(${miss.map(u => esc(u.dept)).join(', ')}) 때문에 정산 결의를 올릴 수 없습니다.</div>` : ''}
   <div class="cards">${shown.map(card).join('') || `<span class="muted">${rs.length ? '남은 것이 없습니다.' : '정산서를 읽으면 여기에 확인할 것만 모입니다.'}</span>`}</div>
 </div>
+${viewAsk(c, openIss)}
 ${matchTable(c, rs, dn)}
 <div class="card"><h2>부서별 금액 요약 <span class="sub">사용액 칸은 비워 두면 정산서에서 읽은 값, 숫자를 넣으면 그 값을 씀 · 정산금액 = 사용액 - 확인 중(위 "확인할 것"에서 이상 없음을 누르면 포함)</span><span class="r"><button class="b sm" type="button" data-act="dlRosterUsed">명단(정산 사용액 포함) 엑셀 받기</button></span></h2>
   <div class="scroll"><table><thead><tr><th>순번</th><th>부서</th><th class="n">지급액</th><th class="n">사용액</th><th class="n">확인 중</th><th class="n">정산금액</th><th class="n">차액</th><th>결과</th></tr></thead>
@@ -1152,6 +1198,8 @@ document.addEventListener('click', async e => {
   const dr = t.closest('[data-delread]'); if (dr) { if (await ask('읽은 결과 지우기', '<p>이 파일의 판독 결과를 지웁니다.</p>', '지우기', true)) { delete ST.reads[dr.dataset.delread]; if (db) db.doc('reads/' + dr.dataset.delread).delete().catch(() => {}); else persist(); render(); } return; }
   const ifl = t.closest('[data-ifl]'); if (ifl) { UI.issueFilter = ifl.dataset.ifl; return render(); }
   const ds = t.closest('[data-decs]'); if (ds) return setDec(c, ds.dataset.decs, {s: ds.dataset.v});
+  if (a === 'addAsk') { const v = $('askNew').value.trim(); if (!v) return; (c.asks ||= []).push({id: uid(), no: +$('askUnit').value, text: v}); return update(c); }
+  const da = t.closest('[data-delask]'); if (da) { c.asks = (c.asks || []).filter(x => x.id !== da.dataset.delask); return update(c); }
   const un0 = t.closest('[data-undo]'); if (un0) return setDec(c, un0.dataset.undo, {s: '', fixed: false});
   const rsent = t.closest('[data-rsent]'); if (rsent) { const s = c.refunds[rsent.dataset.rsent] ||= {}; s.sent = s.sent ? '' : today(); return update(c); }
   const rskip = t.closest('[data-rskip]'); if (rskip) { const s = c.refunds[rskip.dataset.rskip] ||= {}; s.skip = !s.skip; return update(c); }
@@ -1219,6 +1267,8 @@ document.addEventListener('change', async e => {
   if (t.id === 'cash') { c.cash = t.value; return update(c); }
   if (t.dataset.used) { const v = num(t.value); if (v == null) delete c.used[t.dataset.used]; else c.used[t.dataset.used] = v; return update(c); }
   if (t.dataset.rf) { const s = c.refunds[t.dataset.rf] ||= {}; s[t.dataset.rk] = t.value.trim(); return update(c); }
+  if (t.dataset.clear) { (c.clear ||= {})[t.dataset.clear] = t.checked; return update(c); }
+  if (t.dataset.asked) { (c.asked ||= {})[t.dataset.asked] = t.checked ? today() : ''; return update(c); }
   if (t.dataset.dec) return setDec(c, t.dataset.dec, {[t.dataset.dk]: t.type === 'checkbox' ? t.checked : t.value});
   if (t.id?.startsWith('f')) {
     const f = UI.form;
