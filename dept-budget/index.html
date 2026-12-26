@@ -611,8 +611,8 @@ ${text ? `PDF 글자층에서 뽑은 글자(표 읽기 참고용, 이미지와 �
 - 사람 이름(작성자·대표자·결재자)은 적지 마세요.
 - 금액은 숫자만(원·쉼표 없이). 날짜는 YYYY-MM-DD(연도가 두 자리면 20을 붙임).
 - 영수증 한 장마다 receipts에 한 줄. 한 쪽에 여러 장이면 여러 줄, 영수증이 없는 쪽은 넣지 않음.
-- biz_id: 현금영수증의 "신청자 식별번호"/"사업자 지출증빙 번호" 칸 글자 그대로(예: 12****1234). 없거나 안 보이면 null.
-- proof: 현금영수증에 "지출증빙"이라고 보이면 "지출증빙", "소득공제"면 "소득공제", 현금영수증인데 그 표시가 사진에 없으면 "표시없음", 카드전표·주문내역 등 현금영수증이 아니면 "해당없음".
+- biz_id: 현금영수증의 "신청자 식별번호"/"사업자 지출증빙 번호" 칸 글자 그대로(예: 12****1234). "신분확인번호"·"확인번호"·"인식번호"·"고객정보"·"신분확인수단" 칸도 같은 번호임. 일부만 보이면 보이는 숫자만 적고, 전혀 없으면 null.
+- proof: 영수증·매출전표·온라인 발급 화면 어디든 "지출증빙"(현금(지출증빙), 지출증빙용, 사업자용 발행 포함)이 보이면 "지출증빙", "소득공제"면 "소득공제", 현금영수증인데 그 표시가 사진에 없으면 "표시없음", 카드전표·주문내역 등 현금 지출증빙이 아니면 "해당없음".
 ${a === 1 ? '' : '- 이 묶음에는 정산서 첫 쪽이 없을 수 있습니다. 없으면 sheet는 null.\n'}
 JSON 하나만 답하세요:
 {"sheet": {"dept": "부서명", "note": "비고 칸(여러 부서명 등) 또는 null", "paid": 가지급액, "settled": 상단 정산금액, "period": "사용기간 원문", "items": [{"no": 1, "date": "2026-09-17", "desc": "내역", "amount": 21000, "place": "사용처"}], "total": 표 맨 아래 합계 또는 null} 또는 null,
@@ -659,7 +659,7 @@ async function runReads(c, list, opt) {
   await Promise.all([worker(), worker()]);
   running = false; render();
 }
-const unclear = r => r && (!r.data.sheet || (r.data.receipts || []).some(x => (x.readable && x.readable !== 'ok') || (x.kind === '현금영수증' && !x.biz_id)));
+const unclear = r => r && (!r.data.sheet || (r.data.receipts || []).some(x => !receiptOk(x) && ((x.readable && x.readable !== 'ok') || (x.kind === '현금영수증' && !bizText(x)))));
 
 // ================= 정산: 엑셀 정산서 (칸 값은 바로 읽고, 붙은 사진만 Claude가 읽음)
 const EMU = 9525;
@@ -811,8 +811,8 @@ ${lab.map((e, i) => `- ${i + 1}번째 이미지 → page ${e.n + 1} (정산서 $
 - 보이는 그대로만 적고 추측하지 마세요. 흐리거나 잘려서 확실하지 않은 값은 null로 두고 readable을 "partial" 또는 "unreadable"로.
 - 사람 이름(대표자 등)은 적지 마세요. 금액은 숫자만, 날짜는 YYYY-MM-DD.
 - 영수증 한 장마다 receipts에 한 줄(한 사진에 여러 장이면 여러 줄, page는 위에 적힌 번호).
-- biz_id: 현금영수증의 "신청자 식별번호"/"사업자 지출증빙 번호" 칸 글자 그대로(예: 12****1234). 없거나 안 보이면 null.
-- proof: 현금영수증에 "지출증빙"이 보이면 "지출증빙", "소득공제"면 "소득공제", 현금영수증인데 그 표시가 없으면 "표시없음", 현금영수증이 아니면 "해당없음".
+- biz_id: 현금영수증의 "신청자 식별번호"/"사업자 지출증빙 번호" 칸 글자 그대로(예: 12****1234). "신분확인번호"·"확인번호"·"인식번호"·"고객정보"·"신분확인수단" 칸도 같은 번호임. 일부만 보이면 보이는 숫자만 적고, 전혀 없으면 null.
+- proof: 영수증·매출전표·온라인 발급 화면 어디든 "지출증빙"(현금(지출증빙), 지출증빙용, 사업자용 발행 포함)이 보이면 "지출증빙", "소득공제"면 "소득공제", 현금영수증인데 그 표시가 사진에 없으면 "표시없음", 카드전표·주문내역 등 현금 지출증빙이 아니면 "해당없음".
 - sheet_desc에는 위에 적힌 정산서 항목 내역을 그대로 적으세요.
 JSON 하나만 답하세요:
 {"receipts": [{"page": 2, "kind": "현금영수증|카드영수증|간이영수증|주문내역|기타", "date": "2026-09-30", "amount": 23920, "biz_id": "12****1234", "proof": "지출증빙", "approval": "승인번호 또는 null", "order_no": "주문번호 또는 null", "merchant": "가맹점", "items": "품목 짧게", "sheet_desc": "정산서 항목 내역", "readable": "ok|partial|unreadable", "note": "이상한 점 한 줄 또는 null"}]}`;
@@ -863,50 +863,95 @@ function usedFor(c, no) {
   return rs.reduce((s, r) => s + (sheetUsed(r) || 0), 0);
 }
 function submitted(c) { return new Set(readsOf(c).map(r => r.no).filter(n => n != null)); }
+// 사업자번호: 가려진 영수증이 많아 설정의 학교 번호와 일부(연속 3자리, 다 보이는 번호는 4자리)만 맞아도 학교 번호로 봄
+const digits = v => String(v ?? '').replace(/\D/g, '');
+function bizText(x) {   // 번호 칸을 못 읽었어도 판독 메모에 학교 번호 끝 4자리가 있으면 그것을 씀
+  if (x.biz_id) return String(x.biz_id);
+  const tail = digits(ST.meta.biz).slice(-4);
+  return tail.length === 4 && (String(x.note || '').match(/\d+/g) || []).some(t => t.endsWith(tail)) ? tail : '';
+}
+function bizMatch(x) {   // true 맞음 · false 다름 · null 번호가 안 보임
+  const t = bizText(x), school = digits(ST.meta.biz);
+  if (!digits(t)) return null;
+  if (!school) return true;
+  const need = Math.min(school.length, digits(t).length >= 8 ? 4 : 3);
+  return t.replace(/[\s-]/g, '').split(/\D+/).some(run => { for (let i = 0; i + need <= run.length; i++) if (school.includes(run.slice(i, i + need))) return true; return false; });
+}
+// 현금 지출증빙이고 학교 번호가 일부라도 맞으면 인정(영수증·매출전표·주문내역 화면 모두 같은 기준)
+const receiptOk = x => x.proof === '지출증빙' && bizMatch(x) === true && x.readable !== 'unreadable' && num(x.amount) != null && !!x.date;
+const kwHit = (kw, text) => { const t = String(text || '').replace(/꽃(게|등심|갈비|살|삼겹|새우|빵)/g, ''); return kw.find(k => k && t.includes(k)); };
+
 function settleIssues(c) {
-  const out = [], meta = ST.meta, from = periodFrom(c), to = periodTo(c), biz = (meta.biz || '').replace(/\D/g, '').slice(-4);
-  const rs = readsOf(c), appr = {};
+  const out = [], from = periodFrom(c), to = periodTo(c), rs = readsOf(c), appr = {}, kw = ST.meta.kw || [];
   for (const r of rs) for (const x of r.data.receipts || []) if (x.approval) (appr[String(x.approval).replace(/\s/g, '')] ||= []).push({r, x});
-  const kw = meta.kw || [];
-  const add = (no, lv, t, d, file, page) => out.push({key: hash(`${no}|${t}|${file || ''}|${page || ''}|${d}`), no, lv, t, d, file, page});
+  // key는 다시 읽어도 바뀌지 않게 파일·쪽·금액으로 만듦. ref·money: 확인이 끝날 때까지 정산금액에서 빼 둘 증빙과 금액
+  const add = (no, lv, t, d, file, id, o = {}) => out.push({key: hash(`${file || no}|${t}|${id ?? ''}`), no, lv, t, bad: lv === 'bad' ? [t] : [], d, file, ...o});
   for (const r of rs) {
     const s = r.data.sheet, R = r.data.receipts || [], no = r.no;
+    const itemRef = it => { const same = R.map((x, i) => ({x, i})).filter(e => num(e.x.amount) === num(it.amount)), e = same.find(e => e.x.date === it.date) || (same.length === 1 ? same[0] : null); return {ref: `${r.docId}:${e ? 'r' + e.i : 'i' + it.no}`, money: num(it.amount) || 0}; };
+    if (no == null) add(no, 'warn', '부서를 골라 주세요', `${r.name}: 부서가 정해지지 않아 사용액에 들어가지 않음 (위 파일 표에서 선택)`, r.docId);
     if (!s) add(no, 'warn', '정산서 첫 쪽을 못 찾음', `${r.name}: 부서명·금액을 직접 확인`, r.docId);
     else {
       const sumItems = (s.items || []).reduce((a, it) => a + (num(it.amount) || 0), 0), settled = num(s.settled), total = num(s.total);
-      if (settled != null && sumItems && settled !== sumItems) add(no, 'warn', '사용액과 총합 다름', `상단 정산금액 ${won(settled)}원 · 항목 합 ${won(sumItems)}원${total != null ? ` · 합계 칸 ${won(total)}원` : ''}`, r.docId);
-      else if (total != null && sumItems && total !== sumItems) add(no, 'warn', '합계 칸과 항목 합 다름', `합계 칸 ${won(total)}원 · 항목 합 ${won(sumItems)}원`, r.docId);
+      if (settled != null && sumItems && settled !== sumItems) add(no, 'warn', '사용액과 총합 다름', `상단 정산금액 ${won(settled)}원 · 항목 합 ${won(sumItems)}원${total != null ? ` · 합계 칸 ${won(total)}원` : ''}`, r.docId, `${settled}/${sumItems}`);
+      else if (total != null && sumItems && total !== sumItems) add(no, 'warn', '합계 칸과 항목 합 다름', `합계 칸 ${won(total)}원 · 항목 합 ${won(sumItems)}원`, r.docId, `${total}/${sumItems}`);
       for (const it of s.items || []) {
-        if (it.date && (it.date < from || it.date > to)) add(no, 'warn', '정산서 일자가 기간 밖', `${it.no}번 ${it.date} ${it.desc || ''} ${won(it.amount)}원`, r.docId);
-        const hit = kw.find(k => k && (it.desc || '').includes(k)); if (hit) add(no, 'warn', `내역 확인: ${hit}`, `정산서 ${it.no}번 ${it.desc} ${won(it.amount)}원`, r.docId);
+        if (it.date && (it.date < from || it.date > to)) add(no, 'warn', '정산서 일자가 기간 밖', `${it.no}번 ${it.date} ${it.desc || ''} ${won(it.amount)}원`, r.docId, `${it.no}/${it.amount}`, itemRef(it));
+        const hit = kwHit(kw, it.desc); if (hit) add(no, 'warn', `내역 확인: ${hit}`, `정산서 ${it.no}번 ${it.desc} ${won(it.amount)}원`, r.docId, `${it.no}/${it.amount}`, itemRef(it));
       }
-      const u = c.units.find(u => u.no === no);
-      if (u && /[·,]/.test(u.dept)) { const names = u.dept.split(/[·,]/).map(x => x.trim()).filter(Boolean); const txt = `${s.note || ''} ${s.dept || ''}`; if (names.some(n => !txt.includes(n))) add(no, 'warn', '묶음 제출 비고란 부서명 확인', `비고: ${s.note || '(없음)'} · 명단: ${u.dept}`, r.docId); }
     }
-    for (const n of r.data.missing || []) { const it = (s?.items || []).find(i => i.no === n) || {}; add(no, 'bad', '증빙 사진 없음', `정산서 ${n}번 ${it.date || ''} ${it.desc || ''} ${won(it.amount)}원 · 증빙 시트에 사진이 없음`, r.docId); }
-    for (const x of R) {
-      const where = `${x.page}쪽 · ${x.date || '날짜?'} ${x.merchant || ''} ${won(x.amount)}원`;
-      if (x.readable && x.readable !== 'ok') add(no, 'warn', '영수증이 잘 안 보임', `${where}${x.note ? ' · ' + x.note : ''} → 홈택스 매입 내역 대조`, r.docId, x.page);
-      if (x.kind === '현금영수증') {
-        if (!x.biz_id) add(no, 'bad', '지출증빙 번호 안 보임', where, r.docId, x.page);
-        else if (biz && !String(x.biz_id).replace(/\D/g, '').endsWith(biz)) add(no, 'bad', '식별번호가 학교 번호 아님', `${where} · ${x.biz_id}`, r.docId, x.page);
-        if (x.proof === '표시없음') add(no, 'bad', '지출증빙 표시 없음', where, r.docId, x.page);
-        if (x.proof === '소득공제') add(no, 'bad', '소득공제로 발행됨', where, r.docId, x.page);
+    for (const n of r.data.missing || []) { const it = (s?.items || []).find(i => i.no === n) || {no: n}; add(no, 'bad', '증빙 사진 없음', `정산서 ${n}번 ${it.date || ''} ${it.desc || ''} ${won(it.amount)}원 · 증빙 시트에 사진이 없음`, r.docId, `${n}/${it.amount}`, {ref: `${r.docId}:i${n}`, money: num(it.amount) || 0}); }
+    // 영수증 한 장에 걸린 것은 카드 하나로 모음
+    const seen = {};
+    R.forEach((x, idx) => {
+      const where = `${x.page}쪽 · ${x.date || '날짜?'} ${x.merchant || ''} ${won(x.amount)}원`, p = [], put = (lv, t, d) => p.push({lv, t, d});
+      const bm = bizMatch(x);
+      if (!receiptOk(x)) {
+        if (x.proof === '소득공제') put('bad', '소득공제로 발행됨');
+        else if (x.proof !== '지출증빙') bm ? put('warn', '지출증빙 표시 안 보임', '사업자번호는 맞음') : put('bad', '지출증빙 표시 없음');
+        if (bm === null) put('bad', '지출증빙 번호 안 보임');
+        else if (!bm) put('warn', '사업자번호가 학교 번호와 다름', `읽은 번호 ${x.biz_id}`);
+        if (x.readable === 'unreadable' || num(x.amount) == null || !x.date || (x.readable === 'partial' && bm === null)) put('warn', '영수증이 잘 안 보임', '홈택스 매입 내역 대조');
       }
-      if (x.date && (x.date < from || x.date > to)) add(no, 'bad', '정산 기간 밖 영수증', where, r.docId, x.page);
-      const hit = kw.find(k => k && `${x.items || ''} ${x.sheet_desc || ''} ${x.merchant || ''}`.includes(k)); if (hit) add(no, 'warn', `내역 확인: ${hit}`, `${where} · ${x.items || ''}`, r.docId, x.page);
+      if (x.date && (x.date < from || x.date > to)) put('bad', '정산 기간 밖 영수증');
+      const hit = kwHit(kw, `${x.items || ''} ${x.sheet_desc || ''} ${x.merchant || ''}`); if (hit) put('warn', `내역 확인: ${hit}`, x.items);
       const dup = x.approval && appr[String(x.approval).replace(/\s/g, '')];
-      if (dup && dup.length > 1) add(no, 'warn', '승인번호 중복', `${where} · 승인번호 ${x.approval} · 같은 번호: ${dup.filter(d => d.x !== x).map(d => (c.units.find(u => u.no === d.r.no)?.dept || d.r.name) + ' ' + d.x.page + '쪽').join(', ')}`, r.docId, x.page);
-    }
+      if (dup && dup.length > 1) put('warn', '승인번호 중복', `승인번호 ${x.approval} · 같은 번호: ${dup.filter(d => d.x !== x).map(d => (c.units.find(u => u.no === d.r.no)?.dept || d.r.name) + ' ' + d.x.page + '쪽').join(', ')}`);
+      const base = `${x.page}/${num(x.amount)}`; seen[base] = (seen[base] || 0) + 1;
+      if (!p.length) return;
+      const bad = p.filter(q => q.lv === 'bad').map(q => q.t);
+      out.push({key: hash(`${r.docId}|영수증|${base}/${seen[base]}`), old: hash(`${no}|지출증빙 표시 없음|${r.docId}|${x.page}|${where}`), no, lv: bad.length ? 'bad' : 'warn', t: p.map(q => q.t).join(' · '), bad, d: [where, ...p.map(q => q.d).filter(Boolean), x.note].filter(Boolean).join(' · '), file: r.docId, page: x.page, ref: `${r.docId}:r${idx}`, money: num(x.amount) || 0});
+    });
   }
   const subs = submitted(c);
   for (const u of c.units) {
+    const mine = rs.filter(r => r.no === u.no && r.data.sheet);
+    if (mine.length && /[·,]/.test(u.dept)) {   // 부서마다 따로 낸 파일이 모두 있으면 비고란을 묻지 않음
+      const txt = mine.map(r => `${r.data.sheet.note || ''} ${r.data.sheet.dept || ''}`).join(' ').replace(/\s/g, '');
+      const lack = u.dept.split(/[·,]/).map(x => x.trim()).filter(n => n && !txt.includes(n.replace(/\s/g, '')));
+      if (lack.length) add(u.no, 'warn', '묶음 제출 비고란 부서명 확인', `정산서에 안 적힌 부서: ${lack.join(', ')} · 명단: ${u.dept}`, mine[0].docId, u.no);
+    }
     const f = unitSum(c, u.no); if (!f) continue;
     if (!subs.has(u.no)) continue;
     const used = usedFor(c, u.no);
-    if (used != null && used < f) add(u.no, 'bad', '사용액이 지급액보다 적음', `지급 ${won(f)}원 · 사용 ${won(used)}원 (${won(f - used)}원 미달)`);
+    if (used != null && used < f) add(u.no, 'bad', '사용액이 지급액보다 적음', `지급 ${won(f)}원 · 사용 ${won(used)}원 (${won(f - used)}원 미달)`, null, `${f}/${used}`);
   }
   return out;
+}
+// 담당자 판단: "이상 없음"(s=ok)이나 "보완 받음"(fixed)이면 끝난 것. 그 뒤 다시 읽어 새 보완 사유가 나오면 다시 보임(d.t = 확인할 때 있던 보완 사유)
+const decOf = (c, i) => c.dec[i.key] || (i.old && c.dec[i.old]) || {};
+const isDoneIss = (c, i) => { const d = decOf(c, i); return !!(d.s === 'ok' || d.fixed) && (!d.t || i.bad.every(t => d.t.includes(t))); };
+const isBadIss = (c, i) => i.lv === 'bad' || decOf(c, i).s === 'fix';
+function setDec(c, key, patch) {
+  const i = settleIssues(c).find(x => x.key === key);
+  const d = {...(i ? decOf(c, i) : c.dec[key]), ...patch};
+  if (i && (d.s === 'ok' || d.fixed)) d.t = i.bad; else delete d.t;
+  c.dec[key] = d; update(c);
+}
+// 아직 확인이 안 끝난 증빙 금액(같은 증빙은 한 번만). 정산금액 = 사용액 - 이 금액
+function pendingFor(c, no, iss) {
+  const m = {}; for (const i of iss) if (i.no === no && i.ref && !isDoneIss(c, i)) m[i.ref] = i.money;
+  return Math.min(usedFor(c, no) || 0, Object.values(m).reduce((a, b) => a + b, 0));
 }
 
 // ================= 정산 화면
@@ -914,19 +959,18 @@ function viewSettle(c) {
   const meta = ST.meta, rs = readsOf(c), subs = submitted(c);
   const units = c.units.filter(u => unitSum(c, u.no) > 0);
   const miss = units.filter(u => !subs.has(u.no));
-  const iss = settleIssues(c), dec = c.dec;
-  const isBad = i => i.lv === 'bad' || (dec[i.key] || {}).s === 'fix';
-  const isDone = i => { const d = dec[i.key] || {}; return isBad(i) ? !!d.contact && !!d.fixed : d.s === 'ok'; };
+  const iss = settleIssues(c);
+  const isBad = i => isBadIss(c, i), isDone = i => isDoneIss(c, i);
   const openIss = iss.filter(i => !isDone(i));
   const nBad = openIss.filter(isBad).length, nWarn = openIss.length - nBad;
   const dn = no => esc(c.units.find(u => u.no === no)?.dept || '(부서 미지정)');
   const card = i => {
-    const d = dec[i.key] || {}, bad = isBad(i), done = isDone(i);
+    const d = decOf(c, i), bad = isBad(i), done = isDone(i);
     const r = rs.find(x => x.docId === i.file);
     const img = r && i.page && pageImg[`${r.key}:${i.page}`];
     return `<div class="icard${done ? ' done' : bad ? ' bad' : ''}"><div class="hd"><b>${dn(i.no)}</b>${tag(done ? 'ok' : bad ? 'bad' : 'warn', done ? '처리함' : bad ? '보완' : '확인')}<b>${esc(i.t)}</b>${img ? `<button class="b sm" type="button" data-img="${r.key}:${i.page}" data-imgt="${esc(r.name)} ${i.page}쪽" style="margin-left:auto">영수증 보기</button>` : ''}</div>
       <div class="muted">${esc(i.d)}</div>
-      <div class="row">${bad ? `<label class="row" style="gap:6px"><input type="checkbox" data-dec="${i.key}" data-dk="contact"${d.contact ? ' checked' : ''}> 연락함</label><label class="row" style="gap:6px"><input type="checkbox" data-dec="${i.key}" data-dk="fixed"${d.fixed ? ' checked' : ''}> 보완 받음</label>${d.s === 'fix' ? `<button class="b sm" type="button" data-decs="${i.key}" data-v="">확인으로 되돌리기</button>` : ''}` : `<div class="chips"><button type="button" data-decs="${i.key}" data-v="ok" aria-pressed="${d.s === 'ok'}">문제없음</button><button type="button" data-decs="${i.key}" data-v="fix" aria-pressed="false">보완으로</button></div>`}<input type="text" data-dec="${i.key}" data-dk="memo" value="${esc(d.memo || '')}" placeholder="메모" aria-label="메모" style="flex:1 1 200px;min-width:0"></div></div>`;
+      <div class="row">${done ? `<button class="b sm" type="button" data-undo="${i.key}">되돌리기</button>` : `<button class="b sm p" type="button" data-decs="${i.key}" data-v="ok">이상 없음${i.money ? ` · ${won(i.money)}원 정산금액에 포함` : ''}</button>${bad ? `<label class="row" style="gap:6px"><input type="checkbox" data-dec="${i.key}" data-dk="contact"${d.contact ? ' checked' : ''}> 연락함</label><label class="row" style="gap:6px"><input type="checkbox" data-dec="${i.key}" data-dk="fixed"> 보완 받음</label>${d.s === 'fix' ? `<button class="b sm" type="button" data-decs="${i.key}" data-v="">확인으로 되돌리기</button>` : ''}` : `<button class="b sm" type="button" data-decs="${i.key}" data-v="fix">보완으로</button>`}`}<input type="text" data-dec="${i.key}" data-dk="memo" value="${esc(d.memo || '')}" placeholder="메모" aria-label="메모" style="flex:1 1 200px;min-width:0"></div></div>`;
   };
   const shown = (UI.issueFilter === 'open' ? openIss : iss).slice().sort((a, b) => (isBad(b) - isBad(a)) || (a.no - b.no));
   const canRead = sample && limits?.images;
@@ -937,13 +981,13 @@ function viewSettle(c) {
   }).join('') : rs.map(r => `<tr><td>${esc(r.name)}</td><td class="n">${r.pages ?? ''}</td><td><select data-readunit="${r.docId}"><option value="">(부서 고르기)</option>${c.units.map(u => `<option value="${u.no}"${r.no === u.no ? ' selected' : ''}>${u.no}. ${esc(u.dept)}</option>`).join('')}</select></td><td>${tag('ok', '읽음 ' + r.at.slice(5))}</td><td class="n"></td><td><button class="b sm d" type="button" data-delread="${r.docId}">지우기</button></td></tr>`).join('');
   // 금액 요약
   const sumRows = units.map(u => {
-    const f = unitSum(c, u.no), used = usedFor(c, u.no), d = used == null ? null : used - f;
+    const f = unitSum(c, u.no), used = usedFor(c, u.no), d = used == null ? null : used - f, pend = pendingFor(c, u.no, iss);
     const ui = iss.filter(i => i.no === u.no && !isDone(i));
     const b = ui.filter(isBad).length, w = ui.length - b;
     const res = !subs.has(u.no) ? tag('bad', '미제출') : (b ? tag('bad', '보완 ' + b) : '') + (w ? tag('warn', '확인 ' + w) : '') || tag('ok', '이상 없음');
-    return `<tr><td>${u.no}</td><td>${esc(u.dept)}</td><td class="n">${won(f)}</td><td class="n"><input data-used="${u.no}" value="${c.used[u.no] ?? ''}" placeholder="${used == null ? '' : won(used)}" style="width:110px;text-align:right" aria-label="사용액"></td><td class="n${d != null && d < 0 ? ' neg' : ''}">${d == null ? '' : (d > 0 ? '+' : '') + won(d)}</td><td>${res}</td></tr>`;
+    return `<tr><td>${u.no}</td><td>${esc(u.dept)}</td><td class="n">${won(f)}</td><td class="n"><input data-used="${u.no}" value="${c.used[u.no] ?? ''}" placeholder="${used == null ? '' : won(used)}" style="width:110px;text-align:right" aria-label="사용액"></td><td class="n">${pend ? won(pend) : ''}</td><td class="n"><b>${used == null ? '' : won(used - pend)}</b></td><td class="n${d != null && d < 0 ? ' neg' : ''}">${d == null ? '' : (d > 0 ? '+' : '') + won(d)}</td><td>${res}</td></tr>`;
   }).join('');
-  const fin = c.people.filter(p => amt(p) > 0), finTotal = totalOf(fin), usedTotal = units.reduce((s, u) => s + (usedFor(c, u.no) || 0), 0);
+  const fin = c.people.filter(p => amt(p) > 0), finTotal = totalOf(fin), usedTotal = units.reduce((s, u) => s + (usedFor(c, u.no) || 0), 0), pendTotal = units.reduce((s, u) => s + pendingFor(c, u.no, iss), 0);
   // 정산 결의서
   const f0 = monthStat(fin, 0), f1 = monthStat(fin, 1);
   const st = (m, s) => `${m}월 지급 내역(${won(s.sum)}원)\n  가. 전일제: ${s.g}명*${won(meta.gen)}원= ${won(s.g * meta.gen)}원${s.s ? `\n  나. 반일제 근무 직원: ${s.s}명*${won(meta.short)}원= ${won(s.s * meta.short)}원` : ''}`;
@@ -953,7 +997,7 @@ function viewSettle(c) {
   const overs = units.map(u => (usedFor(c, u.no) ?? 0) - unitSum(c, u.no)).filter((v, i) => subs.has(units[i].no));
   const bads = iss.filter(isBad), warns = iss.filter(i => !isBad(i));
   const ko = '가나다라마바사아자차카타파하';
-  const rep = `1. 검토 개요\n  가. 대상: ${c.y}년 ${c.m1}-${c.m2}월 부서운영비 정산 ${units.length}건(제출 ${units.length - miss.length}건)\n  나. 검토 방법: 정산서 항목 재합산, 영수증 대조(금액·승인일·식별번호·지출증빙·승인번호), 용도 확인\n2. 총괄 결과\n  가. 지급액: ${won(finTotal)}원\n  나. 사용액: ${won(usedTotal)}원 (제출 부서 기준)\n  다. 초과 사용: ${won(overs.filter(v => v > 0).reduce((s, v) => s + v, 0))}원 / 미달: ${won(-overs.filter(v => v < 0).reduce((s, v) => s + v, 0))}원\n3. 부서별 지급액 대비 사용액: 붙임 명단(정산 사용액 포함) 참고\n4. 확인·보완 요청 사항\n${bads.length ? bads.map((i, k) => `  ${ko[k % ko.length]}. ${c.units.find(u => u.no === i.no)?.dept || ''}: ${i.t} (${i.d})${(dec[i.key] || {}).fixed ? ' → 보완 완료' : ''}`).join('\n') : '  가. 없음'}\n5. 확인 사항 및 조치 의견\n${warns.length ? warns.map((i, k) => `  ${ko[k % ko.length]}. ${c.units.find(u => u.no === i.no)?.dept || ''}: ${i.t} (${i.d})${(dec[i.key] || {}).s === 'ok' ? ' → 문제없음' : ''}`).join('\n') : '  가. 없음'}${miss.length ? `\n6. 미제출: ${miss.map(u => u.dept).join(', ')}` : ''}`;
+  const rep = `1. 검토 개요\n  가. 대상: ${c.y}년 ${c.m1}-${c.m2}월 부서운영비 정산 ${units.length}건(제출 ${units.length - miss.length}건)\n  나. 검토 방법: 정산서 항목 재합산, 영수증 대조(금액·승인일·식별번호·지출증빙·승인번호), 용도 확인\n2. 총괄 결과\n  가. 지급액: ${won(finTotal)}원\n  나. 사용액: ${won(usedTotal)}원 (제출 부서 기준)\n  다. 정산금액: ${won(usedTotal - pendTotal)}원${pendTotal ? ` (확인 중 ${won(pendTotal)}원 제외)` : ''}\n  라. 초과 사용: ${won(overs.filter(v => v > 0).reduce((s, v) => s + v, 0))}원 / 미달: ${won(-overs.filter(v => v < 0).reduce((s, v) => s + v, 0))}원\n3. 부서별 지급액 대비 사용액: 붙임 명단(정산 사용액 포함) 참고\n4. 확인·보완 요청 사항\n${bads.length ? bads.map((i, k) => `  ${ko[k % ko.length]}. ${c.units.find(u => u.no === i.no)?.dept || ''}: ${i.t} (${i.d})${isDone(i) ? (decOf(c, i).fixed ? ' → 보완 완료' : ' → 이상 없음') : ''}`).join('\n') : '  가. 없음'}\n5. 확인 사항 및 조치 의견\n${warns.length ? warns.map((i, k) => `  ${ko[k % ko.length]}. ${c.units.find(u => u.no === i.no)?.dept || ''}: ${i.t} (${i.d})${isDone(i) ? ' → 이상 없음' : ''}`).join('\n') : '  가. 없음'}${miss.length ? `\n6. 미제출: ${miss.map(u => u.dept).join(', ')}` : ''}`;
   return `
 ${UI.msg ? `<div class="notice ${UI.msg.cls}">${esc(UI.msg.t)}</div>` : ''}
 <div class="tiles">
@@ -977,9 +1021,9 @@ ${sec('files', '정산서 올리기·읽기', `${rs.length ? tag('ok', '읽은 �
   ${miss.length && c.dueDate && today() > c.dueDate ? `<div class="notice bad">미제출 ${miss.length}건(${miss.map(u => esc(u.dept)).join(', ')}) 때문에 정산 결의를 올릴 수 없습니다.</div>` : ''}
   <div class="cards">${shown.map(card).join('') || `<span class="muted">${rs.length ? '남은 것이 없습니다.' : '정산서를 읽으면 여기에 확인할 것만 모입니다.'}</span>`}</div>
 </div>
-<div class="card"><h2>부서별 금액 요약 <span class="sub">사용액 칸은 비워 두면 정산서에서 읽은 값, 숫자를 넣으면 그 값을 씀</span><span class="r"><button class="b sm" type="button" data-act="dlRosterUsed">명단(정산 사용액 포함) 엑셀 받기</button></span></h2>
-  <div class="scroll"><table><thead><tr><th>순번</th><th>부서</th><th class="n">지급액</th><th class="n">사용액</th><th class="n">차액</th><th>결과</th></tr></thead>
-  <tbody>${sumRows}<tr class="sum"><td colspan="2">합계</td><td class="n">${won(finTotal)}</td><td class="n">${won(usedTotal)}</td><td></td><td></td></tr></tbody></table></div>
+<div class="card"><h2>부서별 금액 요약 <span class="sub">사용액 칸은 비워 두면 정산서에서 읽은 값, 숫자를 넣으면 그 값을 씀 · 정산금액 = 사용액 - 확인 중(위 "확인할 것"에서 이상 없음을 누르면 포함)</span><span class="r"><button class="b sm" type="button" data-act="dlRosterUsed">명단(정산 사용액 포함) 엑셀 받기</button></span></h2>
+  <div class="scroll"><table><thead><tr><th>순번</th><th>부서</th><th class="n">지급액</th><th class="n">사용액</th><th class="n">확인 중</th><th class="n">정산금액</th><th class="n">차액</th><th>결과</th></tr></thead>
+  <tbody>${sumRows}<tr class="sum"><td colspan="2">합계</td><td class="n">${won(finTotal)}</td><td class="n">${won(usedTotal)}</td><td class="n">${won(pendTotal)}</td><td class="n">${won(usedTotal - pendTotal)}</td><td></td><td></td></tr></tbody></table></div>
 </div>
 ${sec('resol2', '정산 결의서 (대체결의서)', `${miss.length || nBad ? tag('bad', `미제출 ${miss.length} · 보완 ${nBad} 남음`) : tag('ok', '올릴 수 있음')}${c.settleDate ? tag('ok', '상신 ' + c.settleDate.slice(5)) : ''}`, `
   <div class="kv">
@@ -1066,7 +1110,8 @@ document.addEventListener('click', async e => {
   const ag = t.closest('[data-again]'); if (ag) { const x = F.find(f => f.key === ag.dataset.again); return runReads(c, [x], {tier: 'default', res: 1450}); }
   const dr = t.closest('[data-delread]'); if (dr) { if (await ask('읽은 결과 지우기', '<p>이 파일의 판독 결과를 지웁니다.</p>', '지우기', true)) { delete ST.reads[dr.dataset.delread]; if (db) db.doc('reads/' + dr.dataset.delread).delete().catch(() => {}); else persist(); render(); } return; }
   const ifl = t.closest('[data-ifl]'); if (ifl) { UI.issueFilter = ifl.dataset.ifl; return render(); }
-  const ds = t.closest('[data-decs]'); if (ds) { const d = c.dec[ds.dataset.decs] ||= {}; d.s = d.s === ds.dataset.v ? '' : ds.dataset.v; return update(c); }
+  const ds = t.closest('[data-decs]'); if (ds) return setDec(c, ds.dataset.decs, {s: ds.dataset.v});
+  const un0 = t.closest('[data-undo]'); if (un0) return setDec(c, un0.dataset.undo, {s: '', fixed: false});
   const rsent = t.closest('[data-rsent]'); if (rsent) { const s = c.refunds[rsent.dataset.rsent] ||= {}; s.sent = s.sent ? '' : today(); return update(c); }
   const rskip = t.closest('[data-rskip]'); if (rskip) { const s = c.refunds[rskip.dataset.rskip] ||= {}; s.skip = !s.skip; return update(c); }
   const dp = t.closest('[data-delp]'); if (dp) { c.people = c.people.filter(p => p.id !== dp.dataset.delp); return update(c); }
@@ -1133,7 +1178,7 @@ document.addEventListener('change', async e => {
   if (t.id === 'cash') { c.cash = t.value; return update(c); }
   if (t.dataset.used) { const v = num(t.value); if (v == null) delete c.used[t.dataset.used]; else c.used[t.dataset.used] = v; return update(c); }
   if (t.dataset.rf) { const s = c.refunds[t.dataset.rf] ||= {}; s[t.dataset.rk] = t.value.trim(); return update(c); }
-  if (t.dataset.dec) { const d = c.dec[t.dataset.dec] ||= {}; d[t.dataset.dk] = t.type === 'checkbox' ? t.checked : t.value; return update(c); }
+  if (t.dataset.dec) return setDec(c, t.dataset.dec, {[t.dataset.dk]: t.type === 'checkbox' ? t.checked : t.value});
   if (t.id?.startsWith('f')) {
     const f = UI.form;
     if (t.id === 'fKind') { UI.form = {kind: t.value, date: f.date, memo: f.memo}; return render(); }

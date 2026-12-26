@@ -76,7 +76,7 @@ async function fakeSettleXlsx(file) {
   const z = await JSZip.loadAsync(XLSX.write(wb, {bookType: 'xlsx', type: 'buffer'}));
   for (const k of [2, 3, 5]) {   // 시트 번호(1=정산서) → 증빙 1·2·4
     const sp = `xl/worksheets/sheet${k}.xml`;
-    z.file(sp, (await z.file(sp).async('string')).replace('</worksheet>', '<drawing r:id="rIdImg"/></worksheet>').replace('<worksheet ', '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '));
+    z.file(sp, (await z.file(sp).async('string')).replace('</worksheet>', '<drawing r:id="rIdImg"/></worksheet>').replace(/<worksheet (?![^>]*xmlns:r=)/, '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '));
     z.file(`xl/worksheets/_rels/sheet${k}.xml.rels`, `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdImg" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${k}.xml"/></Relationships>`);
     z.file(`xl/drawings/drawing${k}.xml`, `<?xml version="1.0" encoding="UTF-8"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:twoCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>6</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>4</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>28</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="그림 1"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/></xdr:blipFill><xdr:spPr/></xdr:pic><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`);
     z.file(`xl/drawings/_rels/drawing${k}.xml.rels`, `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${k}.png"/></Relationships>`);
@@ -170,10 +170,10 @@ const ok = (cond, msg) => { console.log((cond ? '  통과 ' : '  실패 ') + msg
     render();
   });
   const iss = await p.evaluate(() => settleIssues(cyc()).map(i => [i.no, i.lv, i.t]));
-  const has = (no, t, lv) => iss.some(i => i[0] === no && i[2].startsWith(t) && (!lv || i[1] === lv));
-  ok(has(2, '지출증빙 표시 없음', 'bad'), '지출증빙 표시 없음 → 보완');
+  const has = (no, t, lv) => iss.some(i => i[0] === no && i[2].includes(t) && (!lv || i[1] === lv));
+  ok(has(2, '지출증빙 표시 안 보임', 'warn'), '지출증빙 표시만 없고 번호는 맞음 → 확인');
   ok(has(3, '사용액과 총합 다름', 'warn'), '상단 정산금액 ≠ 항목 합 → 확인');
-  ok(has(4, '식별번호가 학교 번호 아님', 'bad'), '식별번호 다름 → 보완');
+  ok(has(4, '사업자번호가 학교 번호와 다름', 'warn'), '사업자번호 다름 → 확인');
   ok(has(5, '내역 확인: 꽃', 'warn'), '용도 단어(꽃) → 확인');
   ok(has(5, '정산 기간 밖 영수증', 'bad'), '기간 밖 영수증 → 보완');
   ok(has(5, '승인번호 중복') && has(7, '승인번호 중복'), '부서 간 승인번호 중복 → 양쪽 확인');
@@ -181,6 +181,34 @@ const ok = (cond, msg) => { console.log((cond ? '  통과 ' : '  실패 ') + msg
   ok(has(1, '영수증이 잘 안 보임') && has(1, '지출증빙 번호 안 보임', 'bad'), '판독 불완전·번호 안 보임');
   ok(has(1, '묶음 제출 비고란 부서명 확인'), '묶음 제출 비고란 부서명 누락');
   ok(!has(6, '사용액이 지급액보다 적음'), '미제출 부서는 미달로 안 셈');
+
+  console.log('5-1. 영수증 인정 기준 · 이상 없음 처리 (가짜 번호 999-00-12345)');
+  const bizT = await p.evaluate(() => {
+    const keep = ST.meta.biz; ST.meta.biz = '999-00-12345';
+    const base = {kind: '현금영수증', date: '2026-11-20', amount: 1000, proof: '지출증빙', readable: 'ok'}, t = o => receiptOk({...base, ...o});
+    const r = {full: t({biz_id: '9990012345'}), tail: t({biz_id: '99****2345'}), head: t({biz_id: '999-00*****'}), mask: t({biz_id: '99*-**-*2345'}), partial: t({biz_id: '99****2345', readable: 'partial'}), slip: t({kind: '카드영수증', biz_id: '99****2345'}), note: t({biz_id: null, note: '신분확인수단 2345'}), other: t({biz_id: '10****6789'}), otherFull: t({biz_id: '1239008888'}), income: t({biz_id: '99****2345', proof: '소득공제'}), none: t({biz_id: null})};
+    ST.meta.biz = keep; r.kw = [kwHit(['꽃'], '꽃게장'), kwHit(['꽃'], '꽃다발')]; return r;
+  });
+  ok(['full', 'tail', 'head', 'mask', 'partial', 'slip', 'note'].every(k => bizT[k]), `지출증빙 + 번호 일부 일치 → 인정 ${JSON.stringify(bizT)}`);
+  ok(!bizT.other && !bizT.otherFull && !bizT.income && !bizT.none, '다른 번호·소득공제·번호 없음 → 인정 안 함');
+  ok(!bizT.kw[0] && bizT.kw[1] === '꽃', '꽃게장은 용도 단어(꽃)에서 뺌');
+  await p.click('[data-ifl="open"]');
+  const st = () => p.evaluate(() => { const c = cyc(), i = settleIssues(c); return {n: document.querySelectorAll('.icard').length, pend: pendingFor(c, 2, i), used: usedFor(c, 2), key: i.find(x => x.no === 2).key, rows: document.body.textContent.includes('정산금액')}; });
+  const s0 = await st();
+  ok(s0.pend === 372000, `확인 전 금액은 확인 중 (${s0.pend})`);
+  await p.click(`[data-decs="${s0.key}"][data-v="ok"]`);
+  const s1 = await st();
+  ok(s1.n === s0.n - 1 && s1.pend === 0, `이상 없음 → 칸 사라지고 정산금액에 포함 (${s0.n}→${s1.n}, 확인 중 ${s1.pend})`);
+  await p.evaluate(() => { const r = ST.reads[`${cyc().id}_k2`]; r.data.receipts[0].merchant = '다시읽음'; render(); });
+  ok((await st()).n === s1.n, '다시 읽어 상호가 달라져도 이상 없음 유지');
+  await p.evaluate(() => { ST.reads[`${cyc().id}_k2`].data.receipts[0].proof = '소득공제'; render(); });
+  ok((await st()).n === s0.n, '다시 읽어 새 보완 사유가 나오면 다시 보임');
+  await p.evaluate(() => { ST.reads[`${cyc().id}_k2`].data.receipts[0].proof = '표시없음'; render(); });
+  await p.click('[data-ifl="all"]'); await p.click(`[data-undo="${s0.key}"]`); await p.click('[data-ifl="open"]');
+  ok((await st()).pend === 372000, '되돌리기');
+  const k5 = await p.evaluate(() => settleIssues(cyc()).find(i => i.no === 5 && i.t.includes('기간 밖 영수증')).key);
+  await p.click(`[data-dec="${k5}"][data-dk="fixed"]`);
+  ok((await st()).n === s0.n - 1, '보완 받음만 체크해도 칸이 사라짐');
   const tiles = await p.textContent('.tiles');
   ok(tiles.includes('6 / 12'), `제출 6/12 (${tiles.replace(/\s+/g, ' ').slice(0, 40)})`);
 
