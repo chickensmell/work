@@ -341,7 +341,7 @@ function saveRosterFile(c, withUsed) {
 }
 
 // ================= 화면 상태
-const UI = {tab: 'pay', open: {roster: true, resol: false, notice: false, change: false, files: true, resol2: true, report: false}, edit: null, form: {kind: '입사'}, msg: null, issueFilter: 'open'};
+const UI = {tab: 'pay', open: {roster: true, resol: false, notice: false, change: false, files: true, match: true, resol2: true, report: false}, edit: null, form: {kind: '입사'}, msg: null, issueFilter: 'open'};
 const F = [];   // 이번 화면에서 올린 정산 PDF {key, name, bytes, pages, text1, status, err, ms}
 const pageImg = {};
 let ctl = null, running = false;
@@ -611,6 +611,7 @@ ${text ? `PDF 글자층에서 뽑은 글자(표 읽기 참고용, 이미지와 �
 - 사람 이름(작성자·대표자·결재자)은 적지 마세요.
 - 금액은 숫자만(원·쉼표 없이). 날짜는 YYYY-MM-DD(연도가 두 자리면 20을 붙임).
 - 영수증 한 장마다 receipts에 한 줄. 한 쪽에 여러 장이면 여러 줄, 영수증이 없는 쪽은 넣지 않음.
+- amount: 영수증 사진 안에 찍힌 금액(현금영수증이면 현금 승인금액)을 읽으세요. 정산서나 위 칸의 금액과 달라도 맞추지 말고 사진 그대로 적고, 사진에서 안 보이면 null. 정산서 금액을 옮겨 적지 마세요.
 - biz_id: 현금영수증의 "신청자 식별번호"/"사업자 지출증빙 번호" 칸 글자 그대로(예: 12****1234). "신분확인번호"·"확인번호"·"인식번호"·"고객정보"·"신분확인수단" 칸도 같은 번호임. 일부만 보이면 보이는 숫자만 적고, 전혀 없으면 null.
 - proof: 영수증·매출전표·온라인 발급 화면 어디든 "지출증빙"(현금(지출증빙), 지출증빙용, 사업자용 발행 포함)이 보이면 "지출증빙", "소득공제"면 "소득공제", 현금영수증인데 그 표시가 사진에 없으면 "표시없음", 카드전표·주문내역 등 현금 지출증빙이 아니면 "해당없음".
 ${a === 1 ? '' : '- 이 묶음에는 정산서 첫 쪽이 없을 수 있습니다. 없으면 sheet는 null.\n'}
@@ -806,11 +807,12 @@ async function shrink(blob, longSide) {
 }
 function xlsxPrompt(x, lab) {
   return `부서운영비 정산서 엑셀 "${x.name}"에 붙어 있던 영수증 사진 ${lab.length}장입니다. 이미지 순서대로 아래 증빙에 해당합니다.
-${lab.map((e, i) => `- ${i + 1}번째 이미지 → page ${e.n + 1} (정산서 ${e.n}번 항목: ${e.date || '날짜?'} ${e.desc || ''} ${won(e.amount)}원 ${e.place || ''})`).join('\n')}
+${lab.map((e, i) => `- ${i + 1}번째 이미지 → page ${e.n + 1} (정산서 ${e.n}번 항목: ${e.date || '날짜?'} ${e.desc || ''} ${e.place || ''})`).join('\n')}
 규칙:
 - 보이는 그대로만 적고 추측하지 마세요. 흐리거나 잘려서 확실하지 않은 값은 null로 두고 readable을 "partial" 또는 "unreadable"로.
 - 사람 이름(대표자 등)은 적지 마세요. 금액은 숫자만, 날짜는 YYYY-MM-DD.
 - 영수증 한 장마다 receipts에 한 줄(한 사진에 여러 장이면 여러 줄, page는 위에 적힌 번호).
+- amount: 영수증 사진 안에 찍힌 금액(현금영수증이면 현금 승인금액)을 읽으세요. 정산서나 위 칸의 금액과 달라도 맞추지 말고 사진 그대로 적고, 사진에서 안 보이면 null. 정산서 금액을 옮겨 적지 마세요.
 - biz_id: 현금영수증의 "신청자 식별번호"/"사업자 지출증빙 번호" 칸 글자 그대로(예: 12****1234). "신분확인번호"·"확인번호"·"인식번호"·"고객정보"·"신분확인수단" 칸도 같은 번호임. 일부만 보이면 보이는 숫자만 적고, 전혀 없으면 null.
 - proof: 영수증·매출전표·온라인 발급 화면 어디든 "지출증빙"(현금(지출증빙), 지출증빙용, 사업자용 발행 포함)이 보이면 "지출증빙", "소득공제"면 "소득공제", 현금영수증인데 그 표시가 사진에 없으면 "표시없음", 카드전표·주문내역 등 현금 지출증빙이 아니면 "해당없음".
 - sheet_desc에는 위에 적힌 정산서 항목 내역을 그대로 적으세요.
@@ -881,6 +883,20 @@ function bizMatch(x) {   // true 맞음 · false 다름 · null 번호가 안 �
 const receiptOk = x => x.proof === '지출증빙' && bizMatch(x) === true && x.readable !== 'unreadable' && num(x.amount) != null && !!x.date;
 const kwHit = (kw, text) => { const t = String(text || '').replace(/꽃(게|등심|갈비|살|삼겹|새우|빵)/g, ''); return kw.find(k => k && t.includes(k)); };
 
+// 정산서 항목 ↔ 영수증 짝 맞추기: 금액+날짜 → 금액 → 여러 장 합계(같은 쪽·같은 날짜) → 남은 것끼리(같은 증빙 쪽·날짜·순서)
+function matchReceipts(r) {
+  const I = r.data.sheet?.items || [], R = r.data.receipts || [], left = new Set(R.map((_, i) => i)), rows = I.map(it => ({it, rs: []}));
+  const amtOf = x => num(x.amount), take = (row, ids) => { row.rs = ids; ids.forEach(i => left.delete(i)); };
+  const pass = f => rows.forEach(row => { if (row.rs.length) return; const i = [...left].find(i => f(row.it, R[i])); if (i != null) take(row, [i]); });
+  pass((it, x) => amtOf(x) != null && amtOf(x) === num(it.amount) && x.date === it.date);
+  pass((it, x) => amtOf(x) != null && amtOf(x) === num(it.amount));
+  rows.forEach(row => { if (row.rs.length) return; for (const k of ['page', 'date']) { const g = {}; left.forEach(i => { if (R[i][k]) (g[R[i][k]] ||= []).push(i); }); const hit = Object.values(g).find(a => a.length > 1 && a.reduce((t, i) => t + (amtOf(R[i]) || 0), 0) === num(row.it.amount)); if (hit) { take(row, hit); return; } } });
+  const missing = r.data.missing || [], open = f => rows.forEach(row => { if (row.rs.length || missing.includes(row.it.no)) return; const i = [...left].find(i => f(row.it, R[i])); if (i != null) take(row, [i]); });
+  open((it, x) => x.page === it.no + 1 && x.date === it.date); open((it, x) => x.date && x.date === it.date); open((it, x) => x.page === it.no + 1); open(() => true);
+  rows.forEach(row => { const v = row.rs.map(i => amtOf(R[i])); row.sum = v.length && v.every(x => x != null) ? v.reduce((a, b) => a + b, 0) : null; row.ok = row.sum != null && row.sum === num(row.it.amount); row.dateOk = !row.rs.length || row.rs.some(i => !R[i].date || !row.it.date || R[i].date === row.it.date); });
+  return {rows, extra: [...left], R};
+}
+
 function settleIssues(c) {
   const out = [], from = periodFrom(c), to = periodTo(c), rs = readsOf(c), appr = {}, kw = ST.meta.kw || [];
   for (const r of rs) for (const x of r.data.receipts || []) if (x.approval) (appr[String(x.approval).replace(/\s/g, '')] ||= []).push({r, x});
@@ -901,6 +917,16 @@ function settleIssues(c) {
       }
     }
     for (const n of r.data.missing || []) { const it = (s?.items || []).find(i => i.no === n) || {no: n}; add(no, 'bad', '증빙 사진 없음', `정산서 ${n}번 ${it.date || ''} ${it.desc || ''} ${won(it.amount)}원 · 증빙 시트에 사진이 없음`, r.docId, `${n}/${it.amount}`, {ref: `${r.docId}:i${n}`, money: num(it.amount) || 0}); }
+    if (s && (s.items || []).length) {
+      const m = matchReceipts(r);
+      for (const {it, rs: ids, sum, ok} of m.rows) {
+        if (ok || (r.data.missing || []).includes(it.no)) continue;
+        const what = `정산서 ${it.no}번 ${it.date || ''} ${it.desc || ''} ${it.place || ''} ${won(it.amount)}원`, id = `${it.no}/${it.amount}/${sum}`;
+        if (!ids.length) add(no, 'bad', '맞는 영수증 없음', what, r.docId, id, {ref: `${r.docId}:i${it.no}`, money: num(it.amount) || 0});
+        else if (sum != null) add(no, 'bad', '정산서와 영수증 금액 다름', `${what} ↔ 영수증 ${ids.map(i => m.R[i].page + '쪽').join('·')} ${won(sum)}원 (${won(Math.abs(num(it.amount) - sum))}원 차이)`, r.docId, id, {page: m.R[ids[0]].page, ref: `${r.docId}:r${ids[0]}`, money: num(it.amount) || 0});
+      }
+      for (const i of m.extra) { const x = m.R[i]; add(no, 'warn', '정산서에 없는 영수증', `${x.page}쪽 · ${x.date || '날짜?'} ${x.merchant || ''} ${won(x.amount)}원`, r.docId, `${x.page}/${x.amount}`, {page: x.page}); }
+    }
     // 영수증 한 장에 걸린 것은 카드 하나로 모음
     const seen = {};
     R.forEach((x, idx) => {
@@ -955,6 +981,20 @@ function pendingFor(c, no, iss) {
 }
 
 // ================= 정산 화면
+function matchTable(c, rs, dn) {
+  const files = rs.filter(r => r.data.sheet).map(r => ({r, m: matchReceipts(r)})).sort((a, b) => (a.r.no ?? 99) - (b.r.no ?? 99));
+  if (!files.length) return '';
+  let nBad = 0;
+  const body = files.map(({r, m}) => {
+    const s = r.data.sheet, a = m.rows.reduce((t, x) => t + (num(x.it.amount) || 0), 0), b = m.R.reduce((t, x) => t + (num(x.amount) || 0), 0), top = num(s.settled);
+    const good = m.rows.filter(x => x.ok).length, ok = good === m.rows.length && !m.extra.length && a === b && (top == null || top === a), nd = m.rows.filter(x => !x.dateOk).length;
+    if (!ok) nBad++;
+    const line = (it, ids, st) => `<tr><td>${it ? it.no : ''}</td><td>${it ? esc(it.date || '') : ''}</td><td>${it ? esc([it.desc, it.place].filter(Boolean).join(' · ')) : '(정산서에 없음)'}</td><td class="n">${it ? won(it.amount) : ''}</td><td class="n">${ids.map(i => won(m.R[i].amount) || '못 읽음').join(' + ')}</td><td>${ids.map(i => esc(`${m.R[i].page}쪽 ${m.R[i].date || '날짜?'} ${m.R[i].merchant || ''}`)).join('<br>')}</td><td>${st}</td></tr>`;
+    return `<details class="more"><summary>${dn(r.no)} · ${esc(r.name)} ${ok ? tag('ok', `금액 ${good}/${m.rows.length} 맞음`) : tag('bad', `금액 ${good}/${m.rows.length} 맞음`)}${nd ? ' ' + tag('warn', `날짜 다름 ${nd}`) : ''} <span class="muted">정산금액 ${won(top)} · 항목 합 ${won(a)} · 영수증 합 ${won(b)}</span></summary>
+    <div class="scroll"><table><thead><tr><th>번호</th><th>정산서 일자</th><th>내역 · 사용처</th><th class="n">정산서 금액</th><th class="n">영수증 금액</th><th>영수증</th><th>결과</th></tr></thead><tbody>${m.rows.map(x => line(x.it, x.rs, x.ok ? (x.dateOk ? tag('ok', '맞음') : tag('warn', '날짜 다름')) : tag('bad', x.rs.length ? (x.sum == null ? '금액 못 읽음' : '금액 다름') : '영수증 없음'))).join('')}${m.extra.map(i => line(null, [i], tag('warn', '정산서에 없음'))).join('')}</tbody></table></div></details>`;
+  }).join('');
+  return sec('match', '정산서 ↔ 영수증 금액 대조', nBad ? tag('bad', `다름 ${nBad}개 파일`) : tag('ok', `${files.length}개 파일 모두 맞음`), `<p class="muted" style="margin:0">부서를 누르면 항목별로 정산서 금액과 영수증 금액을 나란히 보여 줍니다. 둘 다 Claude가 읽은 값입니다.</p>${body}`);
+}
 function viewSettle(c) {
   const meta = ST.meta, rs = readsOf(c), subs = submitted(c);
   const units = c.units.filter(u => unitSum(c, u.no) > 0);
@@ -1021,6 +1061,7 @@ ${sec('files', '정산서 올리기·읽기', `${rs.length ? tag('ok', '읽은 �
   ${miss.length && c.dueDate && today() > c.dueDate ? `<div class="notice bad">미제출 ${miss.length}건(${miss.map(u => esc(u.dept)).join(', ')}) 때문에 정산 결의를 올릴 수 없습니다.</div>` : ''}
   <div class="cards">${shown.map(card).join('') || `<span class="muted">${rs.length ? '남은 것이 없습니다.' : '정산서를 읽으면 여기에 확인할 것만 모입니다.'}</span>`}</div>
 </div>
+${matchTable(c, rs, dn)}
 <div class="card"><h2>부서별 금액 요약 <span class="sub">사용액 칸은 비워 두면 정산서에서 읽은 값, 숫자를 넣으면 그 값을 씀 · 정산금액 = 사용액 - 확인 중(위 "확인할 것"에서 이상 없음을 누르면 포함)</span><span class="r"><button class="b sm" type="button" data-act="dlRosterUsed">명단(정산 사용액 포함) 엑셀 받기</button></span></h2>
   <div class="scroll"><table><thead><tr><th>순번</th><th>부서</th><th class="n">지급액</th><th class="n">사용액</th><th class="n">확인 중</th><th class="n">정산금액</th><th class="n">차액</th><th>결과</th></tr></thead>
   <tbody>${sumRows}<tr class="sum"><td colspan="2">합계</td><td class="n">${won(finTotal)}</td><td class="n">${won(usedTotal)}</td><td class="n">${won(pendTotal)}</td><td class="n">${won(usedTotal - pendTotal)}</td><td></td><td></td></tr></tbody></table></div>

@@ -212,6 +212,26 @@ const ok = (cond, msg) => { console.log((cond ? '  통과 ' : '  실패 ') + msg
   const tiles = await p.textContent('.tiles');
   ok(tiles.includes('6 / 12'), `제출 6/12 (${tiles.replace(/\s+/g, ' ').slice(0, 40)})`);
 
+  console.log('5-2. 정산서 ↔ 영수증 금액 대조');
+  const mt = await p.evaluate(() => {
+    const it = (no, date, amount) => ({no, date, desc: '다과', amount}), rc = (page, date, amount) => ({page, date, amount, kind: '현금영수증'});
+    const t = (items, receipts, missing) => { const m = matchReceipts({data: {sheet: {items}, receipts, missing}}); return m.rows.map(x => x.ok ? 'ok' : x.rs.length ? (x.sum == null ? '못읽음' : x.sum) : '없음').join() + '/' + m.extra.length; };
+    return {
+      same: t([it(1, '2026-11-01', 1000), it(2, '2026-11-02', 2000)], [rc(2, '2026-11-01', 1000), rc(3, '2026-11-02', 2000)]),
+      swap: t([it(1, '2026-11-01', 1000), it(2, '2026-11-02', 2000)], [rc(2, '2026-11-02', 2000), rc(3, '2026-11-01', 1000)]),
+      diff: t([it(1, '2026-11-01', 1000), it(2, '2026-11-02', 2000)], [rc(2, '2026-11-01', 1000), rc(3, '2026-11-02', 1800)]),
+      offset: t([it(1, '2026-11-01', 1100), it(2, '2026-11-02', 1900)], [rc(2, '2026-11-01', 1000), rc(3, '2026-11-02', 2000)]),
+      split: t([it(1, '2026-11-01', 3000)], [rc(2, '2026-11-01', 1000), rc(2, '2026-11-01', 2000)]),
+      none: t([it(1, '2026-11-01', 1000), it(2, '2026-11-02', 2000)], [rc(2, '2026-11-01', 1000)]),
+      extra: t([it(1, '2026-11-01', 1000)], [rc(2, '2026-11-01', 1000), rc(3, '2026-11-05', 500)]),
+      blur: t([it(1, '2026-11-01', 1000)], [rc(2, '2026-11-01', null)]),
+    };
+  });
+  ok(JSON.stringify(mt) === JSON.stringify({same: 'ok,ok/0', swap: 'ok,ok/0', diff: 'ok,1800/0', offset: '1000,2000/0', split: 'ok/0', none: 'ok,없음/0', extra: 'ok/1', blur: '못읽음/0'}), `짝 맞추기 ${JSON.stringify(mt)}`);
+  const iss3 = await p.evaluate(() => settleIssues(cyc()).map(i => [i.no, i.t]));
+  ok(iss3.some(i => i[0] === 1 && i[1] === '정산서와 영수증 금액 다름') && !iss3.some(i => i[0] === 2 && i[1].includes('금액 다름')), '금액 다른 부서만 목록에 표시');
+  ok((await p.textContent('#main')).includes('정산서 ↔ 영수증 금액 대조'), '대조표 표시');
+
   console.log('6. 명단 엑셀 내보내기 → 다시 읽기');
   const back = await p.evaluate(() => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, rosterSheet(cyc(), cyc().people, true), 'x'); const out = XLSX.write(wb, {bookType: 'xlsx', type: 'array'}); const r = readRoster(new Uint8Array(out)); return {u: r.units.length, p: r.people.length, sum: totalOf(r.people), cur: totalOf(cyc().people.filter(x => amt(x) > 0)), holder: r.units[3].holder, bank: r.units[3].bank}; });
   ok(back.sum === back.cur, `내보낸 명단 합계 = 현재 명단 (${back.sum} / ${back.cur})`);
