@@ -241,8 +241,7 @@ const ok = (cond, msg) => { console.log((cond ? '  통과 ' : '  실패 ') + msg
   });
   const a9 = await p.textContent('#ask-9');
   ok(a9.includes('정산서 2026-12-23 ↔ 영수증 2026-12-22') && a9.includes('결제 80,000원 ↔ 현금영수증 승인 50,000원'), '날짜 다름·승인금액 다름이 부서 목록에 나옴');
-  ok(a9.includes('영수증 2장 중 2장이 흐리거나'), '흐린 영수증 많은 부서 → 선명도 요청 문구');
-  await p.uncheck('[data-clear="9"]'); ok(!(await p.textContent('#ask-9')).includes('흐리거나'), '선명도 요청 빼기');
+  ok(!a9.includes('흐리거나'), '선명도 요청 문구 없음');
   await p.selectOption('#askUnit', '9'); await p.fill('#askNew', '원본 확인 요청'); await p.click('[data-act="addAsk"]');
   ok((await p.textContent('#ask-9')).includes('3. 원본 확인 요청'), '직접 적은 것 추가');
   await p.check('[data-asked="9"]'); ok(await p.evaluate(() => !!cyc().asked[9]), '연락함 기록');
