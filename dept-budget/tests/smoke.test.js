@@ -230,6 +230,7 @@ const ok = (cond, msg) => { console.log((cond ? '  통과 ' : '  실패 ') + msg
   ok(JSON.stringify(mt) === JSON.stringify({same: 'ok,ok/0', swap: 'ok,ok/0', diff: 'ok,1800/0', offset: '1000,2000/0', split: 'ok/0', none: 'ok,없음/0', extra: 'ok/1', blur: '못읽음/0'}), `짝 맞추기 ${JSON.stringify(mt)}`);
   const iss3 = await p.evaluate(() => settleIssues(cyc()).map(i => [i.no, i.t]));
   ok(iss3.some(i => i[0] === 1 && i[1] === '정산서와 영수증 금액 다름') && !iss3.some(i => i[0] === 2 && i[1].includes('금액 다름')), '금액 다른 부서만 목록에 표시');
+  ok(await p.evaluate(() => pendingFor(cyc(), 1, settleIssues(cyc()))) === 745300, '같은 증빙이 두 번 걸리면 큰 금액으로 한 번만 뺌');
   ok((await p.textContent('#main')).includes('정산서 ↔ 영수증 금액 대조'), '대조표 표시');
 
   console.log('6. 명단 엑셀 내보내기 → 다시 읽기');

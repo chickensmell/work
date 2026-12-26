@@ -976,7 +976,7 @@ function setDec(c, key, patch) {
 }
 // 아직 확인이 안 끝난 증빙 금액(같은 증빙은 한 번만). 정산금액 = 사용액 - 이 금액
 function pendingFor(c, no, iss) {
-  const m = {}; for (const i of iss) if (i.no === no && i.ref && !isDoneIss(c, i)) m[i.ref] = i.money;
+  const m = {}; for (const i of iss) if (i.no === no && i.ref && !isDoneIss(c, i)) m[i.ref] = Math.max(m[i.ref] || 0, i.money);
   return Math.min(usedFor(c, no) || 0, Object.values(m).reduce((a, b) => a + b, 0));
 }
 
