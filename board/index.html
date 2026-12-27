@@ -653,11 +653,10 @@ function renderFocus(){
   $('#kan-title').textContent='지금 할 일';$('#kan-sub').textContent=fmtShort(td)+' ~ '+fmtShort(d3)+' 마감 (지난 것 포함)';
   const open=tasks.filter(t=>isOpen(t)&&t.status!=='hold');
   const urg=open.filter(t=>t.urgent).sort(byDue);
-  const pick=open.filter(t=>!t.urgent&&t.focus===td);
-  const rest=open.filter(t=>!t.urgent&&t.focus!==td);
+  const rest=open.filter(t=>!t.urgent);
   const over=rest.filter(t=>t.due&&t.due<td).sort(byDue);
   const tday=rest.filter(t=>t.due===td).sort(byDue);
-  const soon=rest.filter(t=>t.due>td&&t.due<=d3).sort(byDue);
+  const soon=rest.filter(t=>t.due&&t.due<=d3).sort(byDue);
   const later=rest.filter(t=>t.due>d3).sort(byDue);
   const later2=later.filter(t=>t.due<=lim),far=later.filter(t=>t.due>lim);
   const nodue=rest.filter(t=>!t.due);
@@ -666,7 +665,7 @@ function renderFocus(){
   const out=[];
   // 머리줄 숫자 3개: 누르면 해당 구간으로 이동
   const jump=(id,k,n,cls)=>el('button',{type:'button',class:'fnum'+(cls&&n?' '+cls:''),onclick:()=>{const x=document.getElementById(id);if(x)x.scrollIntoView({behavior:'smooth',block:'start'})}},el('b',{text:loaded?String(n):'–'}),el('span',{text:k}));
-  out.push(el('div',{class:'fhead'},jump('fs-urg','★ 중요',urg.length,'urg'),jump('fs-over',over.length?'⚠ 지난 마감':'지난 마감',over.length,'warn'),jump('fs-today','오늘 마감',tday.length),jump('fs-soon','3일 이내',soon.length),el('span',{class:'fnote',text:'숫자를 누르면 그 구간으로 이동'})));
+  out.push(el('div',{class:'fhead'},jump('fs-urg','★ 중요',urg.length,'urg'),jump('fs-soon','3일 이내',soon.length),el('span',{class:'fnote',text:'숫자를 누르면 그 구간으로 이동'})));
   if(!loaded){out.push(el('div',{class:'empty',text:'불러오는 중입니다'}));$('#foc').replaceChildren(...out);return}
   const sec=(id,name,items,opt={})=>{
     out.push(el('div',{class:'sec'+(opt.warn?' warn':'')+(opt.urg?' urg':''),id},el('span',{text:(opt.warn?'⚠ ':'')+name}),el('span',{class:'cnt',text:items.length+'건'})));
@@ -674,10 +673,7 @@ function renderFocus(){
     items.forEach(t=>out.push(frowEl(t)));
   };
   sec('fs-urg','★ 중요 업무 · 직접 풀 때까지 맨 위에 고정',urg,{urg:true,empty:'업무 줄의 ☆를 누르면 마감일과 상관없이 여기 맨 위에 고정됩니다.'});
-  sec('fs-pick','오늘 할 일 (직접 지정)',pick,{empty:'아래 업무의 [오늘]을 누르면 여기로 옵니다. 마감일과 상관없이 오늘 하기로 고른 일입니다.'});
-  sec('fs-over','지난 마감',over,{warn:over.length>0,empty:'지난 마감 업무가 없습니다.'});
-  sec('fs-today','오늘 마감 · '+fmtShort(td),tday,{empty:'오늘 마감인 업무가 없습니다.'});
-  sec('fs-soon','3일 이내 · ~'+fmtShort(d3),soon,{empty:'3일 안에 마감인 업무가 없습니다.'});
+  sec('fs-soon','3일 이내 · ~'+fmtShort(d3)+' (마감 지난 것·오늘 마감 포함)',soon,{empty:'3일 안에 마감인 업무가 없습니다.'});
   const fold=(key,name,items,rowFn,note)=>{
     const on=foldOpen[key];
     out.push(el('button',{type:'button',class:'fold','aria-expanded':String(on),onclick:()=>{foldOpen[key]=!on;render()}},el('span',{text:(on?'▾ ':'▸ ')+name}),el('span',{class:'cnt',text:items.length+'건'+(note?' · '+note:'')})));
@@ -710,14 +706,14 @@ function frowEl(t){
       di?el('span',{class:'dday '+di.cls,text:(di.cls==='over'&&di.txt!=='D-day'?'⚠ ':'')+di.txt+' · '+fmtShort(t.due)}):el('span',{class:'dday',text:'마감 없음'}),
       st.length?el('button',{type:'button',class:'linkbtn',title:'절차 전체 펼치기/접기',onclick:e=>{e.stopPropagation();openSteps.has(t.id)?openSteps.delete(t.id):openSteps.add(t.id);render()}},'절차 '+nd+'/'+st.length+(openSteps.has(t.id)?' ▴':' ▾')):null,
       el('button',{type:'button',class:'star','aria-pressed':String(!!t.urgent),title:t.urgent?'중요 고정 풀기':'중요 업무로 맨 위에 고정',onclick:e=>{e.stopPropagation();toggleUrgent(t)}},t.urgent?'★':'☆'),
-      el('button',{type:'button',class:'mini','aria-pressed':String(on),title:on?'오늘 할 일에서 빼기':'오늘 할 일로 가져오기',onclick:e=>{e.stopPropagation();toggleFocus(t)}},on?'오늘 ✓':'오늘')));
+      ));
 }
 function lrowEl(t){
   const di=dueInfo(t),td=todayStr(),on=t.focus===td,c=catOf(t.cat),done=t.status==='done';
   return el('div',{class:'lrow',tabindex:'0',onclick:()=>openDrawer(t.id),onkeydown:e=>{if(e.key==='Enter')openDrawer(t.id)}},
     el('span',{class:'dday '+(di?di.cls:''),text:done?'완료 '+fmtShort(isoDay(t.doneAt)):di?di.txt+' · '+fmtShort(t.due):'—'}),
     el('span',{class:'nm'},el('span',{text:t.title}),c?el('small',{text:c.name+(t.repeat?' · ↻ '+FREQ_LABEL[t.repeat]:'')}):null),
-    done?el('span'):el('button',{type:'button',class:'mini','aria-pressed':String(on),onclick:e=>{e.stopPropagation();toggleFocus(t)}},on?'오늘 ✓':'오늘'));
+    el('span'));
 }
 function hrowEl(t){
   const c=catOf(t.cat),lg=(t.logs||[])[0];
