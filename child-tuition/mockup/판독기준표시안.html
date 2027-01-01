@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>자녀학비보조 판독 기준표 (시안)</title>
+<style>
+:root{--b:#1f4e79;--fg:#1a1c20;--sub:#5f6670;--line:#e3e5ea;--bg:#f7f8fa;--ok:#2b8a3e;--warn:#d9480f;--bad:#c92a2a;--new:#6741d9}
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Pretendard","Noto Sans KR",system-ui,sans-serif;color:var(--fg);background:var(--bg)}
+nav{position:fixed;top:0;left:0;bottom:0;width:240px;background:#fff;border-right:1px solid var(--line);padding:18px 10px;overflow:auto}
+nav .t{font-weight:700;color:var(--b);margin:0 8px 10px;font-size:15px}nav a{display:flex;justify-content:space-between;padding:6px 8px;border-radius:6px;color:var(--fg);text-decoration:none;font-size:13px}
+nav a:hover{background:#eaf0f7}nav a span{color:var(--sub);font-size:12px}nav .g{font-weight:700;color:var(--b);margin:14px 8px 4px;font-size:12px}
+main{margin-left:240px;padding:28px 40px;max-width:1200px}h1{margin:0 0 6px;color:var(--b);font-size:24px}
+h2{font-size:19px;margin:40px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--b)}.lead{color:var(--sub);margin:4px 0 12px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px}.fake{color:var(--bad);font-weight:700;margin:6px 0}
+.flow{display:flex;gap:8px;margin:14px 0}.st{flex:1;background:#eaf0f7;border-radius:10px;padding:10px;font-weight:600;font-size:13px}.st b{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--b);color:#fff;text-align:center;line-height:20px;font-size:12px;margin-right:4px}.st small{display:block;font-weight:400;color:var(--sub);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;margin-top:8px}th{background:var(--b);color:#fff;text-align:left;padding:7px 8px;font-weight:600;white-space:nowrap}td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top;word-break:keep-all}
+.eg span{display:inline-block;background:#f1f3f6;border-radius:4px;padding:0 6px;margin:0 4px 4px 0;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.doc{font-weight:700;color:var(--b);background:#f3f6fa;white-space:nowrap}
+.p{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.p.ok{background:var(--ok)}.p.warn{background:var(--warn)}.p.bad{background:var(--bad)}.p.new{background:var(--new)}
+.todo{color:var(--new);font-weight:600}.sub{color:var(--sub);font-size:12px}.n{text-align:right;white-space:nowrap}
+ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
+.three{display:flex;gap:12px;margin-top:10px}.three>div{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-top:4px solid}
+.two{display:flex;gap:20px;align-items:flex-start;margin-top:10px}
+.paper{position:relative;flex:0 0 460px;min-height:0;background:#fff;border:1px solid #bbb;box-shadow:0 2px 6px rgba(0,0,0,.08);font-size:11px;padding:22px 24px}
+.paper h4{text-align:center;margin:0 0 12px;font-size:15px;letter-spacing:2px}.paper table{font-size:11px;margin:0}.paper td,.paper th{border:1px solid #999;padding:4px 5px;background:#fff;color:#222;font-weight:400}
+.mk{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--warn);color:#fff;font-weight:700;font-size:11px;text-align:center;line-height:20px;box-shadow:0 0 0 2px #fff}
+.hl{position:absolute;border:2px solid var(--warn);border-radius:3px;background:rgba(217,72,15,.06)}
+.rg{position:relative;outline:2px solid var(--warn);outline-offset:2px;border-radius:2px;margin:6px 0 10px}.rg>.mk{left:-16px;top:-12px}
+.gray{background:#ccc!important;color:#ccc!important}
+</style></head><body>
+<nav><div class="t">자녀학비보조<br>판독 기준표 (시안)</div>
+<a href="#flow">읽는 순서</a><a href="#rules">판정 규칙 이력<span>9</span></a><a href="#score">검증 성적표<span>계획</span></a>
+<div class="g">읽기</div><a href="#types">서류 구분<span>7</span></a><a href="#fields">칸별 읽는 규칙<span>20</span></a><a href="#photo">보기 서류(칸 자리)<span>2</span></a>
+<div class="g">판정</div><a href="#compare">비교할 값<span>8</span></a><a href="#verdict">판정 세 가지</a><a href="#errors">오류 기록<span>5</span></a>
+<div class="g">남은 일</div><a href="#open">확인 안 된 것<span>6</span></a></nav>
+<main>
+<section class="box" id="flow"><h1>자녀학비보조 판독 기준표 (시안)</h1>
+<p class="lead">교직원 자녀학비보조 신청 스캔 PDF를 사이트가 어떻게 읽고, 어느 칸을 무엇과 견주며, 어떤 경우에 통과·확인 필요·서류 다시 받기로 나누는지 적은 기준표입니다. 사이트의 판독 규칙을 바꿀 때는 이 표에 먼저 적고 바꿉니다.</p>
+<p class="fake">* 이 시안의 이름·사번·계좌·금액·학교는 모두 지어낸 값입니다. 실제 신청인 자료가 아닙니다.</p>
+<div class="flow"><div class="st"><b>1</b>스캔 받기<small>원본 PDF는 고치지 않음</small></div><div class="st"><b>2</b>쪽 그림 만들기<small>사이트 안 pdf.js, 밖으로 안 보냄</small></div><div class="st"><b>3</b>쪽 종류 고르기<small>앱 안 Claude가 쪽마다 7가지 중 하나로</small></div><div class="st"><b>4</b>칸 읽기<small>보이는 그대로, 모르면 빈칸</small></div><div class="st"><b>5</b>비교<small>명부·누적내역·신청서↔영수증</small></div><div class="st"><b>6</b>판정<small>통과 · 확인 필요 · 다시 받기<br>담당자 판정이 기계보다 위</small></div></div>
+<ul><li>못 읽은 칸은 짐작으로 채우지 않습니다. 빈칸으로 두고 ‘확인 필요’에 사유를 적습니다.</li>
+<li>규정상 안 되는 건도 바로 빼지 않고 ‘확인 필요’로 올립니다. 빼는 것은 담당자가 정합니다.</li>
+<li>주민등록번호 뒷자리, 사진은 읽지 않습니다. 자료는 사이트 저장소와 백업 파일에만 둡니다.</li>
+<li>금액은 두 가지만 씁니다: 신청금액(신청서), 실 지급(영수증 인정액 기준).</li></ul></section>
+
+<h2 id="rules">판정 규칙 이력</h2>
+<p class="lead">판정을 바꾸는 규칙을 날짜순으로 쌓습니다. 지우지 않고, 바뀌면 새 줄로 “○○ 변경(이전: …)”을 남깁니다.</p>
+<table><thead><tr><th>날짜</th><th>서류</th><th>규칙</th><th>넣은 까닭</th><th>처음 적용 때 바뀐 건</th></tr></thead><tbody>
+<tr><td class="n">2027-01-01</td><td>엑셀(지원내역)</td><td>파일 제목·시트 이름·파일 이름의 분기가 지금 열린 분기와 다르면 가져오지 않음</td><td>3분기 지원내역이 4분기에 올라감</td><td>3분기 파일 넣기 막힘, 4분기 14건 그대로</td></tr>
+<tr><td class="n">2026-12-18</td><td>누적내역</td><td>지원 횟수는 누적내역(백데이터)에서 사번으로 찾고, 사번이 없으면 이름으로. 동명이인이면 자녀 이름으로 가르고 ‘동명이인 확인’ 표시</td><td>고교 지원 횟수가 0회로 나옴</td><td><span class="todo">건수 기록 없음</span></td></tr>
+<tr><td class="n">2026-12-18</td><td>누적내역</td><td>‘지급X’·‘반환’ 줄은 횟수에서 뺌. 대학은 신청인 기준 합계, 비고에 자녀별(예: 가자녀 8회, 나자녀 6회)</td><td>1·2·3분기 파일의 누적 칸과 맞추기</td><td>파일과 다른 건 1건(1분기)</td></tr>
+<tr><td class="n">2026-12-18</td><td>신청서</td><td>신청서에 계좌가 적혀 있으면 그 계좌, 없으면 지난 지급 계좌</td><td>담당자 결정</td><td><span class="todo">건수 기록 없음</span></td></tr>
+<tr><td class="n">2026-12-18</td><td>공통</td><td>같은 구분·자녀·신청인이 다시 올라오면 새로 넣지 않고 바뀐 칸만 고침. 서류는 X→O로만, 판정은 그대로. ‘다시 올린 서류로 바뀜’ 메모</td><td>담당자 결정(중복은 넘기고 바뀐 것만)</td><td><span class="todo">건수 기록 없음</span></td></tr>
+<tr><td class="n">2026-12-09</td><td>신청서</td><td>근무지 칸을 못 알아보면 명부에서 같은 이름·병원 사번으로 찾고 ‘명부로 넣음(확인)’. 못 찾으면 빈칸</td><td>근무지 칸에 사람 이름을 적은 신청서</td><td><span class="todo">건수 기록 없음</span></td></tr>
+<tr><td class="n">2026-12-09</td><td>신청서</td><td>사번이 P로 시작하지 않으면 확인 필요(병원 교수는 A·B 병원 사번을 적음)</td><td>담당자 기준</td><td><span class="todo">건수 기록 없음</span></td></tr>
+<tr><td class="n">2026-12-09</td><td>가족 증빙</td><td>병원 인사화면에 자녀 이름이 있으면 가족 증빙으로 인정</td><td>담당자 기준</td><td><span class="todo">건수 기록 없음</span></td></tr>
+<tr><td class="n">2026-12-09</td><td>영수증</td><td>청구서·학원·외화·장학금·납부일이 기준일 ±3개월 밖이면 확인 필요</td><td>4분기 스캔에서 나온 꼴</td><td><span class="todo">건수 기록 없음</span></td></tr>
+</tbody></table>
+<p class="sub">‘건수 기록 없음’: 그때 바뀐 건수를 남기지 않았습니다. 앞으로는 규칙을 넣을 때 바뀐 건수를 같이 적습니다.</p>
+
+<h2 id="score">검증 성적표 <span class="p new">새로 만들 것</span></h2>
+<p class="lead">판정이 맞는 건(가짜 시험 자료)의 값을 칸마다 일부러 틀리게 바꾸고 판정을 다시 돌려, 사이트가 몇 번 잡는지 잽니다. 규칙을 고친 뒤 잡던 칸을 놓치면 게시하지 않습니다. 아직 재지 않았습니다.</p>
+<table><thead><tr><th>칸</th><th>틀리게 심는 꼴</th><th>목표</th><th>견주는 값</th><th class="n">잡음</th></tr></thead><tbody>
+<tr><td>신청서 사번</td><td>P 빼기, 다른 사람 사번</td><td>반드시 잡음</td><td>명부</td><td class="n sub">아직 안 잼</td></tr>
+<tr><td>자녀 이름</td><td>한 글자 바꾸기</td><td>반드시 잡음</td><td>가족 증빙</td><td class="n sub">아직 안 잼</td></tr>
+<tr><td>신청금액</td><td>영수증보다 크게</td><td>반드시 잡음</td><td>영수증 합계</td><td class="n sub">아직 안 잼</td></tr>
+<tr><td>납부일</td><td>지난 분기 날짜</td><td>반드시 잡음</td><td>기준일 ±3개월</td><td class="n sub">아직 안 잼</td></tr>
+<tr><td>구분(고교·대학)</td><td>뒤바꾸기</td><td>반드시 잡음</td><td>학교명</td><td class="n sub">아직 안 잼</td></tr>
+<tr><td>지원 횟수</td><td>한도 넘는 학기</td><td>반드시 잡음</td><td>누적내역(신청인 총 학기 8·24)</td><td class="n sub">아직 안 잼</td></tr>
+<tr><td>계좌번호</td><td>한 자리 바꾸기</td><td>알림만</td><td>지난 지급 계좌</td><td class="n sub">아직 안 잼</td></tr>
+<tr><td>학년</td><td>다른 학년</td><td>안 봄</td><td>견줄 서류 없음</td><td class="n sub">-</td></tr>
+</tbody></table>
+
+<h2 id="types">서류 구분</h2>
+<p class="lead">쪽마다 아래 일곱 가지 중 하나로 나눕니다. 신청서가 나오면 새 신청인 묶음이 시작되고, 뒤따르는 쪽은 그 묶음에 붙습니다.</p>
+<table><thead><tr><th>쪽 종류</th><th>알아보는 글(예)</th><th>이 쪽에서 읽는 것</th><th>없으면</th></tr></thead><tbody>
+<tr><td class="doc">신청서</td><td class="eg"><span>직계자녀 학비보조 신청서</span></td><td>근무지·부서·사번·직위·성명·입사일·신청일·서명·계좌·자녀(이름·학교·학년·학기·금액)</td><td><span class="p bad">다시 받기</span></td></tr>
+<tr><td class="doc">영수증</td><td class="eg"><span>납부확인서</span><span>납입증명서</span><span>영수증</span><span>송금증</span></td><td>학생·발행처·서류 꼴·통화·납부일·항목별 금액·합계·장학금</td><td><span class="p bad">다시 받기</span></td></tr>
+<tr><td class="doc">가족관계증명서</td><td class="eg"><span>가족관계증명서</span></td><td>본인·가족 이름·발급일</td><td rowspan="3">셋 중 하나도 없으면 <span class="p bad">다시 받기</span></td></tr>
+<tr><td class="doc">주민등록등본</td><td class="eg"><span>주민등록표(등본)</span></td><td>세대원 이름</td></tr>
+<tr><td class="doc">인사화면</td><td class="eg"><span>인사정보</span><span>가족사항</span></td><td>성명·사원번호·입사일·가족 이름</td></tr>
+<tr><td class="doc">명단</td><td class="eg"><span>신청자 명단</span></td><td>읽지 않음(쪽 번호만)</td><td>-</td></tr>
+<tr><td class="doc">기타</td><td>위 어디에도 안 맞는 쪽</td><td>읽지 않음. 묶음에 붙여 두고 담당자가 봄</td><td><span class="p warn">확인 필요</span></td></tr>
+</tbody></table>
+
+<h2 id="fields">칸별 읽는 규칙</h2>
+<p class="lead">칸마다 받아들이는 꼴과 읽는 방법, 못 읽었을 때 하는 일입니다. 예시 값은 지어낸 것입니다.</p>
+<table><thead><tr><th>서류</th><th>칸</th><th>받아들이는 꼴</th><th>읽는 방법</th><th>못 읽으면</th></tr></thead><tbody>
+<tr><td class="doc" rowspan="9">신청서</td><td>근무지</td><td class="eg"><span>차의과학대학교</span><span>분당</span><span>강남차</span></td><td>병원·학교 이름 낱말로 소속을 정함(분당·강남·일산·구미, 의과학대·판교·포천·대학원)</td><td>명부에서 찾아 ‘명부로 넣음(확인)’, 없으면 빈칸 + 확인 필요</td></tr>
+<tr><td>사번</td><td class="eg"><span>P1234</span><span>A20123</span><span>(빈칸)</span></td><td>칸에 적힌 그대로. P+숫자면 학교 사번</td><td>P가 아니거나 없으면 확인 필요(인사화면 사원번호가 있으면 같이 적음)</td></tr>
+<tr><td>성명</td><td class="eg"><span>홍길동</span></td><td>손글씨도 읽음</td><td>빈칸 + 확인 필요</td></tr>
+<tr><td>입사일자</td><td class="eg"><span>2015-03-01</span></td><td>YYYY-MM-DD로. 재직기간 판단은 이 값이 아니라 명부의 학교 전임·정규직 임용일</td><td>빈칸(명부 값 씀)</td></tr>
+<tr><td>신청일</td><td class="eg"><span>2026-11-20</span></td><td>YYYY-MM-DD</td><td>빈칸</td></tr>
+<tr><td>서명</td><td>서명·도장 있음/없음</td><td>확인란(제5항) 서명 자리에 필기가 있는지</td><td>확인 필요(서명 미확인)</td></tr>
+<tr><td>계좌</td><td class="eg"><span>가나은행 123-456-789012</span></td><td>4번 칸(은행·번호). 숫자와 줄표만</td><td>빈칸 → 지난 지급 계좌, 그것도 없으면 급여계좌</td></tr>
+<tr><td>자녀 학교·학년·학기</td><td class="eg"><span>○○고등학교 2학년 2학기분</span></td><td>칸 그대로. 학교명에 ‘대학’이 있고 ‘고’가 없으면 대학생</td><td>확인 필요</td></tr>
+<tr><td>신청금액</td><td class="eg"><span>500,000</span></td><td>숫자만</td><td>빈칸, 영수증 인정액으로 판정</td></tr>
+<tr><td class="doc" rowspan="7">영수증</td><td>학생</td><td class="eg"><span>홍하나</span></td><td>이름이 자녀와 같거나 자녀가 한 명이면 그 자녀 것</td><td>어느 자녀 것인지 확인 필요</td></tr>
+<tr><td>발행처 종류</td><td>학교 · 학원 · 은행 · 기타</td><td>발행 기관 이름으로</td><td>학원이면 확인 필요</td></tr>
+<tr><td>서류 꼴</td><td>영수증 · 납부확인서 · 납입증명서 · 청구서 · 송금증</td><td>제목으로</td><td>청구서면 납부 확인 필요</td></tr>
+<tr><td>통화</td><td class="eg"><span>KRW</span><span>USD</span></td><td>금액 앞뒤 기호·글자</td><td>원화가 아니면 환산 확인 필요</td></tr>
+<tr><td>납부일</td><td class="eg"><span>2026-08-25</span></td><td>모든 납부일을 읽음</td><td>기준일 ±3개월 밖이면 확인 필요</td></tr>
+<tr><td>항목·금액</td><td class="eg"><span>수업료 1,234,000</span><span>급식비 80,000</span></td><td>항목마다. 수업료·등록금·입학금만 인정, 나머지는 제외 금액으로 표시</td><td>항목명 빈칸이면 확인 필요</td></tr>
+<tr><td>장학금·감면</td><td class="eg"><span>감면 300,000</span></td><td>숫자</td><td>있으면 차감하고 확인 필요</td></tr>
+<tr><td class="doc" rowspan="2">가족 증빙</td><td>가족 이름</td><td class="eg"><span>홍하나</span></td><td>띄어쓰기 빼고 자녀 이름과 견줌</td><td>자녀 이름이 안 보이면 확인 필요</td></tr>
+<tr><td>사원번호(인사화면)</td><td class="eg"><span>B12345</span></td><td>칸 그대로</td><td>-</td></tr>
+<tr><td class="doc" rowspan="2">엑셀</td><td>분기</td><td class="eg"><span>2026-4분기</span><span>신청(2026년 4분기)</span><span>2026학년도 4분기</span></td><td>시트 이름 → 앞 6줄 제목 → 파일 이름 차례</td><td>지금 분기와 다르면 가져오지 않음</td></tr>
+<tr><td>누적내역 머리글</td><td class="eg"><span>기준일</span><span>교직원명</span><span>자녀명</span></td><td>세 머리글이 있으면 누적내역으로 봄</td><td>신청 접수로 넘김</td></tr>
+</tbody></table>
+
+<h2 id="photo">보기 서류(칸 자리)</h2>
+<p class="lead">실제 서류 대신 칸 자리만 흉내 낸 그림입니다. 번호는 위 표의 칸입니다. <span class="todo">실제 양식 사진(개인정보 가림)으로 바꿀지는 확인 필요.</span></p>
+<div class="two">
+<div class="paper"><h4>직계자녀 학비보조 신청서</h4>
+<div class="rg"><span class="mk">1</span><table style="width:100%"><tr><th style="width:70px">근무지</th><td>차의과학대학교</td><th style="width:60px">사번</th><td>P1234</td></tr>
+<tr><th>부서</th><td>○○학과</td><th>직위</th><td>교수</td></tr><tr><th>성명</th><td>홍길동</td><th>입사일자</th><td>2015-03-01</td></tr></table></div>
+<p style="margin:10px 0 4px">2. 자녀 사항</p>
+<div class="rg"><span class="mk">2</span><table style="width:100%"><tr><th>성명</th><th>학교</th><th>학년</th><th>학기분</th><th>금액</th></tr><tr><td>홍하나</td><td>○○고등학교</td><td>2</td><td>2학기</td><td>500,000</td></tr><tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr></table></div>
+<p style="margin:10px 0 4px">4. 입금 계좌(급여계좌와 다를 때)</p>
+<div class="rg"><span class="mk">3</span><table style="width:100%"><tr><th style="width:70px">은행</th><td>가나은행</td><th style="width:60px">계좌</th><td>123-456-789012</td></tr></table></div>
+<p style="margin:14px 0 4px">5. 위 내용이 사실과 다르면 지급액을 반환하겠습니다.</p>
+<div class="rg"><span class="mk">4</span><p style="text-align:right;margin:24px 0 0">2026. 11. 20.&nbsp;&nbsp; 신청인 홍길동 (서명)</p></div>
+</div>
+<div style="flex:1"><table><thead><tr><th>번호</th><th>칸</th><th>자리</th></tr></thead><tbody>
+<tr><td>1</td><td>근무지·부서·사번·직위·성명·입사일자</td><td>위쪽 인적 사항 표</td></tr>
+<tr><td>2</td><td>자녀 이름·학교·학년·학기분·금액</td><td>2번 자녀 사항 표, 자녀마다 한 줄</td></tr>
+<tr><td>3</td><td>별도 계좌</td><td>4번 칸. 비어 있으면 지난 지급 계좌</td></tr>
+<tr><td>4</td><td>신청일·서명</td><td>맨 아래 오른쪽</td></tr></tbody></table>
+<p class="sub">구양식은 사번 칸이 없습니다. 이때는 명부에서 이름으로 찾고 확인 필요로 둡니다.</p></div></div>
+
+<div class="two">
+<div class="paper" ><h4>교육비 납입증명서</h4>
+<div class="rg"><span class="mk">5</span><table style="width:100%"><tr><th style="width:70px">학생</th><td>홍하나</td><th style="width:60px">학년</th><td>2</td></tr><tr><th>학교</th><td colspan="3">○○고등학교</td></tr></table></div>
+<p style="margin:10px 0 4px">납입 내역 (2026학년도 2학기)</p>
+<div class="rg"><span class="mk">6</span><table style="width:100%"><tr><th>항목</th><th>금액</th><th>납부일</th></tr><tr><td>수업료</td><td>450,000</td><td>2026-08-25</td></tr><tr><td>급식비</td><td>80,000</td><td>2026-08-25</td></tr><tr><th>합계</th><td>530,000</td><td></td></tr></table></div>
+<p style="text-align:right;margin:22px 0 0">○○고등학교장 <span class="gray" style="padding:2px 10px">직인</span></p>
+</div>
+<div style="flex:1"><table><thead><tr><th>번호</th><th>칸</th><th>이 보기에서 나오는 판정</th></tr></thead><tbody>
+<tr><td>5</td><td>학생·학교</td><td>자녀 이름 같음 → 그 자녀 것</td></tr>
+<tr><td>6</td><td>항목·금액·납부일</td><td>수업료 450,000 인정, 급식비 80,000 제외. 신청금액 500,000 &gt; 인정액 450,000 → 실 지급 450,000(신청금액과 다름 참고)</td></tr></tbody></table></div></div>
+
+<h2 id="compare">비교할 값</h2>
+<table><thead><tr><th>읽은 값</th><th>견주는 값</th><th>같으면</th><th>다르면</th></tr></thead><tbody>
+<tr><td>신청서 사번</td><td>명부(교번)</td><td><span class="p ok">통과</span></td><td><span class="p warn">확인 필요</span> 명부 값을 씀</td></tr>
+<tr><td>신청금액</td><td>영수증 인정액(수업료·등록금·입학금 − 장학금)</td><td><span class="p ok">통과</span></td><td>실 지급을 인정액으로 바꾸고 참고 표시(오류 아님)</td></tr>
+<tr><td>자녀 이름</td><td>가족관계증명서·등본·인사화면 가족 이름</td><td><span class="p ok">통과</span></td><td><span class="p warn">확인 필요</span></td></tr>
+<tr><td>영수증 학생</td><td>신청서 자녀 이름</td><td>그 자녀에 붙임</td><td><span class="p warn">확인 필요</span></td></tr>
+<tr><td>납부일</td><td>분기 기준일 ±3개월</td><td><span class="p ok">통과</span></td><td><span class="p warn">확인 필요</span></td></tr>
+<tr><td>대학 지원 횟수</td><td>누적내역 신청인 총 학기(자녀 1명 8, 3명 24)</td><td><span class="p ok">통과</span></td><td>넘으면 <span class="p bad">지급 불가 사유</span> 표시, 담당자 판정</td></tr>
+<tr><td>계좌</td><td>지난 지급 계좌</td><td><span class="p ok">통과</span></td><td><span class="p warn">확인 필요</span>(신청서 계좌 우선)</td></tr>
+<tr><td>엑셀 분기</td><td>지금 열린 분기</td><td>가져옴</td><td>가져오지 않음</td></tr>
+</tbody></table>
+
+<h2 id="verdict">판정 세 가지</h2>
+<div class="three">
+<div style="border-top-color:var(--ok)"><b style="color:var(--ok)">통과</b><ul><li>위 비교가 모두 같음</li><li>못 읽은 칸 없음</li><li>담당자는 지급만 누르면 됨</li></ul></div>
+<div style="border-top-color:var(--warn)"><b style="color:var(--warn)">확인 필요</b><ul><li>사번 P 아님·없음, 근무지 모름</li><li>학원·외화·청구서·장학금·납부일 범위 밖</li><li>2·4분기 대학생, 동명이인</li><li>서명 미확인, 못 읽은 칸</li><li>담당자가 원본을 보고 이상 없음/제외를 고름</li></ul></div>
+<div style="border-top-color:var(--new)"><b style="color:var(--new)">서류 다시 받기 <span class="p new">새 칸</span></b><ul><li>신청서·영수증·가족 증빙 중 없는 것</li><li>영수증 대신 고지서·통장 사본만 있음</li><li>흐려서 금액·이름을 못 읽음</li><li>사이트가 ‘다시 받을 서류’ 목록을 만들어 줌</li></ul></div></div>
+<p class="sub">지금 사이트는 빨강(지급 불가 사유)·주황(확인 필요)·파랑(참고)으로 나눕니다. ‘서류 다시 받기’를 따로 떼는 것은 이 시안의 제안입니다.</p>
+
+<h2 id="errors">오류 기록</h2>
+<p class="lead">잘못 읽거나 잘못 판정한 사례를 적고, 규칙에 더한 뒤 지난 서류로 다시 시험합니다. 이름은 지어낸 값입니다.</p>
+<table><thead><tr><th>날짜</th><th>사례</th><th>원인</th><th>고친 규칙</th><th>다시 시험</th></tr></thead><tbody>
+<tr><td class="n">2027-01-01</td><td>3분기 지원내역이 4분기 목록에 60건 들어감</td><td>파일의 분기를 안 봄</td><td>엑셀 분기 검사</td><td>3분기 파일 막힘, 4분기 파일 14건 들어감</td></tr>
+<tr><td class="n">2026-12-18</td><td>고교 자녀 지원 횟수 0회</td><td>사번 없는 줄만 이름으로 찾음</td><td>이름 찾기를 모든 줄로, 동명이인 표시</td><td>4분기 14건 횟수 다시 셈</td></tr>
+<tr><td class="n">2026-12-18</td><td>누적내역을 신청 접수에 올려 0건</td><td>파일 종류를 안 가름</td><td>머리글로 누적내역 알아보기</td><td>누적내역 불러오기로 넘어감</td></tr>
+<tr><td class="n">2026-12-09</td><td>근무지 칸에 사람 이름(예: 김가나)</td><td>근무지 칸을 소속으로 읽음</td><td>명부로 찾고 확인 필요</td><td><span class="todo">기록 없음</span></td></tr>
+<tr><td class="n">2026-12-09</td><td>구양식 신청서에 사번 칸 없음</td><td>양식 차이</td><td>사번 없음 확인 필요</td><td><span class="todo">기록 없음</span></td></tr>
+</tbody></table>
+
+<h2 id="open">확인 안 된 것</h2>
+<ul>
+<li>‘서류 다시 받기’를 지금 빨강 표시와 따로 둘지.</li>
+<li>검증 성적표를 어떤 시험 자료(가짜 신청 몇 건)로 잴지, 목표 비율(98% 등).</li>
+<li>보기 서류를 실제 양식 사진(개인정보 가림)으로 바꿀지. 지금은 흉내 낸 그림입니다.</li>
+<li>‘병원에서 지급’ 줄을 지원 횟수에 넣을지.</li>
+<li>영수증 ‘사본’ 인정 범위(지금은 확인 필요).</li>
+<li>납부일 허용 범위 ±3개월이 맞는지.</li>
+</ul>
+<p class="sub" style="margin-top:30px">기준: 사이트 판독 규칙(2027-01-01) · 시안</p>
+</main></body></html>
