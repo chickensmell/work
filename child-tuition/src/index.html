@@ -1028,8 +1028,18 @@ async function importApps(file) {
     const wb = await readBook(file);
     // 누적표(이전 지원기록)를 여기로 올린 경우 명부의 이전 지원기록으로 불러옴
     if (wb.SheetNames.some(n => XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, defval: ''}).slice(0, 10).some(r => r.some(c => /기준일/.test(String(c))) && r.some(c => /교직원명/.test(String(c)))))) { await importHist(file); return; }
+    // 파일에 적힌 분기(시트 이름 "2026-3분기", 제목 "신청(2026년 3분기)", 파일 이름 "2026학년도 3분기")가 지금 분기와 다르면 막음
+    const fq = fileQuarter(wb, file.name), q = Q();
+    if (fq && (fq.y !== q.year || fq.q !== q.q)) { alertBox(`이 파일은 ${fq.y}년 ${fq.q}분기 자료입니다(${fq.from}). 지금 열린 분기는 ${q.year}년 ${q.q}분기라서 가져오지 않았습니다. 맞는 분기를 선택(없으면 새로 만들기)한 뒤 다시 올려 주세요.`); return; }
     const {head, rows} = sheetRows(wb); importRows(head, rows);
   } catch (e) { alertBox(e.message); }
+}
+function fileQuarter(wb, fname) {
+  const hit = (m, from) => m ? {y: +m[1], q: +m[2], from} : null;
+  for (const n of wb.SheetNames) { const h = hit(String(n).match(/^\s*(20\d\d)\s*-\s*([1-4])\s*분기/), `시트 이름 "${n}"`); if (h) return h; }
+  for (const n of wb.SheetNames) for (const r of XLSX.utils.sheet_to_json(wb.Sheets[n], {header: 1, defval: ''}).slice(0, 6))
+    for (const c of r) { const h = hit(String(c).match(/신청\s*\(\s*(20\d\d)\s*년\s*([1-4])\s*분기\s*\)/) || String(c).match(/(20\d\d)\s*학년도\s*([1-4])\s*분기/), `제목 "${String(c).trim().slice(0, 40)}"`); if (h) return h; }
+  return hit(String(fname || '').match(/(20\d\d)\s*학년도\s*([1-4])\s*분기/) || String(fname || '').match(/(20\d\d)\s*년\s*([1-4])\s*분기/), `파일 이름 "${fname}"`);
 }
 function importRows(head, rows, doneMsg) {
   try {
