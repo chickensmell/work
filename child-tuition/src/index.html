@@ -930,7 +930,12 @@ function groupRows(groups, q) {
     for (const st of f.students || []) {
       const chk = []; const og = orgGuess(f, raw); if (og.note) chk.push(og.note);
       if (!isP) chk.push(raw ? `신청서 사번 ${raw}(P 아님, 확인)` : '신청서에 사번 없음(확인)');
-      const kind = st.kind === '대학생' || /대학교|대학$|univ/i.test(st.school || '') && !/고/.test(st.school || '') ? '대학생' : '고등학생';
+      else { const ms = DB.staff[raw.toUpperCase()];
+        if (ms && ms.name && nm(ms.name) !== nm(f.name)) chk.push(`신청서 사번 ${raw.toUpperCase()}은 명부상 ${ms.name}(신청인 ${f.name || '빈칸'}, 확인)`);
+        else if (!ms && Object.keys(DB.staff).length) chk.push(`신청서 사번 ${raw.toUpperCase()}이 명부에 없음(확인)`); }
+      const sc = String(st.school || ''); const sk = /고등학교|고교|high\s*school/i.test(sc) ? '고등학생' : /대학교|대학$|univ/i.test(sc) ? '대학생' : '';
+      const kind = sk || (st.kind === '대학생' ? '대학생' : '고등학생');
+      if (sk && st.kind && st.kind !== sk) chk.push(`구분 칸(${st.kind})과 학교명(${sc}) 다름 → 학교명 기준 ${sk}(확인)`);
       if (kind === '대학생' && ![1, 3].includes(q.q)) chk.push(`${q.q}분기 대학생 신청(원칙상 1·3분기)`);
       const rc = g.receipts.filter(r => !r.student || nm(r.student).includes(nm(st.name)) || nm(st.name).includes(nm(r.student)) || g.form.students.length === 1);
       const krw = rc.filter(r => !r.currency || r.currency === 'KRW');

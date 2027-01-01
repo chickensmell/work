@@ -16,12 +16,13 @@ const root = path.join(__dirname, '..');
         receipts: [{page: 2, student: kid, school, issuer_kind: '학교', doc_kind: '납부확인서', currency: 'KRW', paid_dates: ['2026-08-25'], items: [{name: '수업료', amount: 500000}], total: 500000, scholarship: 0}],
         family: [{type: '가족관계증명서', person: '', members: [kid], page: 3}]}; };
     const base = Array.from({length: 100}, (_, i) => make(i));
+    base.forEach(g => { DB.staff[g.form.sabun] = {sab: g.form.sabun, name: g.form.name, org: g.form.workplace}; });
     const H = groupRows([base[0]], q).head; const C = H.indexOf('확인필요'), K = H.indexOf('구분'), SIGN = H.indexOf('신청서확인란');
     const clean = base.filter(g => !groupRows([g], q).rows[0][C]).length;
     const cp = g => JSON.parse(JSON.stringify(g));
     const M = [
       ['신청서 사번', 'P 빼기·병원 사번·빈칸', g => { g.form.sabun = pick(['', 'A' + g.form.sabun.slice(1), g.form.sabun.slice(1)]); }],
-      ['신청서 사번', '다른 사람 P 사번', g => { g.form.sabun = 'P' + (5000 + Math.floor(rnd() * 900)); }],
+      ['신청서 사번', '다른 사람 P 사번(명부에 있는)', g => { let o; do { o = pick(base); } while (o === g || o.form.name === g.form.name); g.form.sabun = o.form.sabun; }],
       ['근무지', '소속을 알 수 없는 글', g => { g.form.workplace = pick(['본관', '', '총무팀']); g.form.dept = ''; }],
       ['자녀 이름', '신청서 이름 한 글자 바꾸기', g => { const s = g.form.students[0]; s.name = s.name.slice(0, 2) + (s.name[2] === '가' ? '나' : '가'); }],
       ['영수증 학생', '다른 학생 영수증', g => { g.form.students.push({...g.form.students[0], name: nm()}); g.receipts[0].student = nm(); }],
@@ -36,6 +37,7 @@ const root = path.join(__dirname, '..');
       ['구분', '대학생을 고등학생으로', g => { const s = g.form.students[0]; s.school = '가나대학교'; s.kind = '고등학생'; }],
       ['구분', '고교생을 대학생으로', g => { const s = g.form.students[0]; s.school = '다라고등학교'; s.kind = '대학생'; }],
       ['신청금액', '영수증보다 크게', g => { g.form.students[0].amount = 800000; }],
+      ['신청서 사번', '명부에 없는 P 사번', g => { g.form.sabun = 'P' + (5000 + Math.floor(rnd() * 900)); }],
     ];
     const res = M.map(([f, how, fn]) => { let caught = 0, fixed = 0;
       for (const g0 of base) { const g = cp(g0); fn(g); const r = groupRows([g], q).rows.find(x => true); const r0 = groupRows([g0], q).rows[0];
