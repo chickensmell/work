@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자녀학비보조 전체 시안</title>
+<meta name="claude:search" content="자녀학비보조 관리 사이트의 전체 구성 시안이다. 현황판, 서류 판독·검토, 자동화, 명부·지원 이력 네 화면을 눌러 보며 확인할 수 있고, 판독 화면에서 처리한 내용이 현황판과 자동화에 바로 반영된다. 이름과 금액은 지어낸 보기이며 실제 발송은 하지 않는다.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f8,#14171d);--panel:light-dark(#fff,#1c2028);--ink:light-dark(#1d2330,#e4e8ef);--muted:light-dark(#596275,#a3acbd);--line:light-dark(#dce1e9,#323947);--sunk:light-dark(#eceff4,#272c36);
+--site:light-dark(#1f5fbf,#86b0f0);--site2:light-dark(#e6eefb,#1f2c42);--job:light-dark(#6a3fb0,#bfa0f5);--job2:light-dark(#f0eafa,#2e2542);--me:light-dark(#9a5300,#eab06a);--me2:light-dark(#fdf0dd,#3a2a16);
+--ok:light-dark(#1e7a46,#6cc896);--ok2:light-dark(#e3f3e9,#173025);--bad:light-dark(#b3261e,#f08a80);--on:light-dark(#fff,#10151f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--site);outline-offset:2px}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;max-width:1440px;margin:auto;padding:16px 24px 8px}
+h1{font-size:22px;margin:0}h2{font-size:20px;margin:0}h3{font-size:15px;margin:0 0 8px}p{margin:0}
+.mu{color:var(--muted);font-size:13px}
+.all{margin-left:auto;display:flex;gap:10px;align-items:center}
+nav{display:flex;gap:4px;max-width:1440px;margin:auto;padding:0 24px}
+nav button{border:0;background:none;padding:10px 14px;color:var(--muted);border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--site)}
+main{max-width:1440px;margin:auto;padding:18px 24px 48px}
+.now{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
+.now b{font-size:17px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;font-size:13px;color:var(--muted);align-items:center}
+.g{margin-bottom:16px}.g>h3{color:var(--muted);margin:0 0 6px}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.t{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}.t:first-child{border-top:0}
+.t.on{background:var(--site2)}
+.t .go{border:0;background:none;text-align:left;padding:11px 4px 11px 14px;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center}
+.no{font-weight:700;font-size:17px;text-align:right;color:var(--muted)}
+.t b{display:block}.t .sm{display:block;font-size:13px;color:var(--muted)}
+.t.off b{color:var(--muted)}
+.tag{display:inline-block;font-size:13px;border-radius:5px;padding:0 7px;white-space:nowrap}
+.site{background:var(--site2);color:var(--site)}.job{background:var(--job2);color:var(--job)}.me{background:var(--me2);color:var(--me)}
+.t.on .site{background:var(--panel)}
+.s{font-size:13px;white-space:nowrap;text-align:right;color:var(--muted)}.s.done{color:var(--ok)}.s.run{color:var(--site);font-weight:700}.s.stop{color:var(--bad);font-weight:700}
+.sw{display:grid;place-items:center;width:66px;min-height:44px;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}.sw i{display:block;width:42px;height:24px;border-radius:12px;background:light-dark(#aab2c0,#555e6e);position:relative}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked+i{background:light-dark(#1e7a46,#3c9a66)}.sw input:checked+i:after{left:21px}.sw input:focus-visible+i{outline:2px solid var(--site);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.sw i:after{transition:none}}
+.d{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+@media(min-width:981px){.d{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}}
+.dh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dh .sw{margin-left:auto}
+.f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 14px;padding:11px 0;border-top:1px solid var(--line)}.f>span:first-child{color:var(--muted)}
+.f ul{margin:0;padding-left:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg label{border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer;display:flex;gap:7px;align-items:center}
+.seg label:has(:checked){border-color:var(--site);background:var(--site2)}
+input[type=text],input[type=time],select,textarea{border:1px solid light-dark(#b9c1ce,#4a5263);border-radius:7px;background:var(--panel);padding:7px 10px;max-width:100%}
+input[type=text],textarea{width:100%}textarea{min-height:250px;line-height:1.6;resize:vertical;margin-top:8px}
+.ch{display:flex;flex-wrap:wrap;gap:5px}.ch button{border:1px solid var(--line);background:var(--sunk);border-radius:5px;font-size:13px;padding:3px 8px}
+.pv{white-space:pre-wrap;background:var(--sunk);border-radius:8px;padding:14px 16px;margin-top:8px}
+.b{border:1px solid light-dark(#b9c1ce,#4a5263);background:var(--panel);border-radius:7px;padding:8px 14px}.b.p{background:var(--site);border-color:var(--site);color:var(--on);font-weight:700}.b:disabled{opacity:.45;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.w{background:var(--me2);color:var(--me);border-radius:8px;padding:10px 14px;margin:12px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-bottom:16px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--line)}th{border:0;color:var(--muted);font-size:13px}td:first-child{font-weight:700}
+#say{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;visibility:hidden}#say.on{visibility:visible}
+[hidden]{display:none!important}
+
+header nav button{font-size:16px;padding:12px 16px}
+.sub{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center}.sub button{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:7px 14px}.sub button[aria-pressed=true]{background:var(--site);border-color:var(--site);color:var(--on);font-weight:700}
+.trk{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 8px 14px;margin-bottom:18px}
+.trk button{border:0;background:none;padding:0 4px;text-align:center;position:relative;font-size:14px;line-height:1.4}
+.trk i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;margin:0 auto 7px;background:var(--sunk);color:var(--muted);font-style:normal;font-weight:700;position:relative;z-index:1}
+.trk button+button:before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--sunk)}
+.trk .done i{background:var(--ok);color:var(--on)}.trk button.done+button:before{background:var(--ok)}.trk .run i{background:var(--site);color:var(--on)}.trk .stop i{background:var(--bad);color:var(--on)}
+.trk span{display:block;font-size:13px;color:var(--muted)}.trk .stop span{color:var(--bad);font-weight:700}
+@media(max-width:980px){.trk{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:14px}.trk button:nth-child(6):before{display:none}}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
+.box h2{font-size:18px;margin-bottom:10px}
+.todo button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 2px;align-items:center}.todo button:first-child{border:0}.todo button:hover{background:var(--sunk)}.todo b{display:block}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td.num:first-child{text-align:left}
+tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.sum{display:flex;flex-wrap:wrap;gap:6px 30px;margin-bottom:12px}.sum b{display:block;font-size:26px;line-height:1.25;font-variant-numeric:tabular-nums}
+.ok{background:var(--ok2);color:var(--ok)}.bad{background:light-dark(#fdeceb,#3d1d1b);color:var(--bad)}
+.up{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;border:2px dashed light-dark(#b9c1ce,#4a5263);border-radius:10px;padding:12px 16px;margin-bottom:16px;background:var(--panel)}
+.rv{display:grid;grid-template-columns:270px minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+@media(max-width:1100px){.rv{grid-template-columns:210px minmax(0,1fr)}.rv>:nth-child(3){grid-column:1/-1}}
+.pl{max-height:720px;overflow:auto}.pl button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 12px;align-items:center}.pl button:first-child{border:0}.pl button[aria-current]{background:var(--site2)}
+.flt{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}.flt button{border:1px solid var(--line);background:var(--panel);border-radius:16px;font-size:13px;padding:4px 11px}.flt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.paper{background:#fff;color:#22252b;border:1px solid #cfd4dc;box-shadow:0 2px 8px #0002;padding:26px 24px;min-height:560px;font-family:"Nanum Myeongjo","Batang",serif;font-size:14px}
+.paper h4{text-align:center;font-size:19px;margin:0 0 20px;letter-spacing:.1em}.paper table{font-size:14px}.paper td{border:1px solid #777;padding:8px 9px;font-weight:400}.paper td:nth-child(odd){background:#f1f1ee;width:22%}
+.paper .hit{outline:3px solid #d99000;outline-offset:-2px;background:#fff3c9!important}.paper .q{outline:2px solid #c92a2a;outline-offset:-2px}
+.paper .sg{margin-top:34px;text-align:right;line-height:2}
+.fl{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0}.fl label{color:var(--muted)}.fl input{padding:6px 9px}.fl .tag{min-width:52px;text-align:center}
+.iss{border:1px solid var(--bad);border-radius:8px;padding:12px 14px;margin:12px 0}.iss.k{border-color:var(--me)}
+.ck{display:grid;grid-template-columns:auto 84px minmax(0,1fr);gap:6px 10px;padding:7px 0;border-top:1px solid var(--line)}
+.row{cursor:pointer}.row:hover{background:var(--sunk)}.row[aria-selected=true]{background:var(--site2)}
+.mt{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;vertical-align:middle;margin-right:8px}.mt i{display:block;height:100%;background:var(--site)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:22px 24px;width:min(680px,92vw);max-height:86vh;overflow:auto}dialog::backdrop{background:#0007}dialog h2{margin-bottom:10px}
+</style></head><body>
+<header><div class="top"><h1>자녀학비보조 관리</h1>
+<select id="qs" aria-label="분기"><option>2027학년도 1분기</option></select><span>신청 마감 3. 19.(금)</span><span class="mu">시안: 이름·금액은 모두 지어낸 보기</span>
+<div class="all"><button class="b" id="set">설정·백업</button></div></div>
+<nav role="tablist"><button role="tab" data-v="home">현황판</button><button role="tab" data-v="scan">서류 판독·검토 <span id="nb"></span></button><button role="tab" data-v="auto">자동화</button><button role="tab" data-v="staff">명부·지원 이력</button></nav></header>
+<main>
+<section id="v-home"><div class="trk" id="trk"></div>
+<div class="two"><div><div class="box"><h2>오늘 할 일 <span class="mu" style="font-weight:400">3. 22.(월)</span></h2><div class="todo" id="todo"></div></div>
+<div class="box"><h2>오늘 자동으로 처리되는 일</h2><div id="sched"></div></div>
+<div class="box"><h2>최근 보고</h2><table><tbody id="rep3"></tbody></table></div></div>
+<div class="box"><h2>이번 분기 신청</h2><div class="sum" id="sum"></div><table><thead><tr><th>기관</th><th class="num">고등학교</th><th class="num">대학교</th><th class="num">지급 예정액</th></tr></thead><tbody id="orgs"></tbody><tfoot id="orgf"></tfoot></table><p class="mu" style="margin-top:10px">확인이나 보완이 남은 건은 지금 읽은 금액으로 셉니다. 정리되면 바뀔 수 있습니다.</p></div></div></section>
+
+<section id="v-scan" hidden><div class="up"><button class="b p" id="upb">스캔 PDF 올리기</button><span id="upt">3. 22. 10:30에 올린 PDF 2개, 38쪽을 모두 읽었습니다.</span><button class="b" id="std" style="margin-left:auto">판독 기준 보기</button></div>
+<div class="rv"><div><div class="flt" id="flt"></div><div class="list pl" id="pl"></div></div><div><div class="sub" id="docs"></div><div id="paper"></div></div><div class="box" id="val"></div></div></section>
+
+<section id="v-auto" hidden><div class="sub"><button data-s="list" aria-pressed="true">자동화 목록</button><button data-s="files" aria-pressed="false">만든 기안·메일·엑셀</button><button data-s="log" aria-pressed="false">실행 기록</button><div class="all"><span id="allt"></span><button class="b" id="pause"></button></div></div>
+<div id="s-list"><div class="cols"><div><div class="key"><span><span class="tag job">예약 작업</span> Claude가 그룹웨어에 접속해 처리</span><span><span class="tag site">사이트</span> 사이트 안에서 처리</span><span><span class="tag me">담당자</span> 직접 하는 일</span></div><div id="list"></div></div><div class="d" id="d"></div></div></div>
+<div id="s-files" class="box" hidden><table><thead><tr><th>이름</th><th>단계</th><th>상태</th></tr></thead><tbody id="files"></tbody></table></div>
+<div id="s-log" class="box" hidden><table><thead><tr><th>일시</th><th>작업</th><th>결과</th></tr></thead><tbody id="logs"></tbody></table></div></section>
+
+<section id="v-staff" hidden><div class="sub"><button data-p="ppl" aria-pressed="true">명부·지원 이력</button><button data-p="con" aria-pressed="false">소속 담당자</button></div>
+<div id="p-ppl" class="cols" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><div class="box"><input type="text" id="find" aria-label="찾기" placeholder="이름, 사번, 소속으로 찾기" style="margin-bottom:12px"><table><thead><tr><th>이름</th><th>사번</th><th>소속</th><th>학교 임용일</th><th>대학 지원 횟수</th></tr></thead><tbody id="ppl"></tbody></table></div><div class="box" id="hist"></div></div>
+<div id="p-con" class="box" hidden><p style="margin-bottom:10px">신청자 확인 메일과 보완 요청 메일이 여기 적힌 주소로 갑니다. 비어 있는 소속은 보내지 않고 현황판에 알립니다.</p><table><thead><tr><th>소속</th><th>담당</th><th>메일 주소</th></tr></thead><tbody id="con"></tbody></table></div></section>
+</main>
+<dialog id="dlg"><div id="dlb"></div><div class="bar" style="justify-content:flex-end"><button class="b" id="dlc">닫기</button></div></dialog>
+<div id="say" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),won=n=>n.toLocaleString('ko-KR')+'원';
+const W={job:'예약 작업',site:'사이트',me:'담당자'};
+const DOC=['결재 요청까지 자동','임시저장까지만'],MAIL=['자동 발송','임시저장까지만'];
+const V={학년도:'2027',연도:'2027',분기:'1',신청기한:'3. 19.(금)',기준일:'2027. 3. 1.',공문번호:'총무팀-2027-00000',회신기한:'3. 26.(금)',보완기한:'3. 26.(금)',확인명단:'1. 사번과 임용일: 박마바(강남차, 산부인과)\n2. 휴직·퇴직 등 변동 여부: 이번 분기 신청자 전원(붙임)',보완목록:'1. 정하나 선생님 (자녀 정두리): 납입영수증. 고지서는 납부 확인이 되지 않아 인정되지 않습니다.\n2. 오다솜 선생님 (자녀 오라온): 재학증명서(해외 학교)',지급표:'대학교 9명 10,200,000원 / 고등학교 3명 1,300,000원',합계:'11,500,000'};
+const BASE='나. 지원 기준(기준일 {기준일})\n    1) 고등학교: 분기별 50만원 한도(실 납부금액), 재직 3년 미만 자녀 1명, 3년 이상 자녀 3명\n    2) 대학교: 학기당 500만원 한도(실 납부금액), 재직 3년 이상 자녀 1명, 10년 이상 자녀 3명\n  다. 제출 서류: 신청서, 가족관계증명서(또는 주민등록등본), 납입영수증 원본\n  라. 제출처: 소속 병원 인사담당자(병원), 총무팀(대학)';
+const T=[
+{g:'신청 안내',n:'승인공문 기안',w:'job',s:'분기 시작일에 기안 올리기',st:['done','3. 2. 올림'],on:1,m:DOC,when:'분기 첫 근무일',time:'09:00',next:'다음 날부터 결재 상태 확인',stop:['같은 분기 공문이 이미 있을 때','기안 화면이 열리지 않을 때'],title:'{학년도}학년도 {분기}분기 교직원 자녀학비 보조금 신청 안내',tpl:'1. 관련 근거: 교직원 자녀 학비보조에 관한 규정\n2. {연도}년 {분기}분기 교직원 자녀학비 보조금 신청을 아래와 같이 안내하고자 합니다.\n  가. 신청 기한: {신청기한}까지\n  '+BASE+'.  끝.',vars:['학년도','연도','분기','신청기한','기준일']},
+{g:'신청 안내',n:'결재 상태 확인',w:'job',s:'올린 다음 날부터 매일 보고',st:['done','3. 4. 결재 완료'],on:1,when:'기안 다음 날부터 매일, 결재가 끝나면 멈춤',time:'09:00',next:'완료되면 신청 안내 메일 발송',stop:['반려되면 사유를 알리고 멈춤','로그인이 안 되면 한 번 더 해 보고 알림'],rep:1},
+{g:'신청 안내',n:'신청 안내 메일',w:'job',s:'결재가 끝나면 전 교직원에게',st:['done','3. 4. 발송'],on:1,m:MAIL,when:'결재 완료를 확인한 즉시',to:'전 교직원(수신 그룹 지정)',next:'서류 접수',stop:['결재가 끝나지 않았을 때','같은 분기 안내를 이미 보냈을 때'],title:'[총무팀] {학년도}학년도 {분기}분기 교직원 자녀학비 보조금 신청 안내',tpl:'안녕하세요, 총무팀입니다.\n{연도}년 {분기}분기 교직원 자녀학비 보조금 신청을 아래와 같이 안내드리오니, 해당하시는 분은 기한 내 신청해 주시기 바랍니다.\n\n  가. 신청 기한: {신청기한}까지\n  '+BASE+'\n  마. 유의사항: 고지서, 통장사본은 납입영수증으로 인정되지 않습니다. 해외 학교는 재학증명서를 함께 제출해 주세요.\n\n관련 공문: {공문번호}',vars:['학년도','연도','분기','신청기한','기준일','공문번호']},
+{g:'접수와 확인',n:'스캔 서류 올리기',w:'me',s:'받은 서류를 스캔해 사이트에 올리기',st:['done','3. 22. 38쪽'],when:'접수된 서류가 모이면',next:'올리는 즉시 서류 판독 시작',stop:['전자결재로 들어온 서류는 PDF로 내려받아 함께 올려야 함']},
+{g:'접수와 확인',n:'서류 판독',w:'site',s:'읽기, 자격·횟수, 금액·증빙까지 한 번에',st:['stop','확인 필요 2건'],on:1,when:'PDF를 올리는 즉시(사이트 창을 열어 둔 동안)',next:'물어볼 것은 신청자 확인 메일, 빠진 서류는 보완 요청 메일',chk:['서류 읽기: 서류별 판독 기준표대로 칸 읽기','자격·횟수: 재직기간, 자녀 수, 지금까지 받은 횟수','금액·증빙: 영수증 금액, 장학금, 학생회비, 가족 증빙'],stop:['못 읽은 칸이나 규정에 안 맞는 건은 빼지 않고 ‘확인 필요’로 남김']},
+{g:'접수와 확인',n:'신청자 확인 메일',w:'job',s:'소속 담당자에게 사번·소속·직급·임용일 묻기',st:['run','오늘 14:00'],on:1,m:MAIL,when:'판독이 끝난 뒤 가까운 발송 시각',time:'14:00',to:'소속별 담당자(병원 인사담당, 교무팀, 총무팀)',next:'회신을 매일 확인하고, 회신이 오면 신청 건에 반영',stop:['담당자 주소가 없는 소속이 있을 때','확인할 사람이 없으면 보내지 않음'],title:'[총무팀] {연도}년 {분기}분기 자녀학비 보조금 신청자 재직 확인 요청',tpl:'안녕하세요, 총무팀입니다.\n{연도}년 {분기}분기 자녀학비 보조금 지급을 위해 신청하신 분들의 재직 사항 확인을 부탁드립니다.\n\n{확인명단}\n\n첨부한 엑셀에 사번, 소속, 직급, 임용일을 적어 {회신기한}까지 회신해 주시면 지급 일정에 맞춰 처리하겠습니다.',vars:['연도','분기','확인명단','회신기한']},
+{g:'접수와 확인',n:'보완 요청 메일',w:'job',s:'빠지거나 잘못된 서류 다시 받기',st:['run','오늘 14:00'],on:1,m:MAIL,when:'판독이 끝난 뒤 가까운 발송 시각',time:'14:00',to:'서류를 낸 곳(병원은 인사담당, 대학은 신청인)',next:'보완 서류를 스캔해 올리면 그 건만 다시 판독',stop:['받는 사람을 찾지 못할 때','보완할 서류가 없으면 보내지 않음'],title:'[총무팀] {연도}년 {분기}분기 자녀학비 보조금 서류 보완 요청',tpl:'안녕하세요, 총무팀입니다.\n{연도}년 {분기}분기 자녀학비 보조금 서류 중 아래 내용을 확인 부탁드립니다.\n\n{보완목록}\n\n{보완기한}까지 보내주시면 이번 지급에 반영하겠습니다. 이미 제출하셨거나 사정이 있으시면 편하게 말씀해 주세요.',vars:['연도','분기','보완목록','보완기한']},
+{g:'지급',n:'최종 지원내역 엑셀',w:'site',s:'결재에 붙이는 양식 그대로 만들기',st:['','확인이 끝나면'],on:1,when:'확인 필요와 보완 요청이 모두 정리되면',next:'지급 기안에 증빙으로 붙임',stop:['확인 필요가 한 건이라도 남아 있을 때','합계가 신청 건별 금액의 합과 다를 때']},
+{g:'지급',n:'지급 기안',w:'job',s:'최종 엑셀을 증빙으로 붙여 올리기',st:['','엑셀이 나오면'],on:1,m:DOC,when:'최종 엑셀이 나온 다음 근무일',time:'09:00',next:'결재 상태를 매일 확인해 보고',stop:['엑셀 합계와 기안 금액이 다를 때','금액에 맞는 결재선이 들어가지 않을 때'],title:'{학년도}학년도 교직원 자녀학비 보조금 지급 건({연도}년 {분기}분기)',tpl:'1. 관련 근거: 교직원 자녀 학비보조에 관한 규정 제4조 및 제5조\n2. 위 규정과 관련하여 {연도}년도 {분기}분기 교직원 자녀학비 보조금을 아래와 같이 지급하고자 합니다.\n  가. {연도}년도 {분기}분기 지급 내용: {지급표}\n  나. 소요예산액: {합계}원\n\n붙임  {학년도}학년도 자녀학비 보조금 지원내역({연도}년도 {분기}분기) 1부.  끝.',vars:['학년도','연도','분기','지급표','합계']},
+{g:'지급',n:'마감',w:'site',s:'지원 횟수에 더하고 분기 닫기',st:['','지급 결재 후'],on:1,when:'지급 기안 결재가 끝나면',next:'다음 분기 승인공문 예약',stop:['지급 결재가 끝나지 않았을 때'],guess:'마감은 제가 짐작해 넣은 단계입니다. 필요 없으면 빼겠습니다.'}];
+const L=[['3. 22.(월) 10:42',4,'38쪽, 12명 판독. 확인 필요 2건, 보완 요청 2건'],['3. 22.(월) 10:30',3,'PDF 2개 올림'],['3. 4.(목) 09:03',2,'전 교직원에게 발송'],['3. 4.(목) 09:00',1,'결재 완료. 신청 안내 메일로 넘어감'],['3. 3.(수) 09:00',1,'결재 진행 중(3명 중 1명 완료)'],['3. 2.(화) 09:00',0,'승인공문 결재 요청']];
+
+for(const t of T){t.lv=0;t.o={title:t.title,tpl:t.tpl};}
+let cur=5,stop=false,prev=false,tm;
+const say=m=>{const e=$('#say');e.textContent=m;e.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('on'),2200)};
+const fill=s=>s.replace(/\{(.+?)\}/g,(m,k)=>V[k]??m);
+const sw=(i,id)=>`<label class="sw"><input type="checkbox" id="${id}" data-i="${i}" aria-label="${T[i].n} 자동화" ${T[i].on?'checked':''}><i></i></label>`;
+const stat=t=>t.w==='me'||t.st[0]==='done'?t.st:stop?['','멈춤']:!t.on?['','직접 처리']:t.st;
+function list(){
+ $('#list').innerHTML=[...new Set(T.map(t=>t.g))].map(g=>`<div class="g"><h3>${g}</h3><div class="list">${T.map((t,i)=>t.g!==g?'':`<div class="t ${i===cur?'on':''} ${t.on||t.w==='me'?'':'off'}"><button class="go" data-go="${i}" ${i===cur?'aria-current="true"':''}><span class="no">${i+1}</span><span><b>${t.n} <span class="tag ${t.w}" style="font-weight:400">${W[t.w]}</span></b><span class="sm">${t.s}${t.m&&t.lv?' · 임시저장까지만':''}</span></span><span class="s ${stat(t)[0]}">${stat(t)[1]}</span></button>${t.w==='me'?'<span class="sw mu">직접</span>':sw(i,'s'+i)}</div>`).join('')}</div></div>`).join('');
+ const a=T.filter(t=>t.w!=='me');$('#allt').textContent=stop?'전체 멈춤':`자동화 ${a.length}개 중 ${a.filter(t=>t.on).length}개 켜짐`;$('#pause').textContent=stop?'다시 시작':'전체 멈춤';
+}
+function det(){const t=T[cur],f=(a,b)=>`<div class="f"><span>${a}</span><div>${b}</div></div>`;
+ $('#d').innerHTML=`<div class="dh"><h2>${cur+1}. ${t.n}</h2><span class="tag ${t.w}">${W[t.w]}</span>${t.w==='me'?'':sw(cur,'don')}</div><p class="mu" style="margin:4px 0 12px">${t.s}</p>
+ ${t.guess?`<p class="w">${t.guess}</p>`:''}${t.w!=='me'&&!t.on?`<p class="w">꺼져 있습니다. 직접 처리한 뒤 아래 단추를 눌러야 다음 단계로 넘어갑니다.<br><button class="b" id="did" style="margin-top:8px">직접 처리했음</button></p>`:''}
+ ${t.m?f('자동 범위',`<div class="seg" role="radiogroup" aria-label="자동 범위">${t.m.map((m,k)=>`<label><input type="radio" name="lv" value="${k}" ${t.lv===k?'checked':''}>${m}</label>`).join('')}</div>${t.lv?`<p class="mu" style="margin-top:6px">그룹웨어에서 확인하고 직접 ${t.m===DOC?'결재 요청':'발송'}을 누릅니다.</p>`:''}`):''}
+ ${f('시작 조건',t.when+(t.time?` <input type="time" id="time" aria-label="시각" value="${t.time}">`:''))}
+ ${t.to?f('받는 사람',`<input type="text" id="to" aria-label="받는 사람" value="${esc(t.to)}">`):''}
+ ${t.rep?f('보고 방법',`<select id="rep" aria-label="보고 방법"><option>Claude 채팅과 이 화면</option><option>이 화면만</option></select>`):''}
+ ${t.chk?f('함께 하는 일',`<ul>${t.chk.map(x=>`<li>${x}</li>`).join('')}</ul>`):''}
+ ${f('다음 단계',t.next)}${f(t.w==='me'?'주의할 것':'멈추거나 남기는 때',`<ul>${t.stop.map(x=>`<li>${x}</li>`).join('')}</ul>`)}
+ ${t.tpl?`<div style="border-top:1px solid var(--line);padding-top:14px"><div class="bar" style="margin:0 0 10px"><h3 style="margin:0">${t.m===DOC?'기안문':'메일'} 문구</h3><button class="b" id="pv" style="margin-left:auto">${prev?'문구 고치기':'미리 보기'}</button></div>
+ ${prev?`<div class="pv"><b>${esc(fill(t.dt??t.title))}</b>\n\n${esc(fill(t.db??t.tpl))}</div>`:`<input type="text" id="ti" aria-label="제목" value="${esc(t.dt??t.title)}"><textarea id="bo" aria-label="본문">${esc(t.db??t.tpl)}</textarea><p class="mu" style="margin:6px 0">누르면 본문에 들어가고, 보낼 때 실제 값으로 바뀝니다.</p><div class="ch">${t.vars.map(v=>`<button data-var="${v}">${v}</button>`).join('')}</div>`}
+ <div class="bar"><button class="b p" id="save">문구 저장</button><button class="b" id="reset">처음 문구로</button><span class="mu" id="dirty"></span></div></div>`:''}`;mark();}
+function mark(){const t=T[cur];if(!t.tpl)return;const d=(t.dt??t.title)!==t.title||(t.db??t.tpl)!==t.tpl;$('#save').disabled=!d;$('#dirty').textContent=d?'저장하지 않은 수정이 있습니다':'';$('#reset').disabled=!d&&t.title===t.o.title&&t.tpl===t.o.tpl;}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.closest('#v-auto'))return;const t=T[cur],q=b.dataset;
+ if(q.go){cur=+q.go;prev=false;list();det();if(innerWidth<981)$('#d').scrollIntoView();else $('#d').scrollTop=0;document.querySelector(`[data-go="${cur}"]`).focus({preventScroll:true});}
+ else if(b.id==='pause'){stop=!stop;list();home();}
+ else if(b.id==='did'){t.st=['done','직접 처리함'];list();home();say('다음 단계로 넘어갑니다');}
+ else if(b.id==='pv'){prev=!prev;det();}
+ else if(b.id==='save'){t.title=t.dt??t.title;t.tpl=t.db??t.tpl;delete t.dt;delete t.db;mark();say('문구를 저장했습니다. 다음 실행부터 씁니다');}
+ else if(b.id==='reset'){t.title=t.o.title;t.tpl=t.o.tpl;delete t.dt;delete t.db;det();say('처음 문구로 되돌렸습니다');}
+ else if(q.var){const a=$('#bo'),s=a.selectionStart;a.setRangeText('{'+q.var+'}',s,a.selectionEnd,'end');t.db=a.value;a.focus();mark();}
+});
+document.addEventListener('input',e=>{const t=T[cur];if(e.target.id==='ti')t.dt=e.target.value;else if(e.target.id==='bo')t.db=e.target.value;else if(e.target.id==='to')t.to=e.target.value;else if(e.target.id==='time')t.time=e.target.value;else return;mark();});
+document.addEventListener('change',e=>{const x=e.target;if(x.dataset.i){const id=x.id;T[x.dataset.i].on=x.checked?1:0;list();det();home();document.getElementById(id)?.focus({preventScroll:true});}else if(x.name==='lv'){T[cur].lv=+x.value;list();det();home();document.querySelector('[name=lv]:checked').focus({preventScroll:true});}});
+
+// ---- 신청 자료(지어낸 보기). [이름,사번,소속,부서,임용일,자녀,학교,구분,학년,영수증,제외액,지금까지 횟수,자녀 수]
+const P=[['김가온','P9001','분당차','내과','2012-03-01','김나래','가상대학교','대학교','2학년',4200000,0,5,2],['박마바','','강남차','산부인과','2018-09-01','박사아','보기대학교','대학교','1학년',3900000,0,0,1],['정하나','P9003','일산차','소아청소년과','2009-03-01','정두리','예시대학교','대학교','3학년',4600000,0,10,2],['오다솜','P9004','분당차','영상의학과','2015-03-01','오라온','Sample College','대학교','2학년',6100000,0,3,1],['윤서라','P9005','구미차','정형외과','2020-03-01','윤새봄','가상대학교','대학교','1학년',3750000,25000,0,1],['한지음','P9006','대학교(교원)','간호학과','2011-09-01','한마루','보기대학교','대학교','4학년',3300000,0,7,1],['서도담','P9007','대학교(교원)','교양학부','2021-03-01','서이든','예시고등학교','고등학교','2학년',480000,0,0,1],['임가람','U9008','대학교(직원)','교무팀','2014-05-01','임다온','가상고등학교','고등학교','3학년',620000,0,0,2],['강소리','U9009','대학교(직원)','총무팀','2016-01-01','강바다','예시대학교','대학교','2학년',2900000,0,2,1],['조은별','P9010','강남차','외과','2008-03-01','조한결','보기대학교','대학교','1학년',4050000,0,12,3],['문하늘','P9011','일산차','신경과','2013-03-01','문슬기','가상대학교','대학교','3학년',3980000,0,4,1],['백시우','P9012','대학교(교원)','의학과','2019-03-01','백노을','보기고등학교','고등학교','1학년',450000,0,0,1]]
+.map(r=>{const k=['n','no','org','dp','hd','c','sc','k','yr','rc','ex','cnt','kid'],o={};k.forEach((x,i)=>o[x]=r[i]);o.cap=o.k==='대학교'?5000000:500000;o.y=Math.floor((new Date('2027-03-01')-new Date(o.hd))/31557600000+.01);o.lim=o.y>=10?24:o.y>=3?8:0;o.dec='';o.iss=null;return o});
+P[1].iss={t:'확인',h:'사번 확인 필요',b:'신청서에 병원 사번(B로 시작)이 적혀 있습니다. 명부에 이름과 소속이 같은 P9002가 있으니 같은 사람인지 봐 주세요.',d:'form',f:'no'};
+P[4].iss={t:'확인',h:'학생회비 포함 여부 확인',b:'영수증에 학생회비로 보이는 25,000원이 있어 지급액에서 뺐습니다. 맞는지 봐 주세요.',d:'rcpt',f:'ex'};
+P[2].iss={t:'보완',h:'납입영수증 다시 받기',b:'고지서가 들어 있습니다. 고지서로는 납부를 확인할 수 없습니다.',d:'rcpt',f:'rc'};
+P[3].iss={t:'보완',h:'재학증명서 받기',b:'해외 학교인데 재학증명서(Certificate of Enrollment)가 없습니다.',d:'rcpt',f:'sc'};
+const ORG=['분당차','강남차','일산차','구미차','대학교(교원)','대학교(직원)'],pay=o=>Math.min(o.cap,o.rc-o.ex),left=t=>P.filter(o=>o.iss&&o.iss.t===t),live=()=>P.filter(o=>o.dec!=='제외');
+const CON=ORG.map((o,i)=>[o,i<4?'병원 인사담당':i===4?'교무팀 인사담당':'총무팀 인사담당',i===3?'':`sample${i+1}@example.com`]);
+let sel=1,doc='form',hit='',fl='전체',hs=0;
+const stx=o=>o.iss?o.iss.t==='확인'?['확인 필요','me']:['보완 요청','bad']:o.dec==='보류'?['보류','me']:o.dec==='제외'?['제외','']:o.dec?['지급','ok']:['통과','site'];
+function sync(){const a=left('확인').length,b=left('보완').length,hold=P.filter(o=>o.dec==='보류').length;
+ T[4].st=a?['stop',`확인 필요 ${a}건`]:['done','모두 확인'];if(!b&&T[6].st[0]!=='done')T[6].st=['','보낼 것 없음'];
+ if(T[7].st[0]!=='done'||a||b||hold)T[7].st=a||b||hold?['','확인이 끝나면']:['run','만들 수 있음'];
+ $('#nb').innerHTML=a?`<span class="tag bad">${a}</span>`:'';const L=live(),sm=k=>L.filter(o=>o.k===k),s=l=>l.reduce((x,o)=>x+pay(o),0);V.지급표=['대학교','고등학교'].map(k=>`${k} ${sm(k).length}명 ${won(s(sm(k)))}`).join(' / ');V.합계=s(L).toLocaleString('ko-KR');list();home();}
+function home(){
+ $('#trk').innerHTML=T.map((t,i)=>{const s=stat(t);return `<button class="${s[0]}" data-to="${i===3||i===4?'scan':'auto'}" data-step="${i}"><i>${i+1}</i>${t.n.replace('최종 지원내역','최종')}<span>${s[1]}</span></button>`}).join('');
+ const a=left('확인'),b=left('보완'),miss=CON.filter(c=>!c[2].trim()),td=[];
+ if(a.length)td.push(['scan',P.indexOf(a[0]),`판독 확인 필요 ${a.length}건`,a.map(o=>`${o.n}(${o.iss.h})`).join(', '),'확인하기']);
+ if(miss.length)td.push(['con','',`담당자 메일 주소 없음: ${miss.map(c=>c[0]).join(', ')}`,'주소가 없으면 그 소속에는 확인 메일을 보내지 않습니다','주소 넣기']);
+ if(b.length)td.push(['scan',P.indexOf(b[0]),`보완 서류 기다리는 중 ${b.length}건`,b.map(o=>`${o.n}(${o.iss.h})`).join(', '),'보기']);
+ if(T[7].st[0]==='run')td.push(['auto',7,'최종 지원내역 엑셀을 만들 수 있습니다','모든 건이 정리됐습니다','만들기']);
+ for(const i of [0,2,5,6])if(!T[i].on&&T[i].st[0]!=='done')td.push(['auto',i,`직접 처리할 일: ${T[i].n}`,'자동화가 꺼져 있습니다','보기']);
+ $('#todo').innerHTML=td.map(x=>`<button data-to="${x[0]}" data-k="${x[1]}"><span><b>${esc(x[2])}</b><span class="mu">${esc(x[3])}</span></span><span class="b">${x[4]}</span></button>`).join('')||'<p>오늘 직접 할 일이 없습니다.</p>';
+ const au=[5,6].filter(i=>T[i].on&&T[i].st[0]==='run');
+ $('#sched').innerHTML=stop?'<p>전체 멈춤 상태입니다. 자동화 화면에서 다시 시작할 수 있습니다.</p>':au.length?`<div class="todo">${au.map(i=>`<button data-to="auto" data-k="${i}"><span><b>${T[i].time} ${T[i].n}</b><span class="mu">${esc(T[i].to)}</span></span><span class="mu">${T[i].lv?'임시저장까지':'자동 발송'}</span></button>`).join('')}</div>`:'<p>오늘 남은 자동 작업이 없습니다.</p>';
+ const L=live();$('#sum').innerHTML=`<div>신청<b>${P.length}명</b></div><div>지급 예정액<b>${won(L.reduce((s,o)=>s+pay(o),0))}</b></div>`;
+ const c=(l,k)=>l.filter(o=>o.k===k).length,row=(n,l)=>`<tr><td>${n}</td><td class="num">${c(l,'고등학교')}명</td><td class="num">${c(l,'대학교')}명</td><td class="num">${won(l.reduce((s,o)=>s+pay(o),0))}</td></tr>`;
+ $('#orgs').innerHTML=ORG.map(g=>row(g,L.filter(o=>o.org===g))).join('');$('#orgf').innerHTML=row('합계',L);
+ const F=[['신청 안내 승인공문',0,T[0].st[1]],['신청 안내 메일',2,T[2].st[1]],['신청자 확인 메일',5,stat(T[5])[1]],['보완 요청 메일',6,stat(T[6])[1]],['최종 지원내역 엑셀',7,stat(T[7])[1]],['지급 기안',8,stat(T[8])[1]],['ERP 출납정보 업로드 파일',8,'지급 기안 결재 후'],['ERP 개인지급등록 업로드 파일',8,'지급 기안 결재 후']];
+ $('#files').innerHTML=F.map(f=>`<tr><td>${f[0]}</td><td>${f[1]+1}. ${T[f[1]].n}</td><td>${f[2]}</td></tr>`).join('');
+}
+const FD={form:[['n','성명'],['no','사번'],['org','소속'],['dp','부서'],['hd','임용일'],['c','자녀 성명'],['k','구분'],['yr','학년']],fam:[['n','신청인'],['c','자녀']],rcpt:[['sc','학교명'],['c','학생 성명'],['rc','납부 금액'],['ex','학생회비 등']]};
+const DN={form:'신청서',fam:'가족관계증명서',rcpt:'납입영수증'};
+const val=(o,f)=>f==='rc'||f==='ex'?o[f].toLocaleString('ko-KR'):o[f];
+function scan(){const o=P[sel],g={전체:P,'확인 필요':left('확인'),'보완 요청':left('보완'),정리됨:P.filter(x=>!x.iss)};
+ $('#flt').innerHTML=Object.entries(g).map(([k,l])=>`<button data-f="${k}" aria-pressed="${fl===k}">${k} ${l.length}</button>`).join('');
+ $('#pl').innerHTML=g[fl].map(x=>{const i=P.indexOf(x),s=stx(x);return `<button data-sel="${i}" ${i===sel?'aria-current="true"':''}><span><b>${esc(x.n)}</b> <span class="mu">${esc(x.org)}</span><br><span class="mu">${esc(x.c)}, ${x.k}</span></span><span class="tag ${s[1]}">${s[0]}</span></button>`}).join('')||'<p style="padding:14px">해당하는 건이 없습니다.</p>';
+ $('#docs').innerHTML=Object.entries(DN).map(([k,n])=>`<button data-doc="${k}" aria-pressed="${doc===k}">${n}</button>`).join('');
+ const bad=o.iss&&o.iss.d===doc?o.iss.f:'',raw=(f)=>f==='no'&&sel===1&&!o.no?'B70112':val(o,f),td=([f,l])=>`<td>${l}</td><td class="${f===hit?'hit':f===bad?'q':''}">${esc(raw(f))||'&nbsp;'}</td>`,F=FD[doc],rows=[];for(let i=0;i<F.length;i+=2)rows.push(`<tr>${td(F[i])}${F[i+1]?td(F[i+1]):''}</tr>`);
+ const ttl=doc==='rcpt'?(sel===2&&o.iss?'등록금 납부 고지서':'등록금 납입 영수증'):doc==='fam'?'가족관계증명서':'자녀학비 보조금 신청서';
+ $('#paper').innerHTML=`<div class="paper"><h4>${ttl}</h4><table>${rows.join('')}</table><p class="sg">${doc==='form'?`2027. 3. 10.<br>신청인 ${esc(o.n)} (서명)`:doc==='fam'?'2027. 3. 5. 발급':`2027. 2. 24.<br>${esc(o.sc)}`}</p></div>`;
+ const inp=([f,l])=>{const w=o.iss&&o.iss.f===f;return `<div class="fl"><label for="f_${f}">${l}</label><input type="text" id="f_${f}" data-fd="${f}" value="${esc(val(o,f))}"><span class="tag ${w?'bad':'ok'}">${w?'확인':'읽음'}</span></div>`};
+ const uni=o.k==='대학교',C=[[!(o.iss&&o.iss.t==='보완'),'서류',o.iss&&o.iss.t==='보완'?o.iss.h:'필요한 서류가 모두 있음'],[!!o.no,'신청자',o.no?`명부의 ${o.no}와 일치`:'신청서 사번이 명부와 다름'],[!uni||o.y>=3,'재직기간',`학교 임용일 기준 ${o.y}년`],[!uni||o.cnt<o.lim,'지원 횟수',uni?`지금까지 ${o.cnt}회, 한도 ${o.lim}회`:'고등학교는 참고용'],[!(o.iss&&o.iss.f==='ex'),'금액',`지급 ${won(pay(o))}${o.rc-o.ex>o.cap?` (한도 ${won(o.cap)} 적용)`:o.ex?` (${won(o.ex)} 제외)`:''}`]];
+ $('#val').innerHTML=`<div class="dh"><h2 style="margin:0">${esc(o.n)}</h2><span class="tag ${stx(o)[1]}">${stx(o)[0]}</span></div>
+ ${o.iss?`<div class="iss ${o.iss.t==='확인'?'k':''}"><b>${o.iss.h}</b><p>${o.iss.b}</p><div class="bar">${o.iss.t==='확인'?(o.iss.f==='no'?'<button class="b p" data-act="no">사번 P9002로 넣기</button><button class="b" data-act="ask">소속 담당자에게 묻기</button>':'<button class="b p" data-act="okk">빼는 것이 맞음</button><button class="b" data-act="inc">빼지 않고 지급</button>'):'<button class="b p" data-act="okk">보완 서류 확인함</button><button class="b" data-act="mail">보완 요청 메일 보기</button>'}</div></div>`:''}
+ <h3 style="margin-top:14px">읽은 값 <span class="mu" style="font-weight:400">칸을 누르면 서류에서 그 자리를 표시합니다</span></h3>${FD[doc].map(inp).join('')}
+ <h3 style="margin-top:16px">기준 확인</h3>${C.map(c=>`<div class="ck"><span class="tag ${c[0]?'ok':'bad'}">${c[0]?'통과':'확인'}</span><span class="mu">${c[1]}</span><span>${c[2]}</span></div>`).join('')}
+ <div class="bar" style="margin-top:14px"><button class="b p" data-dec="지급" ${o.iss?'disabled':''}>지급</button><button class="b" data-dec="보류">보류</button><button class="b" data-dec="제외">제외</button>${o.iss?'<span class="mu">위 내용을 정리하면 지급을 누를 수 있습니다</span>':''}</div>`;
+}
+function staff(){const q=$('#find').value.trim(),l=P.filter(o=>!q||[o.n,o.no,o.org,o.dp].join(' ').includes(q));
+ $('#ppl').innerHTML=l.map(o=>`<tr class="row" tabindex="0" data-h="${P.indexOf(o)}" aria-selected="${P.indexOf(o)===hs}"><td>${esc(o.n)}</td><td>${esc(o.no)||'<span class="tag me">확인 필요</span>'}</td><td>${esc(o.org)}<br><span class="mu">${esc(o.dp)}</span></td><td>${esc(o.hd)}<br><span class="mu">${o.y}년</span></td><td><span class="mt"><i style="width:${o.lim?Math.min(100,o.cnt/o.lim*100):0}%"></i></span>${o.cnt} / ${o.lim}회</td></tr>`).join('')||'<tr><td colspan="5">찾는 사람이 없습니다.</td></tr>';
+ const o=P[hs],h=[];let y=2026,q3=3;for(let i=0;i<o.cnt;i++){h.push([`${y}년 ${q3}분기`,o.c,'지급']);if(q3===3)q3=1;else{q3=3;y--;}}
+ $('#hist').innerHTML=`<h2>${esc(o.n)} 지원 이력</h2><p>대학 지원 ${o.cnt}회, 앞으로 ${Math.max(0,o.lim-o.cnt)}회 남음 (신청인 기준)</p><p class="mu" style="margin-bottom:10px">이번 분기 신청: ${esc(o.c)}, ${o.k} ${o.yr}</p>${h.length?`<table><thead><tr><th>분기</th><th>자녀</th><th>결과</th></tr></thead><tbody>${h.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`:'<p>이전 대학 지원 기록이 없습니다.</p>'}`;}
+function con(){$('#con').innerHTML=CON.map((c,i)=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td><input type="text" id="c${i}" data-c="${i}" aria-label="${c[0]} 메일 주소" placeholder="주소를 넣어 주세요" value="${esc(c[2])}"></td></tr>`).join('');}
+const VS=['home','scan','auto','staff'];
+function view(v,push=1){if(!VS.includes(v))v='home';for(const x of VS)$('#v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='scan')scan();if(v==='staff')staff();if(push&&location.hash!=='#'+v)location.hash=v;scrollTo(0,0);}
+function pick(pre,ks,k,at){for(const x of ks)$(`#${pre}-${x}`).hidden=x!==k;document.querySelectorAll(`[data-${at}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[at]===k));}
+const sTab=k=>pick('s',['list','files','log'],k,'s'),pTab=k=>pick('p',['ppl','con'],k,'p');
+const dlg=h=>{$('#dlb').innerHTML=h;$('#dlg').showModal();};
+function person(i){sel=i;const s=P[i].iss;doc=s?s.d:'form';hit=s?s.f:'';scan();}
+function step(i){cur=i;prev=false;sTab('list');list();det();}
+document.addEventListener('click',e=>{const r=e.target.closest('tr[data-h]');if(r){hs=+r.dataset.h;staff();return;}const b=e.target.closest('button');if(!b)return;const q=b.dataset,o=P[sel];
+ if(q.v)view(q.v);
+ else if(q.to){if(q.to==='con'){view('staff');pTab('con');}else{if(q.to==='auto')step(+(q.step??q.k));else if(q.k)person(+q.k);view(q.to);}}
+ else if(q.s)sTab(q.s);else if(q.p)pTab(q.p);
+ else if(q.f){fl=q.f;scan();}else if(q.sel)person(+q.sel);else if(q.doc){doc=q.doc;hit='';scan();}
+ else if(q.act){if(q.act==='mail'){step(6);view('auto');return;}if(q.act==='ask'){say('14:00 신청자 확인 메일에 들어 있습니다');return;}if(q.act==='no')o.no='P9002';if(q.act==='inc')o.ex=0;const n=o.iss.h;o.iss=null;sync();scan();say(`${n}: 정리했습니다`);}
+ else if(q.dec){o.dec=q.dec;sync();scan();say(`${o.n}: ${q.dec}`);}
+ else if(b.id==='upb')dlg('<h2>스캔 PDF 올리기</h2><p>실제 사이트에서는 여기서 PDF를 고르면 바로 읽기 시작하고, 끝나면 아래 목록에 신청자별로 나뉘어 들어갑니다. 보완 서류를 올리면 그 사람 건만 다시 읽습니다.</p>');
+ else if(b.id==='std')dlg('<h2>판독 기준</h2><table><thead><tr><th>서류</th><th>읽는 칸</th><th>확인하는 것</th></tr></thead><tbody><tr><td>신청서</td><td>성명, 사번, 소속, 임용일, 자녀, 계좌</td><td>사번은 P(교원)·U(직원)로 시작. 아니면 명부와 이전 기록에서 찾기</td></tr><tr><td>가족관계 증빙</td><td>신청인, 자녀</td><td>가족관계증명서 또는 주민등록등본에 두 사람 이름이 모두 있는지</td></tr><tr><td>납입영수증</td><td>학교, 학생, 금액, 장학금, 학생회비</td><td>고지서는 인정하지 않음. 장학금·학생회비 포함 여부 확인</td></tr><tr><td>해외 학교</td><td>재학증명서</td><td>따로 받고, 먼저 낸 등록금인지 확인</td></tr></tbody></table>');
+ else if(b.id==='set')dlg('<h2>설정·백업</h2><div class="f"><span>분기 정보</span><div>기준일 2027. 3. 1., 신청 마감 2027. 3. 19.</div></div><div class="f"><span>지원 한도</span><div>고등학교 분기 50만원, 대학교 학기 500만원</div></div><div class="f"><span>재직 기준</span><div>대학교는 3년 이상 자녀 1명(8회), 10년 이상 자녀 3명(24회)</div></div><div class="f"><span>자료</span><div>전체 자료 백업 파일 받기, 백업에서 되돌리기, 새 분기 만들기</div></div>');
+ else if(b.id==='dlc')$('#dlg').close();
+});
+document.addEventListener('keydown',e=>{const r=e.target.closest('tr[data-h]');if(r&&e.key==='Enter'){hs=+r.dataset.h;staff();document.querySelector(`[data-h="${hs}"]`)?.focus();}});
+document.addEventListener('focusin',e=>{const f=e.target.dataset?.fd;if(f&&f!==hit){hit=f;const i=FD[doc].findIndex(x=>x[0]===f);document.querySelectorAll('.paper td.hit').forEach(t=>t.classList.remove('hit'));document.querySelectorAll('.paper td:nth-child(even)')[i].classList.add('hit');}});
+document.addEventListener('change',e=>{const x=e.target,d=x.dataset;if(d.fd){const o=P[sel],n=+x.value.replace(/[^0-9]/g,'');o[d.fd]=d.fd==='rc'||d.fd==='ex'?n:x.value;sync();scan();say('읽은 값을 고쳤습니다');}else if(d.c){CON[d.c][2]=x.value;home();say('담당자 주소를 저장했습니다');}else if(x.id==='time'||x.id==='to')home();});
+$('#find').addEventListener('input',staff);addEventListener('hashchange',()=>view(location.hash.slice(1),0));
+const lg=l=>l.map(([d,i,r])=>`<tr><td style="white-space:nowrap">${d}</td><td>${i+1}. ${T[i].n}</td><td>${r}</td></tr>`).join('');
+$('#logs').innerHTML=lg(L);$('#rep3').innerHTML=lg(L.slice(0,4));
+sync();det();con();staff();view(location.hash.slice(1)||'home',0);
+}
+</script></body></html>
