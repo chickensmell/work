@@ -1370,6 +1370,7 @@ function pdfPrompt(name, a, b, n) {
 - 주민등록번호 뒷자리·사진 설명은 적지 마세요. 날짜는 YYYY-MM-DD, 금액은 숫자만.
 - $ 표시만 있으면 학교 주소의 나라(미국·캐나다·호주·싱가포르 등)로 통화를 정하고, 알 수 없으면 UNKNOWN. 해외 학교는 country에 나라 이름을 한글로 적으세요.
 - 외화 영수증은 원화로 바꾸지 말고 통화와 외화 금액을 그대로 적으세요. 영어 항목명은 "수업료(Tuition)"처럼 한글 뜻을 앞에 붙이세요. 소수점도 그대로 적으세요.
+- 제목이 '직계자녀 학자금 보조신청서'인 전자결재문(차움 등, 문서번호·결재·합의 칸)도 신청서입니다. 이때 서명 대신 결재 칸에 '승인'이 있으면 signed를 true로 적고, 결재 메모(예: ○○병원으로 처리)는 note에 적으세요.
 - type: 신청서 | 영수증 | 가족관계증명서 | 주민등록등본 | 인사화면 | 재학증명서(Certificate of Enrollment 포함) | 명단 | 기타
 - 장학금·감면·할인(Scholarship, Grant, Discount, Waiver)은 빠짐없이 scholarship에 합쳐 적고, 학생회비·동문회비 같은 항목도 items에 따로 적으세요.
 JSON 하나만 답하세요:
@@ -1453,7 +1454,8 @@ function groupRows(groups, q) {
       });
       if (st.country || rc.some(r => r.currency && r.currency !== 'KRW')) chk.push(g.enroll ? `해외학교: 재학증명서 ${g.enroll.join('·')}쪽 있음, 분기·학기 다르니 납부 시기 확인` : '해외학교: 재학증명서(Certificate of Enrollment) 추가 제출 요청');
       const famOk = g.family.some(x => (x.members || []).some(m => nm(m).includes(nm(st.name)) || nm(st.name).includes(nm(m))));
-      if (!g.family.length) chk.push('가족 증빙 없음'); else if (!famOk) chk.push('가족 증빙에 자녀 이름이 안 보임(확인)');
+      const HI = histIdx(), before = HI && (HI.byNameAll[nm(f.name)] || []).some(r => nm(r[3] || '') === nm(st.name));
+      if (!g.family.length) chk.push(before ? '가족 증빙 없음(이전에 지원받은 자녀: 예전에 낸 증빙 있는지 먼저 확인)' : '가족 증빙 없음'); else if (!famOk) chk.push('가족 증빙에 자녀 이름이 안 보임(확인)');
       const items = krw.length ? krw.flatMap(r => (r.items || []).map(i => `${String(i.name).replace(/[:;]/g, ' ')}:${num(i.amount) || 0}`)).join('; ') : '';
       const hosp = g.family.find(x => x.type === '인사화면' && x.sabun);
       if (hosp && !raw) chk.push(`인사화면 사원번호 ${hosp.sabun}`);
