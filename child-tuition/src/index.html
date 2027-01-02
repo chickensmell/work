@@ -132,6 +132,11 @@ tr:has(+ .why2) td{border-bottom:0} .why2 td{padding-top:0;padding-bottom:10px}
 .mk{text-align:center!important;white-space:nowrap} .gh{font-size:14px;margin:14px 0 6px}
 .why{min-width:260px;width:36%} .vt td:nth-child(2){min-width:110px} .vt th{white-space:nowrap} .why ul{margin:0 0 0 16px;padding:0} .vt th{position:static}
 button:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ev{margin:0 0 6px} .ev q{font-weight:bold;quotes:"“" "”"} .ev a{white-space:nowrap}
+.pvw{position:relative;border:1px solid var(--line)} .pvw canvas{display:block;width:100%}
+.hl{position:absolute;border:2px solid #1f5fbf;pointer-events:none} .hl.on{border:3px solid #c62828;background:rgba(255,213,0,.25)}
+.hl span{position:absolute;left:-2px;bottom:100%;background:#1f5fbf;color:#fff;font-size:11px;line-height:1.4;padding:0 4px;white-space:nowrap} .hl.on span{background:#c62828}
+.crop{border:3px solid #c62828;border-radius:6px;margin:6px 0 12px;background:#fff;overflow:hidden} .crop canvas{display:block;max-width:100%;margin:0 auto}
 </style>
 </head>
 <body>
@@ -573,11 +578,11 @@ function checksOf(x) {
   for (const i of x.issues) { const c = o[checkOf(i.m)]; c.ms.push(i.m); if (i.lv === 'bad' || (i.lv === 'warn' && c.lv !== 'bad')) c.lv = i.lv; }
   return o;
 }
-const MARK = {ok: ['✓', 't-ok', '통과'], warn: ['!', 't-warn', '확인 필요'], bad: ['✕', 't-bad', '지급 불가']};
+const MARK = {ok: ['✓', 't-ok', '지급 가능'], warn: ['!', 't-warn', '확인 필요'], bad: ['✕', 't-bad', '지급 불가']};
 const mkOf = (c, lv) => lv === 'bad' && ['판독', '계좌'].includes(c) ? MARK.warn : lv === 'bad' && c === '서류' ? ['✕', 't-bad', '보완 요청'] : MARK[lv];
 const checkCells = x => { const o = checksOf(x); return CHECKS.map(c => `<td class="keep mk"><span class="tag ${mkOf(c, o[c].lv)[1]}" title="${esc(c + ': ' + (o[c].ms.join(' / ') || '이상 없음'))}" aria-label="${esc(c + ' ' + mkOf(c, o[c].lv)[2])}">${mkOf(c, o[c].lv)[0]}</span></td>`).join(''); };
 const checkHead = CHECKS.map(c => `<th class="mk">${c}</th>`).join('');
-const LEGEND = '<p class="muted" style="margin:8px 0 0"><span class="tag t-ok">✓</span>통과 <span class="tag t-warn">!</span>확인 필요 <span class="tag t-bad">✕</span>보완 요청 또는 지급 불가. 줄을 누르면 문제 있는 파일을 볼 수 있습니다.</p>';
+const LEGEND = '<p class="muted" style="margin:8px 0 0"><span class="tag t-ok">✓</span>지급 가능 <span class="tag t-warn">!</span>확인 필요 <span class="tag t-bad">✕</span>보완 요청 또는 지급 불가. 줄을 누르면 문제 있는 파일을 볼 수 있습니다.</p>';
 
 // ----- 보완 요청
 const openFix = a => (a.fixes || []).find(f => f.st === '요청 중');
@@ -688,7 +693,7 @@ function vMain(v, q) {
       const sub = g === UNIV && l.length ? `교원 ${l.filter(a => (DB.staff[a.sab] || {}).kind !== '직원').length} · 직원 ${l.filter(a => (DB.staff[a.sab] || {}).kind === '직원').length}` : '';
       return `<div class="ocard ${mSel && mSel.k === g ? 'on' : ''}"><button class="obtn" data-grp="${esc(g)}" ${l.length ? '' : 'disabled'}><span class="ot">${esc(g)}</span><span class="on2">${l.length}건</span>
         <span class="muted">${l.length ? won(X.reduce((s, [, x]) => s + x.payable, 0)) + '원' + (sub ? ' · ' + sub : '') : '신청 없음'}</span>
-        ${l.length ? `<span class="bar"><i style="flex:${ok};background:var(--ok)"></i><i style="flex:${warn};background:var(--warn)"></i><i style="flex:${fix + bad + off};background:var(--bad)"></i></span><span class="leg"><span style="color:var(--ok)">통과 ${ok}</span><span style="color:var(--warn)">확인 필요 ${warn}</span><span style="color:var(--bad)">보완 요청 ${fix}</span>${bad ? `<span style="color:var(--bad)">지급 불가 ${bad}</span>` : ''}${off ? `<span class="tag t-off">신청 대상 아님 ${off}</span>` : ''}</span>` : ''}</button></div>`; }).join('')}</div>
+        ${l.length ? `<span class="bar"><i style="flex:${ok};background:var(--ok)"></i><i style="flex:${warn};background:var(--warn)"></i><i style="flex:${fix + bad + off};background:var(--bad)"></i></span><span class="leg"><span style="color:var(--ok)">지급 가능 ${ok}</span><span style="color:var(--warn)">확인 필요 ${warn}</span><span style="color:var(--bad)">보완 요청 ${fix}</span>${bad ? `<span style="color:var(--bad)">지급 불가 ${bad}</span>` : ''}${off ? `<span class="tag t-off">신청 대상 아님 ${off}</span>` : ''}</span>` : ''}</button></div>`; }).join('')}</div>
     ${sel ? `<div class="card" id="mlist"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(sel[0])} ${sel[1].length}건</h2><button class="b" id="mclr">닫기</button></div>${LEGEND}<br>
       ${mSel.t !== 'grp' ? byGroup(sel[1]).map(([g, l]) => `<h3 class="gh">${esc(g)} ${l.length}건</h3>${appTable(l, r, q)}`).join('')
         : mSel.k === UNIV ? [['교원', a => (DB.staff[a.sab] || {}).kind !== '직원'], ['직원', a => (DB.staff[a.sab] || {}).kind === '직원']].map(([n, f]) => [n, sel[1].filter(f)]).filter(([, l]) => l.length).map(([n, l]) => `<h3 class="gh">${n} ${l.length}건</h3>${appTable(l, r, q)}`).join('') : appTable(sel[1], r, q)}</div>` : ''}`;
@@ -718,27 +723,45 @@ function dryRun(head, rows) {
 // ----- 판단 근거·원본에서 읽은 값 (2027.1.2. 추가)
 let PAGES = new Map(), LAST_UNDO = null, QUIET = false; // PAGES: 이번에 올린 스캔 쪽 그림(저장하지 않음, 창을 닫으면 사라짐)
 const srcOf = a => (a.src || [])[(a.src || []).length - 1];
-const pg = (src, n) => src ? `<a href="#" data-pg="${esc(src.file)}|${n}">${esc(src.file)} ${n}쪽</a>` : '';
+const pg = (src, n, at) => src ? `<a href="#" data-pg="${esc(src.file)}|${n}" data-at="${esc(at || '')}" title="${esc(src.file)}">${n}쪽에서 보기</a>` : '';
+// 근거 한 줄: 어느 칸에서 어떤 글자를 읽었는지 + 원본의 그 자리 열기
+const ev = (src, n, where, val, at) => src ? `<div class="ev">${esc(where)} ${val ? `<q>${esc(val)}</q>` : '<span class="muted">읽지 못함·빈칸</span>'} ${pg(src, n, at)}</div>` : '';
+const famEv = (src, a) => src ? src.family.map(r => ev(src, r.page, `${r.type} 이름 칸`, (r.members || []).join(', '), '가족 이름') + nearNote(r, a)).join('') : '';
+const rcEv = src => src ? src.receipts.map(r => ev(src, r.page, `${r.doc || '영수증'} 금액 칸`, r.items || (r.total ? '합계 ' + won(r.total) : ''), '납부 금액')).join('') : '';
+function nearNote(r, a) {
+  const c = normKid(a.child), M = (r.members || []).map(m => [m, normKid(m)]); if (!c || M.some(([, m]) => m === c)) return '';
+  const hit = M.find(([, m]) => m.length === c.length && m.length > 1 && [...m].filter((x, i) => x !== c[i]).length === 1);
+  return hit ? `<div class="ev"><span class="tag t-warn">한 글자 차이</span> 신청서는 ${esc(a.child)}, 이 서류는 ${esc(hit[0])}(으)로 읽음. 잘못 읽었을 수 있으니 원본을 보세요.</div>` : '';
+}
+// 쪽마다 판정에 쓴 칸 목록 [이름, 읽은 글자]
+function targetsOf(src, n, a) {
+  const f = src.form, T = [];
+  if (n === src.page) T.push(['소속', f.workplace], ['부서', f.dept], ['사번', f.sabun], ['신청인', f.name], ['직위', f.position], ['입사일', f.hire_date], ['신청일', f.apply_date], ['자녀', f.child], ['학교', f.school], ['학년', f.grade], ['신청금액', f.amount == null ? '' : won(f.amount)], ['신청서 계좌', f.acct], ['확인란 서명', '']);
+  for (const r of src.receipts) if (r.page === n) T.push(['발행처', r.school], ['납부일', r.paid], ['납부 금액', r.items || (r.total ? won(r.total) : '')], ...(r.sch ? [['장학금·감면', won(r.sch)]] : []));
+  for (const r of src.family) if (r.page === n) T.push(['가족 이름', (r.members || []).join(', ')]);
+  const m = new Map(); for (const [k, v] of T) m.set(k, [m.get(k), v].filter(Boolean).join(' / ')); return [...m];
+}
+const atOf = p => /사번/.test(p.doc) ? '사번' : /근무지/.test(p.doc) ? '소속' : /확인란/.test(p.doc) ? '확인란 서명' : /계좌/.test(p.doc) ? '신청서 계좌' : /신청 분기/.test(p.doc) ? '신청일' : /가족/.test(p.doc) ? '가족 이름' : /영수증/.test(p.doc) ? (/납부일/.test(p.what) ? '납부일' : /발행처/.test(p.what) ? '발행처' : /장학금/.test(p.what) ? '장학금·감면' : '납부 금액') : '';
 function basisRows(a, x, q, s) {
   const hs = a.kind === '고등학생', bo = BOJIK.includes(s.bojik), src = srcOf(a), d = a.docs || {}, ac = acctOf(a), ch = (s.confHist || [])[(s.confHist || []).length - 1];
   const same = q.apps.filter(o => o.judge !== '제외' && o.sab === a.sab && o.kind === a.kind).length, cap = x.maxKids == null ? null : x.maxKids >= 3 ? 24 : x.maxKids > 0 ? 8 : 0;
   const minY = s.bojik === '처장' ? RULE.choMin : RULE.boMin, prov = !s.confDate && s.applyDate ? months(s.applyDate, q.base) : null;
   const kidRule = hs ? `재직 ${RULE.hsYears3}년 미만 1명, ${RULE.hsYears3}년 이상 3명` : bo ? `보직자 ${minY}년 이상 1명, ${RULE.bo3}년 이상 3명` : `재직 ${RULE.uMin}년 이상 1명, ${RULE.u3}년 이상 3명`;
-  const rc = src ? src.receipts.map(r => pg(src, r.page)).join(', ') : '', fm = src ? src.family.map(r => pg(src, r.page)).join(', ') : '';
+  const rc = rcEv(src), fm = famEv(src, a);
   const cut = (a.items || []).filter(i => !i.ok && num(i.amt)), other = x.other > 0 ? ` − 장학금 ${won(x.other)}` : '';
   return {
-    '재직': [hs ? '재직 중(기준일 ' + q.base + ')' : `${bo ? minY : RULE.uMin}년 이상(기준일 ${q.base})`, s.confDate ? `임용일 ${esc(s.confDate)} → ${ym(x.months)}, ${esc(s.status || '재직')}${a.link ? `<br><span class="muted">${esc(a.link)}</span>` : ''}` : `확인된 임용일 없음${prov != null ? ` (신청서 입사일 ${esc(s.applyDate)}로는 ${ym(prov)})` : ''}`, s.confDate ? esc((ch && ch.src) || '명부') : src ? pg(src, src.page) : '신청서'],
+    '재직': [hs ? '재직 중(기준일 ' + q.base + ')' : `${bo ? minY : RULE.uMin}년 이상(기준일 ${q.base})`, s.confDate ? `임용일 ${esc(s.confDate)} → ${ym(x.months)}, ${esc(s.status || '재직')}${a.link ? `<br><span class="muted">${esc(a.link)}</span>` : ''}` : `확인된 임용일 없음${prov != null ? ` (신청서 입사일 ${esc(s.applyDate)}로는 ${ym(prov)})` : ''}`, s.confDate ? `<div class="ev">임용일: ${esc((ch && ch.src) || '명부')}</div>${src ? ev(src, src.page, '신청서 입사일 칸', src.form.hire_date, '입사일') : ''}` : src ? ev(src, src.page, '신청서 입사일 칸', src.form.hire_date, '입사일') : '신청서'],
     '자녀 수': [kidRule, `이번 분기 ${hs ? '고등학생' : '대학생'} ${same}명${x.maxKids != null ? ` / 한도 ${x.maxKids}명` : ''}`, '이번 분기 신청 목록'],
     '횟수': [hs ? '횟수 한도 없음' : `신청인 합계 ${cap == null ? '8 또는 24' : cap}학기`, hs ? esc(countText(a, q.id).text) : `이전 ${staffPriorSem(a.sab, q.id)}학기 + 이번 1학기`, histRows().length ? `이전 지원기록(~${histLast()})과 마감 분기` : '명부와 마감 분기'],
-    '시기': [`${hs ? '' : '1·3분기, '}마감일 ${esc(q.deadline || '미입력')}`, `${q.q}분기, 접수 ${esc(a.received || '날짜 없음')}`, src ? pg(src, src.page) : '신청 입력값'],
-    '서류': ['신청서, 가족 증빙, 납입영수증', `신청서 ${d.form ? 'O' : 'X'} · 확인란 ${d.pledge ? 'O' : 'X'} · 가족 ${d.family ? 'O' : 'X'} · 영수증 ${d.receipt ? 'O' : 'X'}${d.receiptType ? `(${esc(d.receiptType)})` : ''}`, [src ? pg(src, src.page) : '', fm, rc].filter(Boolean).join(', ') || '신청 입력값'],
-    '금액': [`실 납부액, 최대 ${won(x.limit)}원`, `${fxCur(a).length && !fxDone(a) ? `외화 ${esc(fxText(a))}, 환산 전 (임시로 신청액 ${won(x.paid)})` : noRcpt(a) ? `신청액 ${won(x.paid)} (영수증 금액 아님)` : x.past ? `신청액 ${won(x.req)} (이전 지급내역 ${x.past.n}회, 최근 ${x.past.last})` : x.paid != null ? `영수증 인정 ${won(x.paid)}` : `신청액 ${won(x.req)}`}${other} → <b>${won(x.payable)}원</b>${cut.length ? `<br><span class="muted">제외: ${cut.map(i => `${esc(i.name)} ${won(i.amt)}`).join(', ')}</span>` : ''}`, rc || '신청 입력값'],
-    '계좌': ['은행·계좌 형식, 지난 지급 계좌와 비교', `${esc(bankStd(ac.bank))} ${esc(ac.acct) || '없음'}`, a.acctType === '별도' ? '신청서 기재 계좌' : `급여계좌 ${esc(s.paySrc || '(명부)')}`],
+    '시기': [`${hs ? '' : '1·3분기, '}마감일 ${esc(q.deadline || '미입력')}`, `${q.q}분기, 접수 ${esc(a.received || '날짜 없음')}`, src ? ev(src, src.page, '신청서 날짜 칸', src.form.apply_date, '신청일') : '신청 입력값'],
+    '서류': ['신청서, 가족 증빙, 납입영수증', `신청서 ${d.form ? 'O' : 'X'} · 확인란 ${d.pledge ? 'O' : 'X'} · 가족 ${d.family ? 'O' : 'X'} · 영수증 ${d.receipt ? 'O' : 'X'}${d.receiptType ? `(${esc(d.receiptType)})` : ''}`, src ? ev(src, src.page, '신청서 확인란', d.pledge ? '서명 있음' : '서명 확인 안 됨', '확인란 서명') + (fm || '<div class="ev">가족 증빙: 스캔에서 찾지 못함</div>') + (src.receipts.map(r => ev(src, r.page, '영수증 종류', r.doc || '종류 모름', '발행처')).join('') || '<div class="ev">영수증: 스캔에서 찾지 못함</div>') : '신청 입력값'],
+    '금액': [`실 납부액, 최대 ${won(x.limit)}원`, `${fxCur(a).length && !fxDone(a) ? `외화 ${esc(fxText(a))}, 환산 전 (임시로 신청액 ${won(x.paid)})` : noRcpt(a) ? `신청액 ${won(x.paid)} (영수증 금액 아님)` : x.past ? `신청액 ${won(x.req)} (이전 지급내역 ${x.past.n}회, 최근 ${x.past.last})` : x.paid != null ? `영수증 인정 ${won(x.paid)}` : `신청액 ${won(x.req)}`}${other} → <b>${won(x.payable)}원</b>${cut.length ? `<br><span class="muted">제외: ${cut.map(i => `${esc(i.name)} ${won(i.amt)}`).join(', ')}</span>` : ''}`, src ? ev(src, src.page, '신청서 금액 칸', src.form.amount == null ? '' : won(src.form.amount), '신청금액') + rc : '신청 입력값'],
+    '계좌': ['은행·계좌 형식, 지난 지급 계좌와 비교', `${esc(bankStd(ac.bank))} ${esc(ac.acct) || '없음'}`, a.acctType === '별도' ? (src ? ev(src, src.page, '신청서 계좌 칸', src.form.acct, '신청서 계좌') : '신청서 기재 계좌') : `급여계좌 ${esc(s.paySrc || '(명부)')}`],
     '판독': ['읽은 값에 애매한 곳이 없어야 함', a.needCheck ? '확인할 내용 있음' : '애매한 곳 없음', src ? 'Claude 판독' : '스캔 기록 없음']};
 }
 function basisBox(a, x, q, s) {
   const c = checksOf(x), b = basisRows(a, x, q, s);
-  return `<div class="dbox"><h4>판단 근거</h4><div style="overflow:auto"><table class="bt"><thead><tr><th>항목</th><th>결과</th><th>지급 기준</th><th>이 신청</th><th>근거 자료</th></tr></thead><tbody>${CHECKS.map(k => `<tr><td class="nw"><b>${k}</b></td><td class="nw"><span class="tag ${mkOf(k, c[k].lv)[1]}">${mkOf(k, c[k].lv)[2]}</span></td><td>${b[k][0]}</td><td>${b[k][1]}${c[k].ms.length ? `<ul class="ms">${issueList({issues: x.issues.filter(i => checkOf(i.m) === k)}, ['bad', 'warn', 'info'])}</ul>` : ''}</td><td>${b[k][2]}</td></tr>`).join('')}</tbody></table></div></div><br>`;
+  return `<div class="dbox"><h4>판단 근거</h4><div style="overflow:auto"><table class="bt"><thead><tr><th>항목</th><th>결과</th><th>지급 기준</th><th>이 신청</th><th>어디를 보고 판정했는지</th></tr></thead><tbody>${CHECKS.map(k => `<tr><td class="nw"><b>${k}</b></td><td class="nw"><span class="tag ${mkOf(k, c[k].lv)[1]}">${mkOf(k, c[k].lv)[2]}</span></td><td>${b[k][0]}</td><td>${b[k][1]}${c[k].ms.length ? `<ul class="ms">${issueList({issues: x.issues.filter(i => checkOf(i.m) === k)}, ['bad', 'warn', 'info'])}</ul>` : ''}</td><td>${b[k][2]}</td></tr>`).join('')}</tbody></table></div></div><br>`;
 }
 function readBox(a, s) {
   const src = srcOf(a);
@@ -747,17 +770,15 @@ function readBox(a, s) {
   const f = src.form, k = v => String(v ?? '').replace(/[\s,-]/g, '');
   const rows = [['소속', f.workplace, s.org, src.page, 1], ['부서', f.dept, s.dept, src.page], ['사번', f.sabun, a.sab, src.page, 1], ['신청인', f.name, s.name, src.page], ['직위', f.position, s.rank, src.page], ['입사일', f.hire_date, a.formHire || s.applyDate, src.page], ['신청일', f.apply_date, a.received, src.page],
     ['자녀', f.child, a.child, src.page], ['학교', f.school, a.school, src.page], ['학년', f.grade, a.grade, src.page], ['신청금액', f.amount == null ? '' : won(f.amount), won(a.amount), src.page], ['신청서 계좌', f.acct, a.acctType === '별도' ? `${a.bank} ${a.acct}` : '급여계좌 사용', src.page, 1]];
-  for (const r of src.receipts) rows.push([`영수증(${r.doc || '종류 모름'})`, [r.school, r.paid && '납부 ' + r.paid, r.items, r.sch ? '감면 ' + won(r.sch) : ''].filter(Boolean).join(' · '), `인정 ${won(itemSum(a.items, true))}원`, r.page, 1]);
-  for (const r of src.family) rows.push([r.type, (r.members || []).join(', '), a.docs && a.docs.family ? '자녀 확인' : '자녀 이름 안 보임', r.page, 1]);
-  return `<div class="dbox"><h4>스캔에서 읽은 값 <span class="muted" style="font-weight:normal">${esc(src.at)} 올림${src.note ? ' · ' + esc(src.note) : ''}</span></h4><div style="overflow:auto"><table class="bt"><thead><tr><th>칸</th><th>원본에서 읽은 값</th><th>입력한 값</th><th>원본 위치</th></tr></thead><tbody>${rows.map(([n, o, v, p, cv]) => `<tr><td class="nw">${esc(n)}</td><td>${esc(o) || '<span class="muted">읽지 못함·빈칸</span>'}</td><td>${esc(v) || '<span class="muted">-</span>'}${!cv && k(o) && k(o) !== k(v) ? ' <span class="tag t-info">원본과 다름</span>' : ''}</td><td class="nw">${pg(src, p)}</td></tr>`).join('')}</tbody></table></div><div id="pgv"></div></div><br>`;
+  for (const r of src.receipts) rows.push([`영수증(${r.doc || '종류 모름'})`, [r.school, r.paid && '납부 ' + r.paid, r.items, r.sch ? '감면 ' + won(r.sch) : ''].filter(Boolean).join(' · '), `인정 ${won(itemSum(a.items, true))}원`, r.page, 1, '납부 금액']);
+  for (const r of src.family) rows.push([r.type, (r.members || []).join(', '), a.docs && a.docs.family ? '자녀 확인' : '자녀 이름 안 보임', r.page, 1, '가족 이름']);
+  return `<div class="dbox"><h4>스캔에서 읽은 값 <span class="muted" style="font-weight:normal">${esc(src.file)} · ${esc(src.at)} 올림${src.note ? ' · ' + esc(src.note) : ''}</span></h4><div style="overflow:auto"><table class="bt"><thead><tr><th>칸</th><th>원본에서 읽은 값</th><th>입력한 값</th><th>원본 위치</th></tr></thead><tbody>${rows.map(([n, o, v, p, cv, at]) => `<tr><td class="nw">${esc(n)}</td><td>${esc(o) || '<span class="muted">읽지 못함·빈칸</span>'}</td><td>${esc(v) || '<span class="muted">-</span>'}${!cv && k(o) && k(o) !== k(v) ? ' <span class="tag t-info">원본과 다름</span>' : ''}</td><td class="nw">${pg(src, p, at || n)}</td></tr>`).join('')}</tbody></table></div><div id="pgv"></div></div><br>`;
 }
-function bindPg() {
-  document.querySelectorAll('#dlgin [data-pg]').forEach(el => el.onclick = e => { e.preventDefault(); const b = PAGES.get(el.dataset.pg), h = $('#pgv'); if (!h) return;
-    if (!b) { const [f, n] = el.dataset.pg.split('|'); viewPage(f, +n); return; }
-    if (false) { h.innerHTML = `<p class="muted">원본 그림은 올린 직후에만 볼 수 있습니다(저장소에 보관하지 않음). 스캔 파일의 ${esc(el.dataset.pg.split('|')[1])}쪽을 열어 확인해 주세요.</p>`; }
-    else { const u = URL.createObjectURL(b); h.innerHTML = `<p class="muted">${esc(el.textContent)}</p><img alt="${esc(el.textContent)} 원본" src="${u}" style="width:100%;border:1px solid var(--line)">`; }
-    h.scrollIntoView({block: 'start'}); });
+function bindPg(a) {
+  document.querySelectorAll('#dlgin [data-pg]').forEach(el => el.onclick = e => { e.preventDefault(); const [f, n] = el.dataset.pg.split('|'); pvHost(el); viewPage(f, +n, el.dataset.at, a); });
 }
+// 원본 창을 누른 곳 바로 아래로 옮김
+function pvHost(el) { let h = $('#pv') || $('#pgv'); if (!h) h = document.createElement('div'); h.id = 'pv'; h.innerHTML = ''; (el.closest('.dbox') || $('#dlgin')).append(h); }
 function srcRec(g, st) {
   const f = g.form || {}, acc = f.account && f.account.number ? `${f.account.bank || ''} ${f.account.number}`.trim() : '';
   return {file: g.file, page: g.pages[0], at: today(), form: {workplace: f.workplace || '', dept: f.dept || '', sabun: f.sabun || '', name: f.name || '', position: f.position || '', hire_date: f.hire_date || '', apply_date: f.apply_date || '', acct: acc, child: st.name || '', school: st.school || '', country: st.country || '', grade: st.grade || '', amount: num(st.amount)},
@@ -813,7 +834,7 @@ function fxApply(a) {
 }
 function fxBox(a) {
   const C = fxCur(a); if (!C.length) return ''; const has = (a.fx || []).length;
-  return `<div class="dbox"><h4>외화 영수증 <span class="tag t-info">${esc(C.map(curName).join(', '))}</span></h4>${has ? `<div style="overflow:auto"><table class="bt"><thead><tr><th>항목</th><th class="n">외화 금액</th><th>인정</th><th>납부일</th><th>원본 위치</th></tr></thead><tbody>${a.fx.map((f, i) => `<tr><td>${esc(f.name)}</td><td class="n"><select data-fxc="${i}" aria-label="통화">${[...new Set([f.cur, ...Object.keys(CURN)])].map(c => `<option value="${c}" ${c === f.cur ? 'selected' : ''}>${esc(curName(c))}</option>`).join('')}</select> <b>${Number(f.amt).toLocaleString('ko-KR', {maximumFractionDigits: 2})}</b></td><td><input type="checkbox" data-fxok="${i}" aria-label="${esc(f.name)} 인정" ${f.ok ? 'checked' : ''}></td><td>${esc(f.date) || '-'}</td><td>${pg(srcOf(a), f.page)}</td></tr>`).join('')}</tbody></table></div>
+  return `<div class="dbox"><h4>외화 영수증 <span class="tag t-info">${esc(C.map(curName).join(', '))}</span></h4>${has ? `<div style="overflow:auto"><table class="bt"><thead><tr><th>항목</th><th class="n">외화 금액</th><th>인정</th><th>납부일</th><th>원본 위치</th></tr></thead><tbody>${a.fx.map((f, i) => `<tr><td>${esc(f.name)}</td><td class="n"><select data-fxc="${i}" aria-label="통화">${[...new Set([f.cur, ...Object.keys(CURN)])].map(c => `<option value="${c}" ${c === f.cur ? 'selected' : ''}>${esc(curName(c))}</option>`).join('')}</select> <b>${Number(f.amt).toLocaleString('ko-KR', {maximumFractionDigits: 2})}</b></td><td><input type="checkbox" data-fxok="${i}" aria-label="${esc(f.name)} 인정" ${f.ok ? 'checked' : ''}></td><td>${esc(f.date) || '-'}</td><td>${pg(srcOf(a), f.page, '납부 금액')}</td></tr>`).join('')}</tbody></table></div>
     <div class="row" style="margin-top:8px">${C.map(c => `<label>${esc(curName(c))} 환율(1단위 = 원)<input data-fxr="${c}" size="10" value="${esc((a.fxRate || {})[c])}"></label>`).join('')}<label>환율 기준일<input type="date" id="fx_d" value="${esc((a.fxRate || {}).date || '')}"></label><button class="b p" id="fx_ok">원화로 환산</button>${fxDone(a) ? `<b>인정 ${won(a.receiptAmt)}원</b>` : '<span class="muted">환율을 넣으면 한도까지 자동 계산합니다.</span>'}</div>`
     : `<p style="margin:0">${esc(C.map(curName).join(', '))}로 낸 영수증입니다. 예전에 올릴 때 외화 금액을 저장하지 않아, 스캔을 다시 읽어야 금액이 나옵니다.${SAMPLE && !Q().closed ? ' <button class="b" onclick="pickSrc()">스캔 PDF로 채우기</button>' : ''}</p>`}</div><br>`;
 }
@@ -869,21 +890,60 @@ const pgTxt = p => p.pages.length ? p.pages.join('·') + '쪽' : /신청서|증�
 const probLines = P => P.map(p => `<span class="pl"><span class="tag ${PK[p.k]}">${PKN[p.k]}</span> <b>${esc(p.doc)}</b>${pgTxt(p) ? ` <span class="muted">${pgTxt(p)}</span>` : ''} ${esc(p.what)} → ${esc(p.todo)}</span>`).join('');
 function probBox(a, x) {
   const P = problems(a, x), src = srcOf(a), f = src ? src.file : ''; if (!P.length) return '';
-  return `<div class="dbox"><h4>문제가 있는 파일</h4><div style="overflow:auto"><table class="bt"><thead><tr><th>처리</th><th>파일</th><th>위치</th><th>무엇이 문제인지</th><th>할 일</th></tr></thead><tbody>${P.map(p => `<tr><td class="nw"><span class="tag ${PK[p.k]}">${PKN[p.k]}</span></td><td><b>${esc(p.doc)}</b>${f && p.pages.length ? `<br><span class="muted">${esc(f)}</span>` : ''}</td><td>${p.pages.map(n => `<button class="b sm" data-view="${n}">${n}쪽 보기</button>`).join(' ') || (/신청서|증명서|영수증/.test(p.doc) ? '<button class="b sm" data-view="1">스캔 열기</button>' : '-')}</td><td>${esc(p.what)}</td><td>${esc(p.todo)}</td></tr>`).join('')}</tbody></table></div><div id="pv"></div></div><br>`;
+  return `<div class="dbox"><h4>문제가 있는 파일</h4><div style="overflow:auto"><table class="bt"><thead><tr><th>처리</th><th>파일</th><th>위치</th><th>무엇이 문제인지</th><th>할 일</th></tr></thead><tbody>${P.map(p => `<tr><td class="nw"><span class="tag ${PK[p.k]}">${PKN[p.k]}</span></td><td><b>${esc(p.doc)}</b>${f && p.pages.length ? `<br><span class="muted">${esc(f)}</span>` : ''}</td><td>${p.pages.map(n => `<button class="b sm" data-view="${n}" data-at="${esc(atOf(p))}">${n}쪽에서 보기</button>`).join(' ') || (/신청서|증명서|영수증/.test(p.doc) ? '<button class="b sm" data-view="1">스캔 열기</button>' : '-')}</td><td>${esc(p.what)}${src ? p.pages.map(n => { const g = targetsOf(src, n, a).find(([k]) => k === atOf(p)); return g && g[1] ? `<div class="ev muted">${n}쪽 ${esc(g[0])} 칸에서 읽은 글자: <q>${esc(g[1])}</q></div>` : ''; }).join('') : ''}${src && /가족/.test(p.doc) ? src.family.map(r => nearNote(r, a)).join('') : ''}</td><td>${esc(p.todo)}</td></tr>`).join('')}</tbody></table></div><div id="pv"></div></div><br>`;
 }
 // 원본 보기: 고른 PDF를 이 화면에서만 열어 봄(저장·판독하지 않음)
 const PDFS = new Map(); let PV = null;
-async function viewPage(file, n) {
-  const h = $('#pv') || $('#pgv'); if (!h) return; let key = file && PDFS.has(file) ? file : !file && PDFS.size === 1 ? [...PDFS.keys()][0] : '';
-  if (!key) { h.innerHTML = `<div class="notice" style="margin-top:10px">${file ? esc(file) : '이 신청이 들어 있는 스캔 PDF'}를 골라 주세요. 화면에서 열어 보기만 하고 저장하지 않습니다. <label style="display:inline-flex;margin-top:6px"><input type="file" id="pvf" accept=".pdf,application/pdf" aria-label="스캔 PDF 고르기"></label></div>`;
-    $('#pvf').onchange = e => { const f = e.target.files[0]; if (!f) return; PDFS.set(f.name, f); viewPage(f.name, n); }; h.scrollIntoView({block: 'nearest'}); return; }
+const nfc = s => String(s || '').normalize('NFC');
+async function viewPage(file, n, at, a) {
+  const h = $('#pv') || $('#pgv'); if (!h) return; const me = PV = {}, live = () => PV === me && h.isConnected;
+  const key = file && PDFS.has(file) ? file : !file && PDFS.size === 1 ? [...PDFS.keys()][0] : '';
+  if (!key) { h.innerHTML = `<div class="notice" style="margin-top:10px">${file ? `<b>${esc(file)}</b>` : '이 신청이 들어 있는 스캔 PDF'}를 골라 주세요. ${n}쪽${at ? `의 ${esc(at)} 자리` : ''}를 열어 드립니다. 파일은 저장하지 않으며, 창을 닫기 전까지는 다시 고르지 않아도 됩니다. <label style="display:inline-flex;margin-top:6px"><input type="file" id="pvf" accept=".pdf,application/pdf" aria-label="스캔 PDF 고르기"></label></div>`;
+    $('#pvf').onchange = e => { const f = e.target.files[0]; if (!f) return; const k = file || f.name; PDFS.set(k, f); viewPage(k, n, at, a); }; h.scrollIntoView({block: 'nearest'}); return; }
   h.innerHTML = '<p class="muted">원본을 여는 중</p>';
-  try { const doc = await pdfLib().getDocument({data: new Uint8Array(await PDFS.get(key).arrayBuffer())}).promise; n = Math.max(1, Math.min(doc.numPages, n)); const page = await doc.getPage(n), v = page.getViewport({scale: 1}), vp = page.getViewport({scale: 1500 / Math.max(v.width, v.height)}), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height; cv.style.cssText = 'width:100%;border:1px solid var(--line);background:#fff'; await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
-    h.innerHTML = `<div class="row" style="margin:10px 0;align-items:center"><button class="b" id="pvp" ${n < 2 ? 'disabled' : ''}>이전 쪽</button><b>${esc(key)} ${n} / ${doc.numPages}쪽</b><button class="b" id="pvn" ${n >= doc.numPages ? 'disabled' : ''}>다음 쪽</button><button class="b" id="pvc">다른 PDF</button></div>`; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${key} ${n}쪽`); h.append(cv);
-    $('#pvp').onclick = () => viewPage(key, n - 1); $('#pvn').onclick = () => viewPage(key, n + 1); $('#pvc').onclick = () => { PDFS.delete(key); viewPage('', n); }; await doc.destroy(); h.scrollIntoView({block: 'start'}); }
-  catch (e) { PDFS.delete(key); h.innerHTML = `<div class="notice bad">원본을 열지 못했습니다: ${esc((e && e.message) || e)}</div>`; }
+  try {
+    const pdf = PDFS.get(key), src = a ? srcOf(a) : null, same = !!src && nfc(pdf.name) === nfc(src.file);
+    const doc = await pdfLib().getDocument({data: new Uint8Array(await pdf.arrayBuffer())}).promise, total = doc.numPages; n = Math.max(1, Math.min(total, n));
+    const page = await doc.getPage(n), v = page.getViewport({scale: 1}), vp = page.getViewport({scale: 1800 / Math.max(v.width, v.height)}), cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise; await doc.destroy(); if (!live()) return;
+    const T = src ? targetsOf(src, n, a) : []; if (!T.some(([k]) => k === at)) at = '';
+    h.innerHTML = `<div class="row" style="margin:10px 0;align-items:center"><button class="b" id="pvp" ${n < 2 ? 'disabled' : ''}>이전 쪽</button><b>${esc(pdf.name)} ${n} / ${total}쪽</b><button class="b" id="pvn" ${n >= total ? 'disabled' : ''}>다음 쪽</button><button class="b" id="pvc">다른 PDF</button></div>${src && !same ? `<div class="notice">판독할 때 쓴 파일(${esc(src.file)})과 이름이 다릅니다. 같은 스캔인지 확인해 주세요.</div>` : ''}<div id="pvs"></div><div class="pvw" id="pvw"></div>`;
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${pdf.name} ${n}쪽`); $('#pvw').append(cv);
+    $('#pvp').onclick = () => viewPage(key, n - 1, '', a); $('#pvn').onclick = () => viewPage(key, n + 1, '', a); $('#pvc').onclick = () => { PDFS.delete(key); viewPage(file || (src || {}).file || '', n, at, a); };
+    h.scrollIntoView({block: 'start'});
+    if (!T.length) { if (src) $('#pvs').innerHTML = '<p class="muted">이 쪽은 이 신청의 판정에 쓰지 않았습니다.</p>'; return; }
+    const saved = same && (src.loc || {})[n];
+    if (saved) drawLoc(cv, saved, T, at, src, n, null); else if (!SAMPLE) $('#pvs').innerHTML = `<p class="muted">자리 표시는 Claude 앱 안에서만 됩니다.</p>`;
+    else { const go = async () => {
+        $('#pvs').innerHTML = '<p class="muted" role="status">판정에 쓴 자리를 찾는 중입니다. 아래 원본은 먼저 보셔도 됩니다.</p>';
+        try { const loc = await findLoc(cv, T); if (same) { (src.loc = src.loc || {})[n] = loc; if (!Q().closed) save(); } if (live()) drawLoc(cv, loc, T, at, src, n, go); }
+        catch (e) { if (live()) { $('#pvs').innerHTML = `<div class="notice">자리를 찾지 못했습니다${e && e.code === 'rate_limited' ? '(잠시 후 다시)' : ''}. 아래 원본에서 직접 확인해 주세요. <button class="b sm" id="pvr">다시 찾기</button></div>`; $('#pvr').onclick = go; } } };
+      if (at) await go(); else { $('#pvs').innerHTML = '<p><button class="b" id="pvr">이 쪽에서 판정에 쓴 자리 표시</button></p>'; $('#pvr').onclick = go; } }
+  } catch (e) { if (!live()) return; PDFS.delete(key); h.innerHTML = `<div class="notice bad">원본을 열지 못했습니다: ${esc((e && e.message) || e)}</div>`; }
 }
-const bindView = a => document.querySelectorAll('#dlgin [data-view]').forEach(b => b.onclick = () => viewPage((srcOf(a) || {}).file || '', +b.dataset.view));
+// 이미 읽은 칸이 쪽의 어디에 있는지만 찾음(값은 바꾸지 않음). 좌표는 쪽 너비·높이를 1000으로 본 값
+async function findLoc(cv, T) {
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
+  const r = await SAMPLE.json(`첨부한 스캔 한 쪽에서 아래 칸들이 적힌 자리를 찾아 주세요. 칸 이름과 그 칸에서 읽었던 글자입니다(판독이 틀렸을 수 있으니 칸의 위치를 기준으로 찾으세요).
+${JSON.stringify(T.map(([k, v]) => ({칸: k, 읽은글자: v || null})))}
+- 자리는 [왼쪽, 위, 오른쪽, 아래]이고 이미지 너비와 높이를 각각 1000으로 본 정수입니다. 값이 적힌 부분을 모두 감싸되 너무 넓지 않게 하세요.
+- "납부 금액"은 항목별 금액과 합계가 적힌 부분, "가족 이름"은 사람들의 이름이 나열된 부분, "확인란 서명"은 제5항 확인·서명 부분(서명이 없으면 비어 있는 서명 자리)입니다.
+- 쪽에서 찾을 수 없으면 null로 적고 추측하지 마세요.
+JSON만 답하세요: {"칸 이름":[0,0,0,0] 또는 null}`, {images: [blob], modelTier: 'complex'});
+  const out = {}; for (const [k] of T) { const b = r && r[k]; if (Array.isArray(b) && b.length === 4 && b.every(x => Number.isFinite(x) && x >= 0 && x <= 1000) && b[2] > b[0] && b[3] > b[1]) out[k] = b.map(Math.round); }
+  return out;
+}
+function drawLoc(cv, loc, T, at, src, n, again) {
+  const s = $('#pvs'), w = $('#pvw'); w.querySelectorAll('.hl').forEach(x => x.remove()); s.innerHTML = '';
+  const b = at && loc[at], t = T.find(([k]) => k === at), p = document.createElement('p'); p.style.margin = '6px 0';
+  p.innerHTML = at ? `<b>${n}쪽 ${esc(at)}</b> ${t[1] ? `읽은 글자 <q>${esc(t[1])}</q>` : ''}${b ? '' : ' <span class="tag t-warn">자리를 찾지 못함</span> 아래 원본에서 직접 확인해 주세요.'}` : '판정에 쓴 자리를 표시했습니다.'; s.append(p);
+  if (b) { const px = 30, py = 22, x = Math.max(0, b[0] - px) * cv.width / 1000, y = Math.max(0, b[1] - py) * cv.height / 1000, cw = Math.min(1000, b[2] + px) * cv.width / 1000 - x, chh = Math.min(1000, b[3] + py) * cv.height / 1000 - y, c = document.createElement('canvas'), d = document.createElement('div');
+    c.width = Math.round(cw * 1.5); c.height = Math.round(chh * 1.5); c.getContext('2d').drawImage(cv, x, y, cw, chh, 0, 0, c.width, c.height); c.setAttribute('role', 'img'); c.setAttribute('aria-label', `${n}쪽 ${at} 확대`); d.className = 'crop'; d.append(c); s.append(d); }
+  const m = document.createElement('p'); m.className = 'muted'; m.style.margin = '0 0 8px'; m.innerHTML = '표시 위치는 Claude가 찾은 것이라 조금 어긋날 수 있습니다. <button class="b sm">자리 다시 찾기</button>'; s.append(m);
+  m.querySelector('button').onclick = again || (() => { delete src.loc[n]; viewPage(src.file, n, at || T[0][0], Q().apps.find(z => srcOf(z) === src)); });
+  for (const [k, q] of Object.entries(loc)) { const e = document.createElement('div'), l = document.createElement('span'); e.className = 'hl' + (k === at ? ' on' : ''); e.style.cssText = `left:${q[0] / 10}%;top:${q[1] / 10}%;width:${(q[2] - q[0]) / 10}%;height:${(q[3] - q[1]) / 10}%`; l.textContent = k; e.append(l); w.append(e); }
+}
+const bindView = a => document.querySelectorAll('#dlgin [data-view]').forEach(b => b.onclick = () => { pvHost(b); viewPage((srcOf(a) || {}).file || '', +b.dataset.view, b.dataset.at, a); });
 // 교번·임용일을 다른 자료에서 찾았을 때
 function idBox(a, s) {
   const t = String(a.sab).startsWith('TEMP-'); if (!t && s.confDate) return '';
@@ -940,7 +1000,7 @@ function saveScan(head, rows, lost, notes, files) {
 function upBox(q, r) {
   const u = q.lastUp; if (!u) return ''; const L = q.apps.filter(a => u.ids.includes(a.id)), N = k => L.filter(a => cat(a, r.get(a.id)) === k).length, bad = N('fix') + N('no'), warn = N('chk');
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">올린 결과 · ${L.length}건 저장됨</h2><div class="row">${LAST_UNDO && LAST_UNDO.at === DB.savedAt ? '<button class="b d" id="upundo">방금 올린 것 되돌리기</button>' : ''}<button class="b" id="uphide">닫기</button></div></div>
-    <p style="margin:8px 0"><span class="tag t-ok">통과 ${L.length - bad - warn}건</span><span class="tag t-warn">확인 필요 ${warn}건</span><span class="tag t-bad">보완 요청·지급 불가 ${bad}건</span> <span class="muted">${esc(u.files.join(', '))}</span></p>
+    <p style="margin:8px 0"><span class="tag t-ok">지급 가능 ${L.length - bad - warn}건</span><span class="tag t-warn">확인 필요 ${warn}건</span><span class="tag t-bad">보완 요청·지급 불가 ${bad}건</span> <span class="muted">${esc(u.files.join(', '))}</span></p>
     ${bad + warn ? '<button class="b p" id="upchk">확인할 건만 보기</button>' : ''}
     ${u.lost.length ? `<div class="notice bad" style="margin:10px 0 0"><b>읽지 못한 곳 ${u.lost.length}군데</b> · 목록에 빠졌을 수 있으니 원본을 봐주세요.<ul style="margin:4px 0 0 18px;padding:0">${u.lost.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     ${u.notes.length ? `<details style="margin-top:8px"><summary class="muted">판독 메모 ${u.notes.length}건</summary><p class="muted">${esc(u.notes.join(' / '))}</p></details>` : ''}</div>`;
@@ -1214,7 +1274,7 @@ function showApp(id) {
     </div></details><br>
     ${q.closed ? '' : fixBox(a, x)}<div class="row"><label>사유(제외·예외 시)<input id="d_reason" value="${esc(a.reason)}" size="40"></label>
       ${['지급', '지급(예외)', '보류', '제외'].map(j => `<button class="b ${j === '지급' ? 'p' : ''} ${j === '제외' ? 'd' : ''}" data-dj="${j}">${j}</button>`).join('')}</div>`);
-  bindFix(a, x); bindPg(); bindFx(a); bindView(a); bindId(a); $('#dlg').scrollTop = 0;
+  bindFix(a, x); bindPg(a); bindFx(a); bindView(a); bindId(a); $('#dlg').scrollTop = 0;
   $('#d_edit').onclick = () => { closeDlg(); editApp(a.id); };
   document.querySelectorAll('[data-dj]').forEach(b => b.onclick = () => { a.reason = $('#d_reason').value; if (setJudge(a, b.dataset.dj, x)) { closeDlg(); render(); toast(`${s.name} ${a.child}: ${b.dataset.dj}`); } });
 }
@@ -1472,10 +1532,10 @@ function groupRows(groups, q) {
       if (sk && st.kind && st.kind !== sk) chk.push(`구분 칸(${st.kind})과 학교명(${sc}) 다름 → 학교명 기준 ${sk}(확인)`);
       if (kind === '대학생' && ![1, 3].includes(q.q)) chk.push(`${q.q}분기 대학생 신청(원칙상 1·3분기)`);
       const rc0 = g.receipts.filter(r => !r.student || nm(r.student).includes(nm(st.name)) || nm(st.name).includes(nm(r.student)) || g.form.students.length === 1);
-      // 국내 학교 영수증에 적힌 분기·학기가 이번 신청과 다르면 이전 서류로 보고 뺌(해외학교는 선납이 있어 확인만)
+      // 국내 학교 영수증에 적힌 분기·학기가 이번 신청과 다르면 이전 서류로 보고 붌(해외학교는 선납이 있어 확인만)
       const wq = kind === '고등학생' ? q.q : q.q < 3 ? 1 : 2, oldT = r => { if ((r.currency && r.currency !== 'KRW') || st.country) return false; const t = termOf(r.term); return !!t && t.k === (kind === '고등학생' ? 'q' : 's') && (t.n !== wq || (t.y && t.y !== q.year)); };
       const oldRc = rc0.filter(oldT), rc = rc0.filter(r => !oldT(r));
-      if (oldRc.length) chk.push(`${oldRc.map(r => r.page).join('·')}쪽 영수증은 ${oldRc.map(r => r.term).join('·')}분이라 뺌: 이번 분기 영수증 요청`);
+      if (oldRc.length) chk.push(`${oldRc.map(r => r.page).join('·')}쪽 영수증은 ${oldRc.map(r => r.term).join('·')}분이라 붌: 이번 분기 영수증 요청`);
       const krw = rc.filter(r => !r.currency || r.currency === 'KRW');
       if (!rc.length) chk.push('영수증 없음');
       const OKR = ['영수증', '납부확인서', '납입증명서'], BADR = ['청구서', '고지서'];
@@ -1505,7 +1565,7 @@ function groupRows(groups, q) {
         f.hire_date || '', st.name || '', st.school || '', st.grade || '', num(st.amount) || 0, items, acc ? '별도' : '급여', acc ? acc.bank || '' : '', acc ? acc.number || '' : '',
         'O', f.signed === false ? 'X' : 'O', famOk ? 'O' : 'X', payRc.length ? 'O' : 'X', '원본', /[A-Za-z]/.test(st.school || '') || rc.some(r => r.currency && r.currency !== 'KRW') ? 'O' : '',
         f.apply_date || '', [...new Set(chk)].join(' / '), `${g.file} ${Math.min(...g.pages)}~${Math.max(...g.pages)}쪽`]);
-      { const ft2 = termOf(st.term), w2 = kind === '고등학생' ? q.q : q.q < 3 ? 1 : 2; // 신청서에 적힌 분기·학기가 이번 분기가 아니면 뺌
+      { const ft2 = termOf(st.term), w2 = kind === '고등학생' ? q.q : q.q < 3 ? 1 : 2; // 신청서에 적힌 분기·학기가 이번 분기가 아니면 붌
         if (ft2 && ft2.k === (kind === '고등학생' ? 'q' : 's') && (ft2.n !== w2 || (ft2.y && ft2.y !== q.year))) rows[rows.length - 1].skip = `${ft2.y ? ft2.y + '년 ' : ''}${ft2.n}${ft2.k === 'q' ? '분기' : '학기'}분 신청서`; }
       rows[rows.length - 1].src = srcRec(g, st);
     }
