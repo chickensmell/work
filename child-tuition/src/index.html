@@ -1395,6 +1395,7 @@ function orgGuess(f, raw) {
   const orgs = [...new Set(hit.map(s => s.org))];
   if (orgs.length === 1) return {org: orgs[0], note: `근무지 칸 "${f.workplace || '빈칸'}" → 명부의 ${orgs[0]}로 넣음(확인)`};
   if (orgs.length !== 1 && /의학전문대학원|의전원/.test(String(f.workplace || '') + (f.dept || ''))) return {org: '', note: '의학전문대학원: 병원 소속, 어느 병원인지 확인'};
+  if (orgs.length !== 1 && /차움/.test(String(f.workplace || '') + (f.dept || ''))) return {org: '', note: '차움: 분당차·강남차 중 어디인지 확인(명부·이전 내역·메타ERP)'};
   return {org: '', note: `근무지 확인 필요(신청서 근무지 칸: "${f.workplace || '빈칸'}")`};
 }
 function groupPages(pages, fileName) {
