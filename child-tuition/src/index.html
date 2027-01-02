@@ -573,11 +573,11 @@ function checksOf(x) {
   for (const i of x.issues) { const c = o[checkOf(i.m)]; c.ms.push(i.m); if (i.lv === 'bad' || (i.lv === 'warn' && c.lv !== 'bad')) c.lv = i.lv; }
   return o;
 }
-const MARK = {ok: ['✓', 't-ok', '통과'], warn: ['!', 't-warn', '확인 필요'], bad: ['✕', 't-bad', '지급 불가']};
+const MARK = {ok: ['✓', 't-ok', '지급 가능'], warn: ['!', 't-warn', '확인 필요'], bad: ['✕', 't-bad', '지급 불가']};
 const mkOf = (c, lv) => lv === 'bad' && ['판독', '계좌'].includes(c) ? MARK.warn : lv === 'bad' && c === '서류' ? ['✕', 't-bad', '보완 요청'] : MARK[lv];
 const checkCells = x => { const o = checksOf(x); return CHECKS.map(c => `<td class="keep mk"><span class="tag ${mkOf(c, o[c].lv)[1]}" title="${esc(c + ': ' + (o[c].ms.join(' / ') || '이상 없음'))}" aria-label="${esc(c + ' ' + mkOf(c, o[c].lv)[2])}">${mkOf(c, o[c].lv)[0]}</span></td>`).join(''); };
 const checkHead = CHECKS.map(c => `<th class="mk">${c}</th>`).join('');
-const LEGEND = '<p class="muted" style="margin:8px 0 0"><span class="tag t-ok">✓</span>통과 <span class="tag t-warn">!</span>확인 필요 <span class="tag t-bad">✕</span>보완 요청 또는 지급 불가. 줄을 누르면 문제 있는 파일을 볼 수 있습니다.</p>';
+const LEGEND = '<p class="muted" style="margin:8px 0 0"><span class="tag t-ok">✓</span>지급 가능 <span class="tag t-warn">!</span>확인 필요 <span class="tag t-bad">✕</span>보완 요청 또는 지급 불가. 줄을 누르면 문제 있는 파일을 볼 수 있습니다.</p>';
 
 // ----- 보완 요청
 const openFix = a => (a.fixes || []).find(f => f.st === '요청 중');
@@ -688,7 +688,7 @@ function vMain(v, q) {
       const sub = g === UNIV && l.length ? `교원 ${l.filter(a => (DB.staff[a.sab] || {}).kind !== '직원').length} · 직원 ${l.filter(a => (DB.staff[a.sab] || {}).kind === '직원').length}` : '';
       return `<div class="ocard ${mSel && mSel.k === g ? 'on' : ''}"><button class="obtn" data-grp="${esc(g)}" ${l.length ? '' : 'disabled'}><span class="ot">${esc(g)}</span><span class="on2">${l.length}건</span>
         <span class="muted">${l.length ? won(X.reduce((s, [, x]) => s + x.payable, 0)) + '원' + (sub ? ' · ' + sub : '') : '신청 없음'}</span>
-        ${l.length ? `<span class="bar"><i style="flex:${ok};background:var(--ok)"></i><i style="flex:${warn};background:var(--warn)"></i><i style="flex:${fix + bad + off};background:var(--bad)"></i></span><span class="leg"><span style="color:var(--ok)">통과 ${ok}</span><span style="color:var(--warn)">확인 필요 ${warn}</span><span style="color:var(--bad)">보완 요청 ${fix}</span>${bad ? `<span style="color:var(--bad)">지급 불가 ${bad}</span>` : ''}${off ? `<span class="tag t-off">신청 대상 아님 ${off}</span>` : ''}</span>` : ''}</button></div>`; }).join('')}</div>
+        ${l.length ? `<span class="bar"><i style="flex:${ok};background:var(--ok)"></i><i style="flex:${warn};background:var(--warn)"></i><i style="flex:${fix + bad + off};background:var(--bad)"></i></span><span class="leg"><span style="color:var(--ok)">지급 가능 ${ok}</span><span style="color:var(--warn)">확인 필요 ${warn}</span><span style="color:var(--bad)">보완 요청 ${fix}</span>${bad ? `<span style="color:var(--bad)">지급 불가 ${bad}</span>` : ''}${off ? `<span class="tag t-off">신청 대상 아님 ${off}</span>` : ''}</span>` : ''}</button></div>`; }).join('')}</div>
     ${sel ? `<div class="card" id="mlist"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(sel[0])} ${sel[1].length}건</h2><button class="b" id="mclr">닫기</button></div>${LEGEND}<br>
       ${mSel.t !== 'grp' ? byGroup(sel[1]).map(([g, l]) => `<h3 class="gh">${esc(g)} ${l.length}건</h3>${appTable(l, r, q)}`).join('')
         : mSel.k === UNIV ? [['교원', a => (DB.staff[a.sab] || {}).kind !== '직원'], ['직원', a => (DB.staff[a.sab] || {}).kind === '직원']].map(([n, f]) => [n, sel[1].filter(f)]).filter(([, l]) => l.length).map(([n, l]) => `<h3 class="gh">${n} ${l.length}건</h3>${appTable(l, r, q)}`).join('') : appTable(sel[1], r, q)}</div>` : ''}`;
@@ -940,7 +940,7 @@ function saveScan(head, rows, lost, notes, files) {
 function upBox(q, r) {
   const u = q.lastUp; if (!u) return ''; const L = q.apps.filter(a => u.ids.includes(a.id)), N = k => L.filter(a => cat(a, r.get(a.id)) === k).length, bad = N('fix') + N('no'), warn = N('chk');
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">올린 결과 · ${L.length}건 저장됨</h2><div class="row">${LAST_UNDO && LAST_UNDO.at === DB.savedAt ? '<button class="b d" id="upundo">방금 올린 것 되돌리기</button>' : ''}<button class="b" id="uphide">닫기</button></div></div>
-    <p style="margin:8px 0"><span class="tag t-ok">통과 ${L.length - bad - warn}건</span><span class="tag t-warn">확인 필요 ${warn}건</span><span class="tag t-bad">보완 요청·지급 불가 ${bad}건</span> <span class="muted">${esc(u.files.join(', '))}</span></p>
+    <p style="margin:8px 0"><span class="tag t-ok">지급 가능 ${L.length - bad - warn}건</span><span class="tag t-warn">확인 필요 ${warn}건</span><span class="tag t-bad">보완 요청·지급 불가 ${bad}건</span> <span class="muted">${esc(u.files.join(', '))}</span></p>
     ${bad + warn ? '<button class="b p" id="upchk">확인할 건만 보기</button>' : ''}
     ${u.lost.length ? `<div class="notice bad" style="margin:10px 0 0"><b>읽지 못한 곳 ${u.lost.length}군데</b> · 목록에 빠졌을 수 있으니 원본을 봐주세요.<ul style="margin:4px 0 0 18px;padding:0">${u.lost.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     ${u.notes.length ? `<details style="margin-top:8px"><summary class="muted">판독 메모 ${u.notes.length}건</summary><p class="muted">${esc(u.notes.join(' / '))}</p></details>` : ''}</div>`;
