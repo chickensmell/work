@@ -53,6 +53,10 @@ td.nw{white-space:nowrap}
 .t-ok{background:var(--ok-soft);color:var(--ok)}
 .t-info{background:var(--accent-soft);color:var(--accent)}
 .muted{color:var(--muted)}
+.t-off{background:#c62828;color:#fff;font-weight:bold}
+.offbar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;background:#c62828;color:#fff;border-radius:8px;padding:10px 14px;margin:4px 0 10px;font-size:14px} .offbar b{font-size:18px} .offbar .offwhy{flex-basis:100%;font-weight:bold} .offbar.okd{background:var(--warn-soft);color:var(--warn)}
+tr.offr td{background:var(--bad-soft)} tr.offr td:first-child{box-shadow:inset 5px 0 0 #c62828}
+.todo button.offt,.todo button.offt b,.todo button.offt b.hot{background:#c62828;border-color:#c62828;color:#fff} .todo button.offt.on{outline:2px solid var(--accent);outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .stat b{display:block;font-size:22px}
@@ -399,6 +403,19 @@ function lastAccount(sab, qid) {
   return best;
 }
 
+// 신청 대상이 아닌 분기에 낸 신청(대학생은 1·3분기만)
+const offQ = (a, q) => a.kind === '대학생' && q.q % 2 === 0;
+const offBar = (a, q) => { if (!offQ(a, q)) return ''; const ok = a.judge === '지급', why = String(a.reason || '').trim();
+  return `<div class="offbar ${ok ? 'okd' : ''}"><b>${ok ? '예외 지급' : '신청 대상 아님'}</b><span>대학생 학자금은 1·3분기에만 신청하는데 ${q.q}분기에 들어왔습니다.${a.received ? ` (신청일 ${esc(a.received)})` : ''}</span>${why ? `<span class="offwhy">사유: ${esc(why)}</span>` : ''}</div>`; };
+// 영수증에 인정 항목이 없는 고등학생: 같은 자녀·같은 학교로 지급한 이전 기록
+const schStem = t => normKid(t).replace(/(국제|외국인|고등)*(학교|고교|학원|고)?$/, '');
+function pastPaid(a, q) {
+  const H = histIdx(); if (!H || a.kind !== '고등학생' || !schStem(a.school)) return null;
+  const nm = normKid(staffName(a.sab)), cur = q.year * 10 + q.q;
+  const L = (H.byNameAll[nm] || []).filter(r => (!r[1] || r[1] === a.sab) && r[5] === '고등학교' && num(r[6]) > 0 && qOfBase(r[0]) < cur && normKid(r[3]) === normKid(a.child) && schStem(r[4]) === schStem(a.school));
+  return L.length ? {n: L.length, last: L.map(r => r[0]).sort().pop()} : null;
+}
+
 // ===== 규정 점검
 function evaluate(q) {
   const res = new Map();
@@ -426,7 +443,7 @@ function evaluate(q) {
     if (s.status && s.status !== '재직') add('bad', `신분: ${s.status}`);
     if (s.kind === '교원' && s.fulltime === false) add('bad', '전임교원 아님');
     if (dup[childKey(a.sab, a.child) + '|' + a.kind] > 1) add('bad', '같은 자녀 중복 신청');
-    if (a.kind === '대학생' && q.q % 2 === 0) add('warn', '대학 학자금은 1·3분기(3월·9월) 지급');
+    if (a.kind === '대학생' && q.q % 2 === 0) add('bad', '대학 학자금은 1·3분기(3월·9월) 지급');
     if (a.kind === '대학생' && a.grad) add('bad', '학부과정 아님');
     if (a.kind === '대학생') {
       const pc = priorSem(childKey(a.sab, a.child), q.id), ps = staffPriorSem(a.sab, q.id);
@@ -444,13 +461,15 @@ function evaluate(q) {
     if (q.deadline && a.received && a.received > q.deadline) add('bad', `신청기한 경과(${a.received})`);
     // 금액
     const paid = num(a.receiptAmt), other = num(a.otherAid) || 0, req = num(a.amount);
-    let base = paid != null ? paid - other : req;
+    const past = paid === 0 && req > 0 && (a.items || []).some(i => num(i.amt)) ? pastPaid(a, q) : null;
+    let base = past ? req - other : paid != null ? paid - other : req;
     if (paid == null) add('warn', '영수증 금액 미입력');
     if (fxCur(a).length && !fxDone(a)) add('warn', (a.fx || []).length ? `외화 영수증 금액 ${fxText(a)}: 환율 입력 필요` : `외화 영수증(${fxCur(a).map(curName).join(', ')}): 외화 금액을 읽어야 함`);
     else if (noRcpt(a)) add('warn', '영수증 금액 대신 신청액이 들어가 있음: 실제 납부액 확인');
     let pay = base == null ? 0 : Math.min(base, limit);
     if (req != null && pay > req) pay = req;
-    if (req != null && paid != null && req !== paid) add('info', `신청서 금액(${won(req)})과 영수증 금액(${won(paid)}) 다름 → 실 지급액은 서류 기준`);
+    if (past) add('warn', `영수증에 인정 항목 없음, 이전 지급내역 ${past.n}회(최근 ${past.last})에 따라 신청액으로 계산`);
+    else if (req != null && paid != null && req !== paid) add('info', `신청서 금액(${won(req)})과 영수증 금액(${won(paid)}) 다름 → 실 지급액은 서류 기준`);
     else if (req != null && base != null && req > base) add('warn', `신청액이 실납부액보다 큼(${won(base)})`);
     if (a.judge === '지급' && s.confAt && a.judgedAt && s.confAt > a.judgedAt) add('warn', '판정 후 임용일 정정됨: 다시 확인');
     if (base != null && base > limit) add('info', `한도 적용(${won(limit)})`);
@@ -459,7 +478,8 @@ function evaluate(q) {
     if ((a.items || []).some(i => !i.name)) add('warn', '영수증 항목명 빈칸');
     const nc = splitNote(a.needCheck).filter(m => !/외화\([A-Z]{3}\) 납부, 환산 확인$/.test(m)).join(' / '); if (nc) add('warn', `자동 입력값 확인 필요: ${nc}`);
     if (other > 0) add('info', `타기관 지원 ${won(other)} 차감`);
-    if (paid === 0 && (a.items || []).some(i => num(i.amt))) add('bad', '영수증에 인정 항목(수업료·등록금·입학금) 없음');
+    if (past) { /* 위에서 확인 필요로 표시 */ }
+    else if (paid === 0 && (a.items || []).some(i => num(i.amt))) add('bad', '영수증에 인정 항목(수업료·등록금·입학금) 없음');
     else if (base != null && base <= 0) add('bad', '실납부액 0원(장학금 등 전액 감면)');
     // 계좌
     const AC = acctOf(a); const acct = String(AC.acct || '');
@@ -469,7 +489,7 @@ function evaluate(q) {
     if (!bk) { if (acct) add('bad', '은행 없음'); } else if (BANKS.length && !BANKS.includes(bk)) add('warn', `은행명 코드표에 없음(${bk})`);
     const la = lastAccount(a.sab, q.id);
     if (la && acct && la.acct.replace(/-/g, '') !== acct.replace(/-/g, '')) add('warn', `지난 지급 계좌와 다름(${la.bank} ${la.acct})`);
-    res.set(a.id, {issues, months: m, maxKids, pay: a.judge === '지급' ? pay : 0, payable: pay, req, paid, other, base, limit,
+    res.set(a.id, {issues, months: m, maxKids, pay: a.judge === '지급' ? pay : 0, payable: pay, past, off: offQ(a, q), req, paid, other, base, limit,
       bad: issues.some(i => i.lv === 'bad'), warn: issues.some(i => i.lv === 'warn')});
   }
   return res;
@@ -620,11 +640,12 @@ function todos(q, r) {
   if (q.closed) return []; const u = undecidedOf(q), C = a => checksOf(r.get(a.id));
   const left = new Set(confLeft(q).map(s => s.sab));
   const L = [
+    ['off', '신청 대상 아님', u.filter(a => offQ(a, q)), 1],
     ['late', '보완 기한 지남', u.filter(a => { const f = openFix(a); return f && f.due && f.due < today(); }), 1],
     ['doc', '보완 요청 · 연락 전', u.filter(a => needFix(a, r.get(a.id))), 1],
-    ['rule', '지급 기준 미달', u.filter(a => ['재직', '자녀 수', '횟수', '시기', '금액'].some(c => C(a)[c].lv === 'bad')), 1],
+    ['rule', '지급 기준 미달', u.filter(a => !offQ(a, q) && ['재직', '자녀 수', '횟수', '시기', '금액'].some(c => C(a)[c].lv === 'bad')), 1],
     ['fix', '보완 요청 · 연락함', u.filter(openFix)],
-    ['warn', '확인 필요', u.filter(a => problems(a, r.get(a.id)).some(p => p.k === '확인'))],
+    ['warn', '확인 필요', u.filter(a => !offQ(a, q) && problems(a, r.get(a.id)).some(p => p.k === '확인'))],
     ['conf', '임용일 자료 없음', q.apps.filter(a => a.judge !== '제외' && left.has(a.sab))],
     ['ready', '판정만 남음', u.filter(a => !r.get(a.id).bad && !r.get(a.id).warn && !openFix(a))]];
   return L.filter(t => t[2].length);
@@ -638,8 +659,8 @@ function setPaid(d) { const q = Q(); if (d) q.paidAt = d; else { delete q.paidAt
 async function gumiDone(id) { if (!(await ask('구미차병원 반납금 입금을 확인하고 반납 기안까지 마쳤나요?'))) return; DB.quarters[id].gumiDone = today(); save(); render(); toast('반납금 처리를 끝냈습니다'); }
 function appTable(list, r, q) {
   return `<div class="scroll" style="max-height:none"><table><thead><tr><th>상태</th><th>신청인</th><th>자녀·학교</th><th class="n">신청금액</th><th class="n">실 지급(예정)</th>${checkHead}</tr></thead><tbody>${list.map(a => { const s = DB.staff[a.sab] || {}, x = r.get(a.id);
-    return `<tr class="click ${a.judge === '제외' ? 'excluded' : ''}" data-open="${a.id}"><td class="keep">${pill(a, x)}</td><td class="nw"><b>${esc(s.name)}</b> <span class="muted">${esc(s.kind)}</span><br><span class="muted">${esc(s.dept)}</span></td>
-      <td>${esc(a.child)} <span class="muted">${a.kind === '고등학생' ? '고' : '대'}</span><br><span class="muted">${esc(a.school)}</span>${abroadTag(a)}</td><td class="n">${won(a.amount)}</td><td class="n"><b>${won(x.payable)}</b></td>${checkCells(x)}</tr><tr class="click why2" data-open="${a.id}"><td colspan="${5 + CHECKS.length}">${whyLine(a, x, q)}</td></tr>`; }).join('')}</tbody></table></div>`;
+    return `<tr class="click ${a.judge === '제외' ? 'excluded' : offQ(a, q) && a.judge !== '지급' ? 'offr' : ''}" data-open="${a.id}"><td class="keep">${pill(a, x)}</td><td class="nw"><b>${esc(s.name)}</b> <span class="muted">${esc(s.kind)}</span><br><span class="muted">${esc(s.dept)}</span></td>
+      <td>${esc(a.child)} <span class="muted">${a.kind === '고등학생' ? '고' : '대'}</span><br><span class="muted">${esc(a.school)}</span>${abroadTag(a)}</td><td class="n">${won(a.amount)}</td><td class="n"><b>${won(x.payable)}</b></td>${checkCells(x)}</tr><tr class="click why2 ${offQ(a, q) && !['제외', '지급'].includes(a.judge) ? 'offr' : ''}" data-open="${a.id}"><td colspan="${5 + CHECKS.length}">${whyLine(a, x, q)}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function byGroup(list) { const m = new Map(groupList(list).map(g => [g, []])); for (const a of list) m.get(groupOf(DB.staff[a.sab])).push(a); return [...m].filter(([, l]) => l.length); }
 function vMain(v, q) {
@@ -658,16 +679,16 @@ function vMain(v, q) {
     ${SAMPLE && !q.closed && q.apps.some(a => !srcOf(a)) ? `<div class="notice">신청 ${q.apps.filter(a => !srcOf(a)).length}건은 스캔에서 읽은 기록이 없습니다. 같은 스캔 PDF를 다시 고르면 <b>신청 내용은 그대로 두고 기록만</b> 채웁니다. <button class="b" onclick="pickSrc()">읽은 기록 채우기</button></div>` : ''}
     ${upBox(q, r)}
     <div class="card"><h2>할 일</h2>${T.length || G.length ? '' : `<p class="muted" style="margin:0">${q.apps.length ? '남은 일이 없습니다.' : '스캔 신청서를 올리면 처리할 일이 여기에 나옵니다.'}</p>`}
-      <div class="todo">${T.map(([k, n, l, hot]) => `<button class="${mSel && mSel.k === k ? 'on' : ''}" data-todo="${k}"><b class="${hot ? 'hot' : ''}">${k === 'conf' ? new Set(l.map(a => a.sab)).size + '명' : l.length + '건'}</b>${n}</button>`).join('')}</div>
+      <div class="todo">${T.map(([k, n, l, hot]) => `<button class="${mSel && mSel.k === k ? 'on' : ''} ${k === 'off' ? 'offt' : ''}" data-todo="${k}"><b class="${hot ? 'hot' : ''}">${k === 'conf' ? new Set(l.map(a => a.sab)).size + '명' : l.length + '건'}</b>${n}</button>`).join('')}</div>
       ${G.map(g => `<div class="line"><span class="tag t-warn">지급 후</span> <b>구미차병원 반납금 처리</b> · ${qLabel(g.q)} ${g.n}건 ${won(g.sum)}원 · 지급일 ${g.q.paidAt} <button class="b" onclick="gumiDone('${g.q.id}')">처리 완료</button></div>`).join('')}
       ${HR.length ? `<div class="hr">${HR.map(([p, n, k, dn, c]) => `<div><b>${n}</b> <span class="muted">${k}명</span> ${dn ? `<span class="tag t-ok">확인함</span>` : c.due && c.due < today() ? '<span class="tag t-bad">회신 지연</span>' : c.at ? '<span class="tag t-info">회신 대기</span>' : '<span class="tag t-ex">확인 전</span>'}
         <div class="row">${dn ? `<span class="muted">${esc(dn.at)} ${esc(dn.how)}</span><button class="b" onclick="unmarkPlace('${p}')">취소</button>` : `<button class="b" data-go="msg">문구 보기</button><button class="b" onclick="markPlace('${p}')">변동 없음 기록</button>`}</div></div>`).join('')}</div>` : ''}</div>
     <div class="ogrid">${groups.map(g => { const l = live.filter(a => groupOf(DB.staff[a.sab]) === g), X = l.map(a => [a, r.get(a.id)]);
-      const N = k => X.filter(([a, x]) => cat(a, x) === k).length, ok = N('ok'), warn = N('chk'), fix = N('fix'), bad = N('no');
+      const N = k => X.filter(([a, x]) => cat(a, x) === k).length, ok = N('ok'), warn = N('chk'), fix = N('fix'), off = X.filter(([a, x]) => stateOf(a, x)[0] === '신청 대상 아님').length, bad = N('no') - off;
       const sub = g === UNIV && l.length ? `교원 ${l.filter(a => (DB.staff[a.sab] || {}).kind !== '직원').length} · 직원 ${l.filter(a => (DB.staff[a.sab] || {}).kind === '직원').length}` : '';
       return `<div class="ocard ${mSel && mSel.k === g ? 'on' : ''}"><button class="obtn" data-grp="${esc(g)}" ${l.length ? '' : 'disabled'}><span class="ot">${esc(g)}</span><span class="on2">${l.length}건</span>
         <span class="muted">${l.length ? won(X.reduce((s, [, x]) => s + x.payable, 0)) + '원' + (sub ? ' · ' + sub : '') : '신청 없음'}</span>
-        ${l.length ? `<span class="bar"><i style="flex:${ok};background:var(--ok)"></i><i style="flex:${warn};background:var(--warn)"></i><i style="flex:${fix + bad};background:var(--bad)"></i></span><span class="leg"><span style="color:var(--ok)">통과 ${ok}</span><span style="color:var(--warn)">확인 필요 ${warn}</span><span style="color:var(--bad)">보완 요청 ${fix}</span>${bad ? `<span style="color:var(--bad)">지급 불가 ${bad}</span>` : ''}</span>` : ''}</button></div>`; }).join('')}</div>
+        ${l.length ? `<span class="bar"><i style="flex:${ok};background:var(--ok)"></i><i style="flex:${warn};background:var(--warn)"></i><i style="flex:${fix + bad + off};background:var(--bad)"></i></span><span class="leg"><span style="color:var(--ok)">통과 ${ok}</span><span style="color:var(--warn)">확인 필요 ${warn}</span><span style="color:var(--bad)">보완 요청 ${fix}</span>${bad ? `<span style="color:var(--bad)">지급 불가 ${bad}</span>` : ''}${off ? `<span class="tag t-off">신청 대상 아님 ${off}</span>` : ''}</span>` : ''}</button></div>`; }).join('')}</div>
     ${sel ? `<div class="card" id="mlist"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(sel[0])} ${sel[1].length}건</h2><button class="b" id="mclr">닫기</button></div>${LEGEND}<br>
       ${mSel.t !== 'grp' ? byGroup(sel[1]).map(([g, l]) => `<h3 class="gh">${esc(g)} ${l.length}건</h3>${appTable(l, r, q)}`).join('')
         : mSel.k === UNIV ? [['교원', a => (DB.staff[a.sab] || {}).kind !== '직원'], ['직원', a => (DB.staff[a.sab] || {}).kind === '직원']].map(([n, f]) => [n, sel[1].filter(f)]).filter(([, l]) => l.length).map(([n, l]) => `<h3 class="gh">${n} ${l.length}건</h3>${appTable(l, r, q)}`).join('') : appTable(sel[1], r, q)}</div>` : ''}`;
@@ -711,7 +732,7 @@ function basisRows(a, x, q, s) {
     '횟수': [hs ? '횟수 한도 없음' : `신청인 합계 ${cap == null ? '8 또는 24' : cap}학기`, hs ? esc(countText(a, q.id).text) : `이전 ${staffPriorSem(a.sab, q.id)}학기 + 이번 1학기`, histRows().length ? `이전 지원기록(~${histLast()})과 마감 분기` : '명부와 마감 분기'],
     '시기': [`${hs ? '' : '1·3분기, '}마감일 ${esc(q.deadline || '미입력')}`, `${q.q}분기, 접수 ${esc(a.received || '날짜 없음')}`, src ? pg(src, src.page) : '신청 입력값'],
     '서류': ['신청서, 가족 증빙, 납입영수증', `신청서 ${d.form ? 'O' : 'X'} · 확인란 ${d.pledge ? 'O' : 'X'} · 가족 ${d.family ? 'O' : 'X'} · 영수증 ${d.receipt ? 'O' : 'X'}${d.receiptType ? `(${esc(d.receiptType)})` : ''}`, [src ? pg(src, src.page) : '', fm, rc].filter(Boolean).join(', ') || '신청 입력값'],
-    '금액': [`실 납부액, 최대 ${won(x.limit)}원`, `${fxCur(a).length && !fxDone(a) ? `외화 ${esc(fxText(a))}, 환산 전 (임시로 신청액 ${won(x.paid)})` : noRcpt(a) ? `신청액 ${won(x.paid)} (영수증 금액 아님)` : x.paid != null ? `영수증 인정 ${won(x.paid)}` : `신청액 ${won(x.req)}`}${other} → <b>${won(x.payable)}원</b>${cut.length ? `<br><span class="muted">제외: ${cut.map(i => `${esc(i.name)} ${won(i.amt)}`).join(', ')}</span>` : ''}`, rc || '신청 입력값'],
+    '금액': [`실 납부액, 최대 ${won(x.limit)}원`, `${fxCur(a).length && !fxDone(a) ? `외화 ${esc(fxText(a))}, 환산 전 (임시로 신청액 ${won(x.paid)})` : noRcpt(a) ? `신청액 ${won(x.paid)} (영수증 금액 아님)` : x.past ? `신청액 ${won(x.req)} (이전 지급내역 ${x.past.n}회, 최근 ${x.past.last})` : x.paid != null ? `영수증 인정 ${won(x.paid)}` : `신청액 ${won(x.req)}`}${other} → <b>${won(x.payable)}원</b>${cut.length ? `<br><span class="muted">제외: ${cut.map(i => `${esc(i.name)} ${won(i.amt)}`).join(', ')}</span>` : ''}`, rc || '신청 입력값'],
     '계좌': ['은행·계좌 형식, 지난 지급 계좌와 비교', `${esc(bankStd(ac.bank))} ${esc(ac.acct) || '없음'}`, a.acctType === '별도' ? '신청서 기재 계좌' : `급여계좌 ${esc(s.paySrc || '(명부)')}`],
     '판독': ['읽은 값에 애매한 곳이 없어야 함', a.needCheck ? '확인할 내용 있음' : '애매한 곳 없음', src ? 'Claude 판독' : '스캔 기록 없음']};
 }
@@ -832,7 +853,8 @@ function problems(a, x) {
     else if ((t = m.match(/^교번 (\S+)는 이름·소속으로 찾음/))) add('확인', '지원내역', [], `교번 ${t[1]}로 연결했지만 자녀 ${a.child}의 지난 지급 기록이 없음`, '같은 사람인지, 처음 신청하는 자녀인지 보기');
     else if ((t = m.match(/^신청서 소속 (.*), 지원내역 소속 (.*)\(확인\)$/))) add('확인', '신청서(근무지 칸)', form, `신청서는 ${t[1]}, 지원내역은 ${t[2]}`, '현재 소속이 어디인지 보기');
     else if (/^근무지/.test(m)) add('확인', '신청서(근무지 칸)', form, m.replace(/\(확인\)$/, ''), '소속 확인하기');
-    else if (/^대학 학자금은/.test(m)) add('확인', '신청서(신청 분기)', form, '대학생은 1·3분기에 신청하는데 이번 분기에 신청함', '지급할지 정하기');
+    else if (/^대학 학자금은/.test(m)) add('대상', '신청서(신청 분기)', form, '대학생은 1·3분기에만 신청하는데 이번 분기에 신청함', '제외하거나 예외 사유 적기');
+    else if (/^영수증에 인정 항목 없음, 이전/.test(m)) add('확인', '납입영수증', rc, `수업료 항목이 없어 이전 지급내역 ${x.past ? x.past.n + '회' : ''}에 따라 신청액으로 계산함`, '이번에도 같은 기준으로 지급할지 보기');
     else if (/^\d분기 대학생 신청/.test(m)) continue;
     else if (/확인란/.test(m)) add('확인', '신청서(제5항 확인란)', form, '서명이 확인되지 않음', '원본에 서명이 있는지 보기, 없으면 보완 요청');
     else if (/^은행명/.test(m)) add('확인', a.acctType === '별도' ? '신청서(계좌 칸)' : '지원내역(계좌)', a.acctType === '별도' ? form : [], m, '업로드용 은행 이름 고르기');
@@ -842,7 +864,7 @@ function problems(a, x) {
     else add('확인', /영수증|금액|납부/.test(m) ? '납입영수증' : '신청 자료', /영수증|금액|납부/.test(m) ? rc : form, m, '원본 보기'); }
   return P.sort((p, q) => '불보확'.indexOf(p.k[0]) - '불보확'.indexOf(q.k[0]));
 }
-const PK = {보완: 't-bad', 확인: 't-warn', 불가: 't-bad'}, PKN = {보완: '보완 요청', 확인: '확인 필요', 불가: '지급 불가'};
+const PK = {대상: 't-off', 보완: 't-bad', 확인: 't-warn', 불가: 't-bad'}, PKN = {대상: '신청 대상 아님', 보완: '보완 요청', 확인: '확인 필요', 불가: '지급 불가'};
 const pgTxt = p => p.pages.length ? p.pages.join('·') + '쪽' : /신청서|증명서|영수증/.test(p.doc) ? (p.what === '스캔에 서류가 없음' ? '' : '쪽 기록 없음') : '';
 const probLines = P => P.map(p => `<span class="pl"><span class="tag ${PK[p.k]}">${PKN[p.k]}</span> <b>${esc(p.doc)}</b>${pgTxt(p) ? ` <span class="muted">${pgTxt(p)}</span>` : ''} ${esc(p.what)} → ${esc(p.todo)}</span>`).join('');
 function probBox(a, x) {
@@ -883,9 +905,9 @@ function whyLine(a, x, q) {
   const s = DB.staff[a.sab] || {}, hs = a.kind === '고등학생', L = [];
   L.push(['재직', s.confDate ? `임용일 ${s.confDate} 기준 ${ym(x.months)} (${/지원내역/.test(((s.confHist || []).slice(-1)[0] || {}).src || '') ? '지원내역' : '확인됨'})` : s.applyDate ? `신청서 입사일 ${s.applyDate} 기준 ${ym(months(s.applyDate, q.base))}, 임용일 확인 전` : '임용일 자료 없음']);
   const ok = (a.items || []).filter(i => i.ok && num(i.amt));
-  L.push(['금액', (fxCur(a).length && !fxDone(a) ? `외화 ${fxText(a)}, 환산 전 (임시로 신청액 ${won(a.amount)})` : noRcpt(a) ? `신청액 ${won(a.amount)} (영수증 금액 아님)` : `영수증 ${ok.map(i => `${i.name} ${won(i.amt)}`).join(' + ') || '인정 금액 없음'}`) + (x.other > 0 ? ` − 장학금 ${won(x.other)}` : '') + (x.base > x.limit ? `, 한도 ${won(x.limit)} 적용` : '') + ` → 지급 ${won(x.payable)}`]);
+  L.push(['금액', (fxCur(a).length && !fxDone(a) ? `외화 ${fxText(a)}, 환산 전 (임시로 신청액 ${won(a.amount)})` : noRcpt(a) ? `신청액 ${won(a.amount)} (영수증 금액 아님)` : x.past ? `영수증 인정 항목 없음, 이전 지급내역 ${x.past.n}회에 따라 신청액 ${won(x.req)}` : `영수증 ${ok.map(i => `${i.name} ${won(i.amt)}`).join(' + ') || '인정 금액 없음'}`) + (x.other > 0 ? ` − 장학금 ${won(x.other)}` : '') + (x.base > x.limit ? `, 한도 ${won(x.limit)} 적용` : '') + ` → 지급 ${won(x.payable)}`]);
   L.push(['횟수', hs ? countText(a, q.id).text + ', 한도 없음' : `이전 ${staffPriorSem(a.sab, q.id)}학기 + 이번 1학기${x.maxKids ? ` / ${x.maxKids >= 3 ? 24 : 8}학기` : ''}`]);
-  return `<div class="wl">${L.map(([k, t]) => `<span><b>${k}</b> ${esc(t)}</span>`).join('')}${probLines(problems(a, x))}${srcOf(a) ? '' : '<span class="muted">스캔에서 읽은 기록 없음</span>'}</div>`;
+  return `${a.judge === '제외' ? '' : offBar(a, q)}<div class="wl">${L.map(([k, t]) => `<span><b>${k}</b> ${esc(t)}</span>`).join('')}${probLines(problems(a, x))}${srcOf(a) ? '' : '<span class="muted">스캔에서 읽은 기록 없음</span>'}</div>`;
 }
 // 예전에 올린 신청: 값은 그대로 두고 스캔에서 읽은 기록만 붙임
 function fillSrc(rows, lost, files) {
@@ -905,7 +927,9 @@ const snap = () => JSON.stringify(DB);
 // 스캔 판독값은 비교용: 이미 있는 신청·명부 값은 덮지 않고 다른 점만 남김
 let SCAN_IMPORT = false, SCAN_DIFF = [];
 function saveScan(head, rows, lost, notes, files) {
-  const before = snap(), q = Q(), P = head.indexOf('쪽'); const D = dryRun(head, rows);
+  const P = head.indexOf('쪽'), other = rows.filter(r => r.skip); rows = rows.filter(r => !r.skip);
+  if (other.length) notes = [...notes, `이번 분기가 아닌 신청서 ${other.length}건은 넣지 않음: ${other.map(r => `${r[P]} ${r[6]}·${r[9]}(${r.skip})`).join(', ')}`];
+  const before = snap(), q = Q(); const D = dryRun(head, rows);
   const miss = rows.filter(r => !D.hit.some(h => h.r === r)).map(r => `${r[P]}: 신청인이나 자녀 이름을 읽지 못함`);
   SCAN_DIFF = []; if (D.list.length) { QUIET = true; SCAN_IMPORT = true; try { importRows(head, rows); } finally { QUIET = false; SCAN_IMPORT = false; } }
   if (SCAN_DIFF.length) notes = [...notes, `명부와 다른 판독값(명부는 그대로 둠): ${SCAN_DIFF.join(', ')}`];
@@ -1038,10 +1062,11 @@ function guard() { if (Q().closed) { alertBox('마감된 분기입니다. 현황
 
 // ----- 공통: 상태·요약
 const hardBad = x => x.issues.some(i => i.lv === 'bad' && !['판독', '계좌', '서류'].includes(checkOf(i.m)));
-const cat = (a, x) => { const t = stateOf(a, x)[0]; return t.startsWith('보완') ? 'fix' : t === '지급 불가' ? 'no' : ['확인 필요', '보류'].includes(t) ? 'chk' : 'ok'; };
+const cat = (a, x) => { const t = stateOf(a, x)[0]; return t.startsWith('보완') ? 'fix' : t === '지급 불가' || t === '신청 대상 아님' ? 'no' : ['확인 필요', '보류'].includes(t) ? 'chk' : 'ok'; };
 function stateOf(a, x) {
   if (a.judge === '제외') return ['제외', 't-ex'];
   if (a.judge === '지급') return [a.exception ? '지급(예외)' : '지급', 't-ok'];
+  if (x && x.off) return ['신청 대상 아님', 't-off'];
   if (openFix(a)) return ['보완 요청 · 연락함', 't-warn'];
   if (x && needFix(a, x)) return ['보완 요청 · 연락 전', 't-bad'];
   if (a.judge === '보류') return ['보류', 't-warn'];
@@ -1093,14 +1118,14 @@ function vAll(v, q) {
     <button class="b p" onclick="editApp()">+ 신청 입력</button>
     <label>검색<input id="flt" value="${esc(filt)}" placeholder="성명·자녀·학교·사번"></label>
     <div class="flt">${fb(fKind, '', '전체', 'k')}${fb(fKind, '고등학생', '고등학생', 'k')}${fb(fKind, '대학생', '대학생', 'k')}</div>
-    <div class="flt">${fb(fState, '', '모든 상태', 's')}${['보완 요청', '확인 필요', '지급 불가', '검토 대기', '지급', '보류', '제외'].map(t => fb(fState, t, t, 's')).join('')}</div>
+    <div class="flt">${fb(fState, '', '모든 상태', 's')}${['보완 요청', '확인 필요', '지급 불가', '신청 대상 아님', '검토 대기', '지급', '보류', '제외'].map(t => fb(fState, t, t, 's')).join('')}</div>
     <button class="b" id="autoj2">오류·확인 없는 건 일괄 "지급"</button></div>
     <p class="muted" style="margin:8px 0 0">줄을 누르면 한 사람의 신청 내용을 모두 볼 수 있습니다. ${rows.length}건 표시</p></div>
     <div class="card scroll"><table><thead><tr><th>no.</th><th>상태</th><th>소속</th><th>신청인</th><th>자녀</th><th>학교</th><th class="n">신청금액</th><th class="n">실 지급(예정)</th><th>지원 횟수</th><th>확인할 점</th></tr></thead><tbody>
-    ${rows.map((a, i) => { const s = DB.staff[a.sab] || {}; const x = r.get(a.id); return `<tr class="click ${a.judge === '제외' ? 'excluded' : ''}" data-open="${a.id}">
+    ${rows.map((a, i) => { const s = DB.staff[a.sab] || {}; const x = r.get(a.id); return `<tr class="click ${a.judge === '제외' ? 'excluded' : offQ(a, q) && a.judge !== '지급' ? 'offr' : ''}" data-open="${a.id}">
       <td>${i + 1}</td><td class="keep">${pill(a, x)}</td><td>${esc(s.org)}</td><td><b>${esc(s.name)}</b></td>
       <td>${esc(a.child)} <span class="muted">${a.kind === '고등학생' ? '고' : '대'}</span></td><td>${esc(a.school)}${abroadTag(a)}</td>
-      <td class="n">${won(a.amount)}</td><td class="n"><b>${won(x.payable)}</b></td><td class="nw">${(c => esc(c.text) + (c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ''))(countText(a, q.id))}</td><td class="keep">${issueCount(x)}</td></tr><tr class="click why2" data-open="${a.id}"><td colspan="10">${whyLine(a, x, q)}</td></tr>`; }).join('')}
+      <td class="n">${won(a.amount)}</td><td class="n"><b>${won(x.payable)}</b></td><td class="nw">${(c => esc(c.text) + (c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ''))(countText(a, q.id))}</td><td class="keep">${issueCount(x)}</td></tr><tr class="click why2 ${offQ(a, q) && !['제외', '지급'].includes(a.judge) ? 'offr' : ''}" data-open="${a.id}"><td colspan="10">${whyLine(a, x, q)}</td></tr>`; }).join('')}
     </tbody></table></div>`;
   $('#flt').oninput = e => { filt = e.target.value; const p = e.target.selectionStart; render(); const f = $('#flt'); f.focus(); f.setSelectionRange(p, p); };
   v.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { fKind = b.dataset.k; render(); });
@@ -1117,7 +1142,7 @@ function vNeed(v, q) {
   const card = a => { const s = DB.staff[a.sab] || {}; const x = r.get(a.id); return `<div class="icard ${x.bad ? 'bad' : ''}">
     <div class="hd">${pill(a, x)}<b>${esc(s.name)}</b><span class="muted">${esc(s.org)} · ${esc(a.kind)}</span><span>자녀 <b>${esc(a.child)}</b> · ${esc(a.school)}</span>
       <span style="margin-left:auto">신청 ${won(a.amount)}원 → <b>실 지급 ${won(x.payable)}원</b></span></div>
-    <ul>${issueList(x, ['bad', 'warn'], true) || '<li class="li-info">개별 확인 사항 없음</li>'}</ul>
+    ${offBar(a, q)}<ul>${issueList(x, ['bad', 'warn'], true) || '<li class="li-info">개별 확인 사항 없음</li>'}</ul>
     ${x.issues.filter(i => isCommon(i.m)).length ? `<div style="margin:-4px 0 8px">${x.issues.filter(i => isCommon(i.m)).map(i => `<span class="tag t-ex">${esc(COMMON.find(([, re]) => re.test(i.m))[0])}</span>`).join('')}</div>` : ''}
     <div class="row"><button class="b" data-open="${a.id}">자세히 보기</button>
       <label>사유(제외·예외 시)<input data-reason="${a.id}" value="${esc(a.reason)}" size="30"></label>
@@ -1147,7 +1172,7 @@ function vOrg(v, q) {
   const T = [agg(live, '고등학생'), agg(live, '대학생'), agg(live)];
   const mine = q.apps.filter(a => ((DB.staff[a.sab] || {}).org || '기타') === fOrg).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === '고등학생' ? -1 : 1) || String((DB.staff[a.sab] || {}).name).localeCompare(String((DB.staff[b.sab] || {}).name)));
   const sec = k => { const l = mine.filter(a => a.kind === k); if (!l.length) return ''; const [n, p] = agg(l.filter(a => a.judge !== '제외'));
-    return l.map((a, i) => { const s = DB.staff[a.sab] || {}; const x = r.get(a.id); const ac = acctOf(a); return `<tr class="click ${a.judge === '제외' ? 'excluded' : ''}" data-open="${a.id}">
+    return l.map((a, i) => { const s = DB.staff[a.sab] || {}; const x = r.get(a.id); const ac = acctOf(a); return `<tr class="click ${a.judge === '제외' ? 'excluded' : offQ(a, q) && a.judge !== '지급' ? 'offr' : ''}" data-open="${a.id}">
       <td>${i + 1}</td><td class="keep">${pill(a, x)}</td><td>${esc(s.dept)}</td><td><b>${esc(s.name)}</b><br><span class="muted">${esc(a.sab)}</span></td><td class="nw">${x.months != null ? ym(x.months) : '<span class="muted">미확인</span>'}</td>
       <td>${esc(a.child)}</td><td>${esc(a.school)} ${a.grade ? esc(a.grade) + '학년' : ''}</td><td class="n">${won(a.amount)}</td><td class="n"><b>${won(x.payable)}</b></td>
       <td>${esc(bankStd(ac.bank))}<br><span class="muted">${esc(ac.acct)}</span></td><td class="nw">${esc(countText(a, q.id).text)}</td></tr>`; }).join('')
@@ -1175,7 +1200,7 @@ function showApp(id) {
   const dlg = $('#dlg'); dlg.classList.add('wide'); dlg.addEventListener('close', () => dlg.classList.remove('wide'), {once: true});
   openDlg(`<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(s.name)} <span class="muted" style="font-weight:normal">${esc(s.org)} ${esc(s.dept)}</span> ${pill(a, x)}</h3>
       <div class="row"><button class="b" id="d_edit">내용 수정</button><button class="b" onclick="closeDlg()">닫기</button></div></div><br>
-    ${probBox(a, x)}${q.closed ? '' : idBox(a, s)}${basisBox(a, x, q, s)}${fxBox(a)}${readBox(a, s)}<details><summary class="muted">신청 정보 전체 보기</summary><br><div class="dgrid">
+    ${offBar(a, q)}${probBox(a, x)}${q.closed ? '' : idBox(a, s)}${basisBox(a, x, q, s)}${fxBox(a)}${readBox(a, s)}<details><summary class="muted">신청 정보 전체 보기</summary><br><div class="dgrid">
       <div class="dbox"><h4>신청인</h4>${kv([['교번/사번', esc(a.sab) + ((s.hospNos || []).length ? ` <span class="muted">(병원 ${esc(s.hospNos.join(', '))})</span>` : '')], ['직급', esc(s.rank)], ['교원/직원', esc(s.kind)], ['보직', esc(s.bojik)],
         ['확인 임용일', s.confDate ? `${esc(s.confDate)} <span class="muted">${esc(s.confBy || '')}</span>` : '<span class="tag t-warn">미확인</span>'], ['신청서 입사일', esc(s.applyDate)], ['근속(기준일)', x.months != null ? `${ym(x.months)} <span class="muted">(${q.base})</span>` : ''],
         ['지원 가능 자녀', x.maxKids == null ? '' : x.maxKids + '명']])}</div>
@@ -1476,6 +1501,8 @@ function groupRows(groups, q) {
         f.hire_date || '', st.name || '', st.school || '', st.grade || '', num(st.amount) || 0, items, acc ? '별도' : '급여', acc ? acc.bank || '' : '', acc ? acc.number || '' : '',
         'O', f.signed === false ? 'X' : 'O', famOk ? 'O' : 'X', payRc.length ? 'O' : 'X', '원본', /[A-Za-z]/.test(st.school || '') || rc.some(r => r.currency && r.currency !== 'KRW') ? 'O' : '',
         f.apply_date || '', [...new Set(chk)].join(' / '), `${g.file} ${Math.min(...g.pages)}~${Math.max(...g.pages)}쪽`]);
+      { const ft2 = termOf(st.term), w2 = kind === '고등학생' ? q.q : q.q < 3 ? 1 : 2; // 신청서에 적힌 분기·학기가 이번 분기가 아니면 뺌
+        if (ft2 && ft2.k === (kind === '고등학생' ? 'q' : 's') && (ft2.n !== w2 || (ft2.y && ft2.y !== q.year))) rows[rows.length - 1].skip = `${ft2.y ? ft2.y + '년 ' : ''}${ft2.n}${ft2.k === 'q' ? '분기' : '학기'}분 신청서`; }
       rows[rows.length - 1].src = srcRec(g, st);
     }
   }
