@@ -41,7 +41,7 @@ const settle = pg => pg.waitForFunction(() => !unsynced && !syncing, null, {time
   let {pg, errs} = await open(b);
   ok(await pg.evaluate(() => !!REMOTE), '앱 저장소 모드로 시작');
   await pg.click('#newq'); await pg.fill('#ny', '2026'); await pg.selectOption('#nq', '3'); await pg.fill('#nd', '2026-09-11'); await pg.click('#nok');
-  await pg.setInputFiles('#impApps', S('sample_scan.xlsx')); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
+  await pg.click('nav button[data-t=set]'); await pg.setInputFiles('#impApps', S('sample_scan.xlsx')); await pg.click('#c_yes'); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
   await pg.click('nav button[data-t=confirm]');
   await pg.setInputFiles('#impConf', S('sample_confirm_reply.xlsx')); await pg.waitForSelector('#cfok'); await pg.click('#cfok');
   await pg.click('nav button[data-t=staff]'); await pg.setInputFiles('#impPay', S('sample_payroll.xlsx')); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
