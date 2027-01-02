@@ -36,6 +36,9 @@ const root = path.join(__dirname, '..');
       ['서명', '빠짐', g => { g.form.signed = false; }],
       ['구분', '대학생을 고등학생으로', g => { const s = g.form.students[0]; s.school = '가나대학교'; s.kind = '고등학생'; }],
       ['구분', '고교생을 대학생으로', g => { const s = g.form.students[0]; s.school = '다라고등학교'; s.kind = '대학생'; }],
+      ['영수증 꼴', '고지서', g => { g.receipts[0].doc_kind = '고지서'; }],
+      ['영수증 꼴', '카드전표만', g => { g.receipts[0].doc_kind = '카드전표'; }],
+      ['신청서 사번', '병원 사번(명부 이름으로 P 찾기)', g => { g.form.sabun = 'A' + (200000 + Math.floor(rnd() * 99999)); }],
       ['신청금액', '영수증보다 크게', g => { g.form.students[0].amount = 800000; }],
       ['신청서 사번', '명부에 없는 P 사번', g => { g.form.sabun = 'P' + (5000 + Math.floor(rnd() * 900)); }],
     ];

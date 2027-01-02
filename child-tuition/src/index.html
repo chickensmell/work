@@ -1376,7 +1376,7 @@ JSON 하나만 답하세요:
  "form":{"workplace":"근무지","dept":"부서 및 소속","sabun":"사번 칸 그대로 또는 null","position":"직위","name":"신청인","hire_date":"입사일자","apply_date":"신청 날짜","signed":true,
    "account":{"bank":"4-1 또는 4번 칸 은행","number":"계좌번호"} 또는 null,
    "students":[{"name":"자녀","birth":"생년월일","school":"학교명","country":"해외 학교면 나라 이름 또는 null","major":"학과","grade":"학년","term":"학기분/분기 칸 그대로","amount":신청금액,"kind":"고등학생|대학생"}]}},
- {"page":${a + 1},"type":"영수증","receipt":{"student":"학생 이름","school":"발행 학교·기관","issuer_kind":"학교|학원|은행|기타","doc_kind":"영수증|납부확인서|납입증명서|청구서|송금증|기타","currency":"ISO 통화 코드(KRW, USD, GBP, EUR, CAD, AUD, JPY, CNY, SGD 등 어느 나라든), 모르면 UNKNOWN","paid_dates":["YYYY-MM-DD"],"term":"차수·학기 표기","items":[{"name":"수업료","amount":1683100}],"total":1783100,"scholarship":감면·장학금 또는 0}},
+ {"page":${a + 1},"type":"영수증","receipt":{"student":"학생 이름","school":"발행 학교·기관","issuer_kind":"학교|학원|은행|기타","doc_kind":"영수증|납부확인서|납입증명서|청구서|고지서|송금증|이체확인|카드전표|기타","currency":"ISO 통화 코드(KRW, USD, GBP, EUR, CAD, AUD, JPY, CNY, SGD 등 어느 나라든), 모르면 UNKNOWN","paid_dates":["YYYY-MM-DD"],"term":"차수·학기 표기","items":[{"name":"수업료","amount":1683100}],"total":1783100,"scholarship":감면·장학금 또는 0}},
  {"page":${a + 2},"type":"가족관계증명서","family":{"person":"본인 이름","members":["가족 이름"],"issued":"발급일"}},
  {"page":${a + 3},"type":"인사화면","family":{"person":"성명","sabun":"사원번호","hire_date":"입사일자","members":["가족 이름"]}}],
  "note":"전체에서 이상한 점 또는 null"}
@@ -1414,7 +1414,14 @@ function groupRows(groups, q) {
     for (const st of f.students || []) {
       const chk = []; const og = orgGuess(f, raw);
       if (og.note) chk.push(og.note);
-      if (!isP) chk.push(raw ? `신청서 사번 ${raw}(P 아님, 확인)` : '신청서에 사번 없음(확인)');
+      let sabOut = isP ? raw.toUpperCase() : '';
+      if (!isP) { // 병원 사번·빈칸: 명부 → 지난 지원기록에서 이름으로 P 사번을 찾음
+        const nn = nm(f.name); const byStaff = Object.values(DB.staff).filter(s => /^P\d+$/i.test(s.sab || '') && ((raw && (s.hospNos || []).includes(raw)) || (nn && nm(s.name) === nn)));
+        const H = histIdx(); const byHist = H && nn && H.sabsOf[nn] ? [...H.sabsOf[nn]].filter(x => /^P\d+$/i.test(x)) : [];
+        const cand = [...new Set([...byStaff.map(s => s.sab.toUpperCase()), ...byHist.map(x => x.toUpperCase())])];
+        if (cand.length === 1) { sabOut = cand[0]; chk.push(`신청서 사번 ${raw || '빈칸'} → ${byStaff.length ? '명부' : '지난 지원기록'}에서 이름으로 찾은 ${cand[0]}(확인)`); }
+        else chk.push(`${raw ? `신청서 사번 ${raw}(P 아님)` : '신청서에 사번 없음'}${cand.length > 1 ? `, 같은 이름 사번 ${cand.join('·')}` : ''}: 메타ERP 지출처에서 사번 확인`);
+      }
       else { const ms = DB.staff[raw.toUpperCase()];
         if (ms && ms.name && nm(ms.name) !== nm(f.name)) chk.push(`신청서 사번 ${raw.toUpperCase()}은 명부상 ${ms.name}(신청인 ${f.name || '빈칸'}, 확인)`);
         else if (!ms && Object.keys(DB.staff).length) chk.push(`신청서 사번 ${raw.toUpperCase()}이 명부에 없음(확인)`); }
@@ -1425,8 +1432,12 @@ function groupRows(groups, q) {
       const rc = g.receipts.filter(r => !r.student || nm(r.student).includes(nm(st.name)) || nm(st.name).includes(nm(r.student)) || g.form.students.length === 1);
       const krw = rc.filter(r => !r.currency || r.currency === 'KRW');
       if (!rc.length) chk.push('영수증 없음');
+      const OKR = ['영수증', '납부확인서', '납입증명서'], BADR = ['청구서', '고지서'];
+      const okRc = rc.filter(r => !r.doc_kind || OKR.includes(r.doc_kind)), payRc = rc.filter(r => !BADR.includes(r.doc_kind));
+      if (rc.length && !payRc.length) chk.push('고지서·청구서는 납부 증빙이 아님: 납부확인서·영수증 다시 받기');
+      else if (payRc.length && !okRc.length) chk.push(`${[...new Set(payRc.map(r => r.doc_kind))].join('·')}만 있음: 납부확인서·영수증 인정 여부 확인`);
       rc.forEach(r => {
-        if (r.doc_kind === '청구서') chk.push(`${r.page}쪽 영수증이 아닌 청구서(납부 확인)`);
+        if (BADR.includes(r.doc_kind)) chk.push(`${r.page}쪽 ${r.doc_kind}(증빙 불가)`);
         if (r.issuer_kind === '학원') chk.push(`${r.page}쪽 발행처가 학원(${r.school || ''})`);
         if (r.currency && r.currency !== 'KRW') chk.push(`${r.page}쪽 외화(${r.currency}) 납부, 환산 확인`);
         (r.paid_dates || []).forEach(d => { const t = new Date(d); if (!isNaN(t) && (t < lo || t > hi)) chk.push(`${r.page}쪽 납부일 ${d}(이번 분기 납부인지 확인)`); });
@@ -1438,9 +1449,9 @@ function groupRows(groups, q) {
       const hosp = g.family.find(x => x.type === '인사화면' && x.sabun);
       if (hosp && !raw) chk.push(`인사화면 사원번호 ${hosp.sabun}`);
       const acc = f.account && f.account.number ? f.account : null;
-      rows.push([kind, og.org, f.dept || '', f.position || '', isP ? raw.toUpperCase() : '', isP ? '' : raw || (hosp && hosp.sabun) || '', f.name || '', /교수|강사|교원/.test(f.position || '') || isP ? '교원' : (/^U/i.test(raw) ? '직원' : '교원'),
+      rows.push([kind, og.org, f.dept || '', f.position || '', sabOut, isP ? '' : raw || (hosp && hosp.sabun) || '', f.name || '', /교수|강사|교원/.test(f.position || '') || isP ? '교원' : (/^U/i.test(raw) ? '직원' : '교원'),
         f.hire_date || '', st.name || '', st.school || '', st.grade || '', num(st.amount) || 0, items, acc ? '별도' : '급여', acc ? acc.bank || '' : '', acc ? acc.number || '' : '',
-        'O', f.signed === false ? 'X' : 'O', famOk ? 'O' : 'X', rc.some(r => r.doc_kind !== '청구서') ? 'O' : 'X', '원본', /[A-Za-z]/.test(st.school || '') || rc.some(r => r.currency && r.currency !== 'KRW') ? 'O' : '',
+        'O', f.signed === false ? 'X' : 'O', famOk ? 'O' : 'X', payRc.length ? 'O' : 'X', '원본', /[A-Za-z]/.test(st.school || '') || rc.some(r => r.currency && r.currency !== 'KRW') ? 'O' : '',
         f.apply_date || '', [...new Set(chk)].join(' / '), `${g.file} ${Math.min(...g.pages)}~${Math.max(...g.pages)}쪽`]);
       rows[rows.length - 1].src = srcRec(g, st);
     }
