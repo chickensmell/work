@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>패들 판독 시험</title>
+<style>body{font:14px/1.6 system-ui,"Noto Sans KR",sans-serif;margin:24px;max-width:1100px;color:#1a1c20}h1{font-size:20px;color:#1f4e79}#log{background:#f4f6f9;border:1px solid #dde;padding:10px;border-radius:8px;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:12px}canvas{border:1px solid #bbb;max-width:100%}.b{background:#1f4e79;color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;margin-right:8px}</style>
+<script src="ort.wasm.min.js"></script><script src="pdf.min.js"></script><script src="ocr.js"></script></head><body>
+<h1>패들(PaddleOCR) 판독 시험 — 글자 찾기 + 한국어 읽기</h1>
+<p>이 페이지는 패들 가벼운 모델(PP-OCRv5 글자 찾기 + 한국어 읽기)을 브라우저 안에서만 돌립니다. 그림은 밖으로 보내지 않습니다. 아래 보기 그림은 지어낸 글자입니다.</p>
+<button class="b" id="go">보기 그림으로 시험</button><label>또는 PDF·그림 파일 고르기(밖으로 안 나감) <input type="file" id="f" accept="application/pdf,.pdf,image/*"></label> <label>쪽 <input type="number" id="pg" value="1" min="1" style="width:60px"></label> <button class="b" id="again" style="display:none">이 쪽 다시</button>
+<label>그림 크기(긴 쪽) <select id="side"><option>960</option><option>1600</option><option selected>2400</option></select></label><div id="log">준비 중…</div><canvas id="cv"></canvas><table id="tb" style="border-collapse:collapse;font-size:13px;margin-top:10px"></table>
+<script>
+const L=m=>{document.getElementById('log').textContent+='\n'+m};
+document.getElementById('log').textContent='crossOriginIsolated='+self.crossOriginIsolated+', WebAssembly='+(typeof WebAssembly);
+let sess=null;
+async function load(){ if(sess) return sess; const t=performance.now();
+  ort.env.wasm.numThreads=1; ort.env.wasm.proxy=false;
+  ort.env.wasm.wasmPaths={mjs:new URL('ort-wasm-simd-threaded.mjs',location.href).href,wasm:new URL('ort-wasm-simd-threaded.wasm',location.href).href};
+  const buf=await (await fetch('det.onnx')).arrayBuffer(); L('모델 파일 '+(buf.byteLength/1e6).toFixed(1)+'MB 받음');
+  sess=await ort.InferenceSession.create(buf,{executionProviders:['wasm']}); L('모델 준비 '+Math.round(performance.now()-t)+'ms'); return sess; }
+function sample(){ const c=document.createElement('canvas'); c.width=1000;c.height=700; const x=c.getContext('2d'); x.fillStyle='#fff';x.fillRect(0,0,1000,700); x.fillStyle='#111'; x.font='bold 34px sans-serif'; x.fillText('직계자녀 학비보조 신청서',290,70); x.font='22px sans-serif';
+  const rows=[['근무지','차의과학대학교','사번','P1234'],['성명','홍길동','직위','교수'],['자녀','홍하나','학교','가나고등학교'],['금액','500,000','계좌','123-456-789012']];
+  rows.forEach((r,i)=>{const y=160+i*70; x.strokeRect(60,y-40,880,60); x.fillText(r[0],80,y); x.fillText(r[1],220,y); x.fillText(r[2],520,y); x.fillText(r[3],640,y);}); x.fillText('2026. 11. 20.   신청인 홍길동 (서명)',520,600); return c; }
+async function run(src){ try{ const t=performance.now(); await OCR.init(location.href); L('모델 준비 '+Math.round(performance.now()-t)+'ms');
+  const side=+document.getElementById('side').value; const r=await OCR.page(src,side);
+  const cv=document.getElementById('cv'); cv.width=src.width;cv.height=src.height; const v=cv.getContext('2d'); v.drawImage(src,0,0); v.lineWidth=2;
+  for(const l of r.lines){ const [x0,y0,x1,y1]=l.box; v.strokeStyle=l.conf>=.9?'#2b8a3e':l.conf>=.7?'#e8a400':'#e03131'; v.strokeRect(x0*src.width,y0*src.height,(x1-x0)*src.width,(y1-y0)*src.height); }
+  const avg=r.lines.length?r.lines.reduce((a,b)=>a+b.conf,0)/r.lines.length:0, low=r.lines.filter(l=>l.conf<.9).length;
+  document.getElementById('tb').innerHTML='<tr><th style="text-align:left;padding:2px 8px">읽은 글</th><th style="padding:2px 8px">신뢰도</th><th style="padding:2px 8px">자리(가로·세로 %)</th></tr>'+r.lines.map(l=>`<tr style="border-top:1px solid #ddd"><td style="padding:2px 8px">${l.text.replace(/</g,'&lt;')}</td><td style="padding:2px 8px;color:${l.conf>=.9?'#2b8a3e':l.conf>=.7?'#b07800':'#c92a2a'}">${l.conf.toFixed(2)}</td><td style="padding:2px 8px;color:#666">${Math.round(l.box[0]*100)}·${Math.round(l.box[1]*100)}</td></tr>`).join('');
+  L(`긴 쪽 ${side}: 글자 찾기 ${r.detMs}ms, 읽기 ${r.recMs}ms, ${r.lines.length}줄, 평균 신뢰도 ${avg.toFixed(2)}, 0.9 미만 ${low}줄 → 성공`); }catch(e){ L('오류: '+(e&&e.message||e)); } }
+document.getElementById('go').onclick=()=>run(sample());
+let pdf=null;
+async function pdfPage(n){ const pg=await pdf.getPage(Math.min(Math.max(1,n),pdf.numPages)); const vp0=pg.getViewport({scale:1}); const sc=1600/Math.max(vp0.width,vp0.height); const vp=pg.getViewport({scale:sc}); const c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:g,viewport:vp}).promise; return c; }
+async function runPdf(){ try{ const n=+document.getElementById('pg').value||1; L(`PDF ${n}/${pdf.numPages}쪽 그리는 중…`); run(await pdfPage(n)); }catch(e){ L('PDF 오류: '+(e&&e.message||e)+' (비밀번호가 걸린 PDF는 아직 못 엽니다)'); } }
+document.getElementById('again').onclick=runPdf;
+document.getElementById('f').onchange=async e=>{const f=e.target.files[0]; if(!f) return;
+  if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){ try{ pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('pdf.worker.min.js',location.href).href; pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise; L('PDF 열림: '+pdf.numPages+'쪽'); document.getElementById('again').style.display=''; runPdf(); }catch(err){ L('PDF 오류: '+(err&&err.message||err)); } return; }
+  const im=new Image(); im.onload=()=>run(im); im.src=URL.createObjectURL(f);};
+</script></body></html>
