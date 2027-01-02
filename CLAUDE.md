@@ -38,7 +38,7 @@
 원본은 이 저장소 하나로 통일했다(2026-11-16). 비공개 저장소 `child-tuition`은 더 이상 고치지 않는다.
 1. `child-tuition/src/index.html`을 고친다.
 2. `python child-tuition/build.py`로 `child-tuition/dist/자녀학비보조 관리 프로그램.html`을 만들고 시험을 돌린다.
-   - `node child-tuition/tests/smoke.test.js` (브라우저 저장 모드), `node child-tuition/tests/db.test.js` (앱 저장소 모드), `node child-tuition/tests/scan-keep.test.js` (스캔 판독값이 기존 값을 덮지 않는지)
+   - `node child-tuition/tests/smoke.test.js` (브라우저 저장 모드), `node child-tuition/tests/db.test.js` (앱 저장소 모드), `node child-tuition/tests/scan-keep.test.js` (스캔 판독값이 기존 값을 덮지 않는지), `node child-tuition/tests/flow.test.js` (현황판·자동화 단계)
    - 새 규칙은 `child-tuition/samples/sample_scan.xlsx`와 `expected.json`에 시나리오를 추가한다.
 3. Artifact 도구로 같은 주소에 다시 게시한다: `url` = https://claude.ai/artifact/CtYsPVEAFMizuiEnLcYQHm, `file_path` = `child-tuition/dist/자녀학비보조 관리 프로그램.html`. `capabilities`는 생략해서 기존 설정(db 본인만 읽기·쓰기, downloads, sample 그림 포함)을 유지한다.
 4. 기능·규정·화면·파일 양식은 `docs/자녀학비보조-요구사항.md`를 따른다. 요청·변경·결정은 **15. 변경 이력** 표 맨 아래에 한 줄씩 추가한다(공통 규칙 1~3).

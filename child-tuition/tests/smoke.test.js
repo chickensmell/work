@@ -7,10 +7,10 @@ const root = path.join(__dirname, '..'); const S = f => path.join(root, 'samples
   const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('dialog', d => d.accept());
   await pg.goto('file://' + path.join(root, 'dist', '자녀학비보조 관리 프로그램.html'));
   await pg.click('#newq'); await pg.fill('#ny', '2026'); await pg.selectOption('#nq', '3'); await pg.fill('#nd', '2026-09-11'); await pg.click('#nok');
-  await pg.click('nav button[data-t=set]'); await pg.setInputFiles('#impApps', S('sample_scan.xlsx')); await pg.click('#c_yes'); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
-  for (const t of ['confirm']) { await pg.click(`nav button[data-t=${t}]`); }
+  await pg.evaluate(() => go('set')); await pg.setInputFiles('#impApps', S('sample_scan.xlsx')); await pg.click('#c_yes'); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
+  for (const t of ['confirm']) { await pg.evaluate(t => go(t), t); }
   await pg.setInputFiles('#impConf', S('sample_confirm_reply.xlsx')); await pg.waitForSelector('#cfok'); await pg.click('#cfok');
-  await pg.click('nav button[data-t=staff]'); await pg.setInputFiles('#impPay', S('sample_payroll.xlsx')); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
+  await pg.evaluate(() => go('staff')); await pg.setInputFiles('#impPay', S('sample_payroll.xlsx')); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
   const got = await pg.evaluate(() => { const q = Q(); const r = evaluate(q); return q.apps.map(a => ({name: DB.staff[a.sab].name, child: a.child, pay: r.get(a.id).payable, bad: r.get(a.id).issues.filter(i => i.lv === 'bad').map(i => i.m)})); });
   const exp = JSON.parse(fs.readFileSync(S('expected.json'), 'utf8'));
   let fail = 0;

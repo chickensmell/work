@@ -6,7 +6,7 @@ const root = path.join(__dirname, '..'); const S = f => path.join(root, 'samples
   const b = await chromium.launch(); const pg = await b.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + path.join(root, 'dist', '자녀학비보조 관리 프로그램.html'));
   await pg.click('#newq'); await pg.fill('#ny', '2026'); await pg.selectOption('#nq', '3'); await pg.fill('#nd', '2026-09-11'); await pg.click('#nok');
-  await pg.click('nav button[data-t=set]'); await pg.setInputFiles('#impApps', S('sample_scan.xlsx')); await pg.click('#c_yes'); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
+  await pg.evaluate(() => go('set')); await pg.setInputFiles('#impApps', S('sample_scan.xlsx')); await pg.click('#c_yes'); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
   const r = await pg.evaluate(() => {
     const q = Q(); const a = q.apps[0], st = DB.staff[a.sab]; const before = {school: a.school, amount: a.amount, org: st.org, dept: st.dept, applyDate: st.applyDate};
     const g = {file: 't.pdf', pages: [1, 2], form: {workplace: '다른병원', dept: '다른부서', sabun: a.sab, position: '', name: st.name, hire_date: '1999-01-01', signed: true,

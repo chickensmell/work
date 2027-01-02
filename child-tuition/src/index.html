@@ -81,7 +81,27 @@ legend{font-size:12px;color:var(--muted)}
 .pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:bold;white-space:nowrap}
 .t-ex{background:var(--sunk);color:var(--muted)}
 nav .sep{width:1px;background:var(--line);margin:4px 8px}
-nav button.sub{font-size:13px}
+nav button.sub{font-size:13px} nav#tabs{font-size:15px} nav#subtabs{background:var(--bg);padding-block:6px} nav[hidden]{display:none}
+.t-job{background:light-dark(#f0eafa,#2e2542);color:light-dark(#6a3fb0,#bfa0f5)} :root{color-scheme:light dark} :root[data-theme="light"]{color-scheme:light}
+.trk{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 8px 14px;margin-bottom:16px}
+.trk button{font:inherit;color:var(--ink);border:0;background:none;padding:0 4px;text-align:center;position:relative;font-size:13px;line-height:1.4;cursor:pointer;word-break:keep-all}
+.trk i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;margin:0 auto 7px;background:var(--sunk);color:var(--muted);font-style:normal;font-weight:bold;position:relative;z-index:1}
+.trk button+button:before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--sunk)}
+.trk .done i{background:var(--ok);color:var(--on-accent)} .trk button.done+button:before{background:var(--ok)} .trk .run i{background:var(--accent);color:var(--on-accent)} .trk .stop i{background:var(--bad);color:var(--on-accent)}
+.trk span{display:block;font-size:12px;color:var(--muted)} .trk .stop span{color:var(--bad);font-weight:bold} .trk [aria-current]{font-weight:bold}
+@media(max-width:1180px){.trk{grid-template-columns:repeat(7,minmax(0,1fr));row-gap:14px} .trk button:nth-child(8):before{display:none}}
+.bd2,.acol{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start} .acol{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)} @media(max-width:980px){.bd2,.acol{grid-template-columns:minmax(0,1fr)}}
+.td2 button{font:inherit;color:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 4px;align-items:center;cursor:pointer} .td2 button:first-child{border:0} .td2 button:hover{background:var(--accent-soft)} .td2 .muted{display:block} .go2{border:1px solid var(--line);border-radius:6px;padding:6px 12px;background:var(--panel)}
+.sum2{display:flex;gap:30px;margin-bottom:10px;color:var(--muted)} .sum2 b{display:block;font-size:24px;color:var(--ink)}
+.alist{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden} .at{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;border-top:1px solid var(--line)} .at:first-child{border-top:0} .at.on{background:var(--accent-soft)}
+.at button{font:inherit;color:inherit;border:0;background:none;text-align:left;padding:10px 4px 10px 12px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;cursor:pointer} .at button .muted{display:block;font-size:12px} .no{font-weight:bold;text-align:right;color:var(--muted)}
+.as{font-size:12px;white-space:nowrap;color:var(--muted)} .as.done{color:var(--ok)} .as.run{color:var(--accent);font-weight:bold} .as.stop{color:var(--bad);font-weight:bold}
+.sw{display:grid;place-items:center;min-height:40px;min-width:64px;font-size:12px;cursor:pointer} span.sw{cursor:default} .sw input{position:absolute;opacity:0;width:1px;height:1px} .sw i{display:block;width:40px;height:22px;border-radius:11px;background:light-dark(#aab2c0,#555e6e);position:relative} .sw i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s} .sw input:checked+i{background:light-dark(#1e7a46,#3c9a66)} .sw input:checked+i:after{left:21px} .sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.sw i:after{transition:none}}
+.adet{word-break:keep-all} @media(min-width:981px){.adet{position:sticky;top:72px;max-height:calc(100vh - 90px);overflow:auto}}
+.af{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 14px;padding:11px 0;border-top:1px solid var(--line);margin-top:0} .adet>.row+.af{margin-top:12px} .af>span:first-child{color:var(--muted)} .af ul{margin:0 0 6px;padding-left:18px} .af th{position:static} .af tr.hit td{background:var(--ok-soft);font-weight:bold}
+.seg{display:flex;flex-wrap:wrap;gap:6px} .seg label{flex-direction:row;align-items:center;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer} .seg label:has(:checked){border-color:var(--accent);background:var(--accent-soft)}
+.apv{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto} .apv table{white-space:normal;margin:6px 0;background:var(--panel)} .ft th,.ft td{border:1px solid var(--line);position:static}
 .strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .strip div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--muted)}
 .strip b{display:block;font-size:17px;color:var(--ink)}
@@ -150,6 +170,7 @@ button:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-of
   <span class="muted" id="saved"></span>
 </header>
 <nav id="tabs"></nav>
+<nav id="subtabs" aria-label="세부 화면" hidden></nav>
 <div id="note" class="notice" hidden style="margin:12px 20px 0"></div>
 <main id="view"><div class="card"><h2>불러오는 중</h2><p class="muted">저장된 자료를 불러오고 있습니다.</p></div></main>
 <dialog id="dlg"><div class="in" id="dlgin"></div></dialog>
@@ -517,19 +538,21 @@ const gapCell = (a, x) => { const g = x.req != null ? x.req - x.payable : null; 
 const tags = r => r.issues.length ? r.issues.map(i => `<span class="tag t-${i.lv}">${esc(i.m)}</span>`).join('') : '<span class="tag t-ok">이상 없음</span>';
 
 // ===== 화면
-const TABS = [['main', '메인'], ['all', '전체 신청내역'], ['need', '검토 필요'], ['org', '기관별 신청내역'], ['|'], ['confirm', '재직 확인'], ['msg', '안내 글'], ['review', '판정표'], ['out', '기안·업로드'], ['home', '진행·마감'], ['staff', '명부'], ['set', '설정·백업']];
-let tab = 'main';
+const GROUPS = [['현황판', [['board', '현황판']]], ['서류 판독·검토', [['main', '올리기·할 일'], ['all', '전체 신청내역'], ['need', '검토 필요'], ['org', '기관별 신청내역'], ['confirm', '재직 확인'], ['review', '판정표']]], ['기안·지급', [['out', '기안·업로드'], ['msg', '안내 글'], ['home', '진행·마감']]], ['자동화', [['auto', '자동화 목록'], ['con', '소속 담당자']]], ['명부·지원 이력', [['staff', '명부']]], ['설정·백업', [['set', '설정·백업']]]];
+let tab = 'board';
 function render() {
   const sel = $('#qsel'); const qs = Object.values(DB.quarters).sort((a, b) => (b.year * 10 + b.q) - (a.year * 10 + a.q));
   sel.innerHTML = qs.map(q => `<option value="${q.id}" ${q.id === DB.cur ? 'selected' : ''}>${qLabel(q)}</option>`).join('') || '<option>분기 없음</option>';
   const q = Q(); const st = $('#qstate');
   st.textContent = q ? (q.closed ? '마감' : '진행 중') : ''; st.className = 'tag ' + (q ? (q.closed ? 't-ok' : 't-info') : '');
-  $('#tabs').innerHTML = TABS.map(([k, v], i) => k === '|' ? '<span class="sep"></span>' : `<button class="${k === tab ? 'on' : ''} ${i > 4 ? 'sub' : ''}" data-t="${k}">${k === 'need' && q ? `${v} <span class="tag t-bad">${needList(q, evaluate(q)).length}</span>` : v}</button>`).join('');
+  const nN = q ? needList(q, evaluate(q)).length : 0, gi = GROUPS.findIndex(([, l]) => l.some(([k]) => k === tab)), nb = nN ? ` <span class="tag t-bad">${nN}</span>` : '';
+  $('#tabs').innerHTML = GROUPS.map(([n, l], i) => `<button class="${i === gi ? 'on' : ''}" data-t="${l[0][0]}">${n}${i === 1 ? nb : ''}</button>`).join('');
+  const sub = GROUPS[gi][1]; $('#subtabs').hidden = sub.length < 2; $('#subtabs').innerHTML = sub.length < 2 ? '' : sub.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-t="${k}">${n}${k === 'need' ? nb : ''}</button>`).join('');
   const v = $('#view');
-  if (!q && !['staff', 'set'].includes(tab)) { v.innerHTML = `<div class="card"><h2>시작하기</h2><p>먼저 분기를 만드세요. 분기를 만들면 메인에서 스캔 신청서를 한꺼번에 올릴 수 있습니다.</p><button class="b p" onclick="newQuarter()">새 분기 만들기</button></div>`; return; }
-  ({main: vMain, msg: vMsg, all: vAll, need: vNeed, org: vOrg, home: vHome, apps: vAll, confirm: vConfirm, review: vReview, out: vOut, staff: vStaff, set: vSet})[tab](v, q);
+  if (!q && !['staff', 'set', 'con'].includes(tab)) { v.innerHTML = `<div class="card"><h2>시작하기</h2><p>먼저 분기를 만드세요. 분기를 만들면 서류 판독·검토에서 스캔 신청서를 한꺼번에 올릴 수 있습니다.</p><button class="b p" onclick="newQuarter()">새 분기 만들기</button></div>`; return; }
+  ({board: vBoard, auto: vAuto, con: vCon, main: vMain, msg: vMsg, all: vAll, need: vNeed, org: vOrg, home: vHome, apps: vAll, confirm: vConfirm, review: vReview, out: vOut, staff: vStaff, set: vSet})[tab](v, q);
 }
-$('#tabs').onclick = e => { const t = e.target.closest('[data-t]')?.dataset.t; if (t) { tab = t; render(); } };
+for (const n of ['#tabs', '#subtabs']) $(n).onclick = async e => { const t = e.target.closest('[data-t]')?.dataset.t; if (t && (tab !== 'auto' || await leaveOk())) { tab = t; render(); } };
 $('#qsel').onchange = e => { mSel = null; DB.cur = e.target.value; save(); render(); };
 $('#newq').onclick = () => newQuarter();
 
@@ -541,6 +564,7 @@ function newQuarter() {
     <label>신청 마감일<input id="nd" type="date"></label></div>
     <p class="muted">기준일은 분기별로 03-01, 06-01, 09-01, 12-01로 자동 설정됩니다.</p>
     <div class="row"><button class="b p" id="nok">만들기</button><button class="b" onclick="closeDlg()">취소</button></div>`);
+  const nd = () => { $('#nd').value = dueOf(qBase(+$('#ny').value, +$('#nq').value)); }; nd(); $('#ny').onchange = $('#nq').onchange = nd;
   $('#nok').onclick = () => {
     const yy = +$('#ny').value, qq = +$('#nq').value, id = `${yy}-${qq}`;
     if (DB.quarters[id]) { DB.cur = id; closeDlg(); save(); render(); return; }
@@ -656,12 +680,17 @@ function todos(q, r) {
   return L.filter(t => t[2].length);
 }
 const gumiApps = q => q.apps.filter(a => a.judge === '지급' && /구미/.test((DB.staff[a.sab] || {}).org || ''));
-function gumiTodos() {
-  return Object.values(DB.quarters).filter(q => q.paidAt && !q.gumiDone && gumiApps(q).length).sort((a, b) => (a.year * 10 + a.q) - (b.year * 10 + b.q))
-    .map(q => { const r = evaluate(q), l = gumiApps(q); return {q, n: l.length, sum: l.reduce((s, a) => s + r.get(a.id).pay, 0)}; });
+// 구미차병원 지급 건: 누적 지급내역에 있는 분기는 그 기록으로, 없으면 이 분기의 지급 판정 건으로
+function gumiRows(q) {
+  if (inHist(q)) return DB.hist[q.year].filter(h => h[0] === q.base && !h[9] && /구미/.test((DB.staff[h[1]] || {}).org || '')).map(h => ({name: h[2], child: h[3], amt: h[6]}));
+  const r = evaluate(q); return gumiApps(q).map(a => ({name: (DB.staff[a.sab] || {}).name, child: a.child, amt: r.get(a.id).pay}));
 }
-function setPaid(d) { const q = Q(); if (d) q.paidAt = d; else { delete q.paidAt; delete q.gumiDone; } save(); render(); toast(d ? '지급 완료로 기록했습니다' : '지급 완료를 취소했습니다'); }
-async function gumiDone(id) { if (!(await ask('구미차병원 반납금 입금을 확인하고 반납 기안까지 마쳤나요?'))) return; DB.quarters[id].gumiDone = today(); save(); render(); toast('반납금 처리를 끝냈습니다'); }
+function gumiTodos() {
+  return Object.values(DB.quarters).filter(q => q.paidAt && !q.gumiDone && gumiRows(q).length).sort((a, b) => (a.year * 10 + a.q) - (b.year * 10 + b.q))
+    .map(q => { const l = gumiRows(q); return {q, n: l.length, sum: l.reduce((s, g) => s + g.amt, 0)}; });
+}
+function setPaid(d) { const q = Q(); if (d) q.paidAt = d; else { delete q.paidAt; delete q.gumiDone; delete (q.flow || {})[10]; } save(); render(); toast(d ? '지급 완료로 기록했습니다' : '지급 완료를 취소했습니다'); }
+async function gumiDone(id) { if (!(await ask('구미차병원 반납금 입금을 확인하고 반납 지출결의까지 마쳤나요?'))) return; DB.quarters[id].gumiDone = today(); save(); render(); toast('반납금 처리를 끝냈습니다'); }
 function appTable(list, r, q) {
   return `<div class="scroll" style="max-height:none"><table><thead><tr><th>상태</th><th>신청인</th><th>자녀·학교</th><th class="n">신청금액</th><th class="n">실 지급(예정)</th>${checkHead}</tr></thead><tbody>${list.map(a => { const s = DB.staff[a.sab] || {}, x = r.get(a.id);
     return `<tr class="click ${a.judge === '제외' ? 'excluded' : offQ(a, q) && a.judge !== '지급' ? 'offr' : ''}" data-open="${a.id}"><td class="keep">${pill(a, x)}</td><td class="nw"><b>${esc(s.name)}</b> <span class="muted">${esc(s.kind)}</span><br><span class="muted">${esc(s.dept)}</span></td>
@@ -1088,6 +1117,216 @@ ${mdy(due)}까지 보내주시면 이번 지급에 반영하겠습니다. 이미
     for (const o of l) (o.a.fixes = o.a.fixes || []).push({at: today(), what: o.what, to: c, how, due, st: '요청 중'}); save(); render(); toast(`${l.length}건을 보완 요청 중으로 기록했습니다`); });
 }
 
+// ===== 현황판·자동화 (2027.1. 추가)
+// 분기 문서: q.flow[단계번호] = {at, doc, memo} (직접 기록), q.plan = {draft, start}, q.budget.okAt(예산 확인일), q.gumiIn(환급 입금 확인일)
+// 설정: DB.settings.auto = {stop, s: {단계번호: {on, lv, time, to, title, tpl}}}, DB.settings.contacts = [[받는 곳, 구분, 메일]]
+const WHO = {job: ['예약 작업', 't-job'], site: ['사이트', 't-info'], me: ['담당자', 't-warn']};
+const DOCM = ['결재 요청까지 자동', '임시저장까지만'], MAILM = ['자동 발송', '임시저장까지만'];
+const STEPS = [
+  {g:"신청 안내",n:"자녀학비 보조금 신청 운영 기안",sn:"신청 운영 기안",w:"job",s:"분기 시작 직전 달 초중순에 올리기",when:"분기 시작 직전 달 초중순, 아래 기안일",next:"다음 날부터 결재 상태 확인",stop:["같은 분기 기안이 이미 있을 때","기안 화면이 열리지 않을 때"],m:DOCM,time:"09:00",title:"{학년도}학년도 {분기}분기 교직원 자녀학비 보조금 신청 운영 건",tpl:"1. 관련: 교직원 자녀 학비보조에 관한 규정 제4조\n2. 위 규정에 의거하여 {연도}년도 {분기}분기 교직원 자녀학비보조 신청을 아래와 같이 시행하고자 합니다.\n  가. 신청기한: {신청시작} ~ {신청기한}, 18:00\n    * 신청기간 경과 제출분은 소급하여 지원하지 않음\n  나. 신청서류\n    1) 직계자녀 학비보조 신청서\n    2) 가족관계증명서 또는 주민등록등본 사본 1부\n    3) 영수증(계좌이체 및 CMS 입금 시, 학교 행정실에서 발급하는 납입확인증 원본)\n    * 가정통신문, 납입고지서, 계좌이체 내용이 담긴 통장사본 불가\n  다. 제출처: 총무처 총무팀(방문, 우편, 행낭 이용 제출)\n\n붙임  1. 교직원 자녀학비보조에 관한 규정 1부.\n      2. 직계자녀 학비보조 신청서 1부.  끝.",vars:["학년도","연도","분기","신청시작","신청기한"],ap:"팀장 → 총무처장"},
+  {g:"신청 안내",n:"결재 상태 확인",sn:"결재 상태 확인",w:"job",s:"올린 다음 날부터 매일 보고",when:"기안 다음 날부터 매일, 결재가 끝나면 멈춤",next:"결재가 끝나면 PDF로 저장하고 신청 안내 메일로 넘어감",stop:["반려되면 사유를 알리고 멈춤","로그인이 안 되면 한 번 더 해 보고 알림"],time:"09:00"},
+  {g:"신청 안내",n:"신청 안내 메일",sn:"신청 안내 메일",w:"job",s:"전 교직원에게, 병원 인사담당자는 참조로",when:"결재 완료를 확인한 즉시",next:"서류 접수. 참조한 인사담당자에게 나중에 보완 요청",stop:["결재가 끝나지 않았을 때","같은 분기 안내를 이미 보냈을 때"],m:MAILM,to:"전 교직원(차의과학대학교 전체 메일), 참조: 각 병원 인사담당자",title:"[차의과학대학교 총무처] {학년도}학년도 {분기}분기 교직원 자녀학비보조 신청 안내 드립니다",tpl:"안녕하십니까, 차의과학대학교 총무처 총무팀입니다.\n{연도}년도 {분기}분기 교직원 자녀학비보조 신청을 아래와 같이 안내드립니다.\n\n※ 지원대상: 대학교 소속으로 급여가 지급되는 전임교원과 정규직원\n※ 지원범위: {지원범위}\n\n1. 신청기한: {신청시작} ~ {신청기한}, 18:00\n  ※ 신청기한 경과 제출분은 소급하여 지원하지 않음\n2. 신청서류\n  가. 직계자녀 학비보조 신청서(첨부 2)\n  나. 가족관계증명서 또는 주민등록등본 사본 1부(주민등록번호 뒷자리 미표기, 매 분기 제출)\n  다. 등록금 납부 영수증 또는 납부 확인서\n    ※ 가정통신문, 납입고지서, 계좌이체 내용이 담긴 통장사본 불가\n3. 제출처: 총무처 총무팀(방문, 우편, 행낭)\n\n붙임  1. 교직원 자녀 학비보조에 관한 규정 1부\n      2. 직계자녀 학비보조 신청서 1부\n      3. 관련 문서({공문번호}) 1부.  끝.",vars:["학년도","연도","분기","지원범위","신청시작","신청기한","공문번호"]},
+  {g:"접수와 확인",n:"서류 접수",sn:"서류 접수",w:"me",s:"등기·직접 제출은 스캔, 차움은 전자결재 공문",when:"분기 접수 기간",next:"올리거나 저장되는 즉시 서류 판독 시작",stop:["차움은 공문이 오면 서류를 보고 직접 결재하고, 빠진 것이 있으면 보완을 요청","결재문은 PDF로 저장해 증빙으로 보관"]},
+  {g:"접수와 확인",n:"서류 판독",sn:"서류 판독",w:"site",s:"읽기, 자격·횟수, 금액·증빙까지 한 번에",when:"PDF를 올리는 즉시(사이트 창을 열어 둔 동안)",next:"빠진 서류는 보완 요청, 보완이 끝나면 신청자 확인",stop:["못 읽은 칸이나 규정에 안 맞는 건은 빼지 않고 ‘확인 필요’로 남김"],chk:["서류 읽기: 서류별 판독 기준표대로 칸 읽기","자격·횟수: 재직기간, 자녀 수, 지금까지 받은 횟수","금액·증빙: 영수증 금액, 장학금, 학생회비, 가족 증빙"]},
+  {g:"접수와 확인",n:"보완 요청",sn:"보완 요청",w:"job",s:"병원은 인사담당자에게 메일, 대학은 직접 요청",when:"판독이 끝난 뒤 가까운 발송 시각",next:"보완 서류를 스캔해 올리면 그 건만 다시 판독. 모두 끝나면 신청자 확인으로",stop:["보낼 주소가 없는 병원이 있을 때","대학 교원·직원 건은 보내지 않고 직접 요청할 일로 알림"],m:MAILM,time:"14:00",to:"신청 안내 메일을 받은 각 병원 인사담당자",title:"[차의과학대학교 총무팀] {연도}년도 {분기}분기 자녀학비 보조금 신청서류 보완 요청",tpl:"안녕하십니까, 차의과학대학교 총무처 총무팀입니다.\n{연도}년도 {분기}분기 자녀학비 보조금과 관련하여 제출 서류 보완을 요청드릴 사항이 있어 연락드립니다.\n\n1. 대상자 및 필요 서류\n{보완목록}\n2. 제출 기한: {보완기한}\n\n위 서류 제출이 확인된 이후 지원 신청 처리 절차가 진행될 예정이오니, 바쁘시겠지만 본 메일로 전달하여 주시기 바랍니다. 업무 협조에 감사합니다.",vars:["연도","분기","보완목록","보완기한"]},
+  {g:"접수와 확인",n:"신청자 확인",sn:"신청자 확인",w:"job",s:"비밀번호 건 확인 파일을 메일로, 총무팀은 직접 묻기",when:"보완이 모두 끝난 뒤 가까운 발송 시각",next:"회신을 매일 확인해 사번·소속·임용일을 반영하고, 자격을 다시 계산",stop:["보완이 한 건이라도 남아 있을 때","확인 파일에 비밀번호가 걸리지 않았을 때","회신 내용이 신청서와 다르면 바꾸지 않고 확인 필요로 알림","대학 직원 건은 메일을 보내지 않고 직접 물어볼 일로 알림"],m:MAILM,time:"14:00",to:"의전원, 교무팀 인사담당자(아래처럼 나눠 발송)",title:"[총무팀] {연도}년도 {분기}분기 자녀학비 보조금 신청 교직원 소속 확인 요청",tpl:"안녕하십니까, 총무처 총무팀입니다.\n{연도}년도 {분기}분기 자녀학비 보조금 지원 신청과 관련하여 신청자의 인사 현황 확인을 요청드리고자 연락드립니다.\n\n1. 확인 대상: 붙임 파일의 {확인인원}명\n2. 확인 사항: 붙임 파일의 붉은 선 안쪽(소속, 부서, 직급, 사번, 성명, 임용일자)\n  * 임용일자는 전임교원 임용일자 기준입니다.\n  * 다른 내용은 파일 오른쪽 회신 칸에 적어 주시기 바랍니다.\n3. {비밀번호안내}\n\n개인정보가 포함되어 있어 파일에 비밀번호를 설정하였습니다. {회신기한}까지 회신해 주시면 감사하겠습니다. 업무 협조에 감사합니다.\n\n붙임  {확인파일} 1부.  끝.",vars:["연도","분기","확인인원","비밀번호안내","회신기한","확인파일"]},
+  {g:"지급",n:"최종 지원내역 엑셀·PDF",sn:"최종 엑셀·PDF",w:"site",s:"엑셀로 정리하고, 기안에는 PDF로 붙이기",when:"신청자 확인과 판정이 모두 끝나면",next:"PDF를 지급 기안에 증빙으로 붙임",stop:["확인 필요가 한 건이라도 남아 있을 때","비고에 내부 확인용 메모가 남아 있을 때","합계가 신청 건별 금액의 합과 다를 때"]},
+  {g:"지급",n:"지급 기안",sn:"지급 기안",w:"job",s:"최종 지원내역 PDF를 붙여 올리기",when:"최종 지원내역 PDF가 나오고, 그날 예산 확인까지 끝나면 바로",next:"결재 상태를 매일 확인해 보고",stop:["엑셀, PDF, 기안문의 합계가 서로 다를 때","표의 가로·세로 합계가 맞지 않을 때","기안하는 날 확인한 예산이 아닐 때(날이 바뀌면 다시 확인 요청)","예산 잔액이 모자랄 때","금액에 맞는 결재선이나 예산팀장이 들어가지 않았을 때"],m:DOCM,title:"{학년도}학년도 교직원 자녀학비 보조금 지급 건({연도}년 {분기}분기)",tpl:"1. 관련 근거: 교직원 자녀학비 보조에 관한 규정 제 4조 및 제 5조\n2. 위 규정과 관련하여 {연도}년도 {분기}분기 교직원 자녀학비 보조금을 아래와 같이 지급하고자 합니다.\n  가. 지급 기준\n    1) 고등학교: 50만원 한도, 재직 3년 미만: 자녀 1명, 3년 이상: 자녀 3명\n    2) 대학교: 학기 당 500만원 한도, 재직 3년 이상: 자녀 1명(누적 8학기), 10년 이상: 자녀 3명(누적 24학기)\n  나. {연도}년도 {분기}분기 지급 내용\n{지급표}\n  다. 소요예산액: {합계}원\n\n붙임  {학년도}학년도 자녀학비 보조금 신청내역({연도}년도 {분기}분기) 1부.  끝.",vars:["학년도","연도","분기","지급표","합계"]},
+  {g:"지출",n:"ERP 실행계획 등록",sn:"실행계획 등록",w:"job",s:"지급 결재가 끝나는 대로, 로그인은 내가 2차 인증",when:"지급 기안 결재 완료를 확인하면 바로 로그인 요청을 알리고, 로그인하면 시작",next:"같은 로그인으로 지출결의 작성",stop:["2차 인증이 끝나지 않았을 때(인증번호는 대신 입력하지 않음)","같은 분기 실행계획이 이미 등록되어 있을 때","ERP 예산 잔액이 지급 금액보다 적을 때"],m:["입력하고 저장까지 자동"]},
+  {g:"지출",n:"ERP 지출결의",sn:"지출결의",w:"job",s:"지출처·계좌, 개인지급등록 파일과 증빙까지 올리기",when:"실행계획 등록이 끝나면 바로",next:"결재가 끝나면 누적 지급내역 업로드, 구미차병원 환급 확인",stop:["필요한 서류가 하나라도 없을 때","기안문, 지출처·계좌, 개인지급등록의 인원이나 합계가 다를 때","사번, 계좌번호, 은행명이 비어 있거나 양식과 다를 때","ERP에서 계좌 인증이 되지 않는 사람이 있을 때"],m:["입력과 첨부까지 자동, 결재 요청은 내가"]},
+  {g:"지출 후",n:"누적 지급내역 업로드",sn:"누적 업로드",w:"site",s:"이번 분기 지급 건을 누적 내역에 더하기",when:"지출결의 결재 완료를 기록한 뒤 단추를 누르면",next:"구미차병원 지급 건이 있으면 환급 확인, 없으면 분기 마감",stop:["이번 분기 내역이 이미 올라가 있을 때","더한 건수나 금액이 지출결의와 다를 때","같은 이름이 여러 명이라 사번으로 구분되지 않을 때"]},
+  {g:"지출 후",n:"구미차병원 반납 지출결의",sn:"구미차 반납",w:"job",s:"환급 입금이 확인되면 반납으로 한 번 더",when:"구미차병원 환급 입금을 내가 확인하면 바로 ERP 로그인 요청",next:"이번 분기 마감, 다음 분기 신청 운영 기안 예약",stop:["환급액이 구미차병원 지급액과 다를 때","이번 분기 구미차병원 지급 건이 없으면 이 단계는 건너뜀"],m:["입력과 첨부까지 자동, 결재 요청은 내가"]}];
+const AP = [[0, 5e6, '500만원 미만', '팀장 → 예산팀장(합의) → 총무처장'], [5e6, 1e7, '500만원 이상 1,000만원 미만', '팀장 → 총무처장 → 예산팀장(합의) → 부총장'], [1e7, Infinity, '1,000만원 이상', '팀장 → 총무처장 → 예산팀장(합의) → 부총장 → 총장']];
+const CON0 = [['전 교직원', '신청 안내'], ['분당차병원', '신청 안내 참조, 보완 요청'], ['강남차병원', '신청 안내 참조, 보완 요청'], ['일산차병원', '신청 안내 참조, 보완 요청'], ['구미차병원', '신청 안내 참조, 보완 요청'], ['의전원', '신청자 확인(병원 교수)'], ['교무팀', '신청자 확인(대학 교수)']];
+// 날짜 기본값: 기안 직전 달 10일, 신청 시작 15일(쉬는 날이면 다음 평일), 제출 기한은 분기 시작 달 15일에 가장 가까운 금요일
+const OFFD = ['2027-02-08', '2027-02-09', '2027-08-16'];
+const workday = d => { while ([0, 6].includes(new Date(d + 'T00:00:00').getDay()) || OFFD.includes(d)) d = plusDays(d, 1); return d; };
+const prevMon = (b, day) => { const y = +b.slice(0, 4), m = +b.slice(5, 7); return `${m === 1 ? y - 1 : y}-${String(m === 1 ? 12 : m - 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`; };
+const dueOf = b => { const d = b.slice(0, 8) + '12'; return plusDays(d, (12 - new Date(d + 'T00:00:00').getDay()) % 7); };
+const planOf = q => ({draft: workday(prevMon(q.base, 10)), start: workday(prevMon(q.base, 15)), ...(q.plan || {})});
+const AU = () => { const a = DB.settings.auto = DB.settings.auto || {}; a.s = a.s || {}; return a; };
+const AS = i => { const t = STEPS[i]; return {on: t.w !== 'me', lv: t.m && t.m.length > 1 ? 1 : 0, time: t.time, to: t.to, title: t.title, tpl: t.tpl, ...(AU().s[i] || {})}; };
+const setAS = (i, o) => { const s = AU().s; s[i] = {...(s[i] || {}), ...o}; save(); };
+const contacts = () => DB.settings.contacts || CON0.map(c => [...c, '']);
+const conOf = n => (contacts().find(c => c[0] === n) || [])[2] || '';
+const payOf = q => q.apps.filter(a => a.judge === '지급');
+const paySum = (q, r) => payOf(q).reduce((s, a) => s + r.get(a.id).pay, 0);
+const inHist = q => (DB.hist[q.year] || []).some(r => r[0] === q.base);
+const fl = (q, i) => i === 10 ? (q.paidAt ? {at: q.paidAt, ...((q.flow || {})[10] || {})} : null) : i === 12 && q.gumiDone ? {at: q.gumiDone} : (q.flow || {})[i];
+function flowSt(q, r) {
+  const F = i => fl(q, i), A = q.apps.length, live = q.apps.filter(a => a.judge !== '제외'), und = undecidedOf(q), past = F(8) || F(10);
+  const nf = und.filter(a => needFix(a, r.get(a.id))).length, of = und.filter(openFix).length, ck = und.filter(a => cat(a, r.get(a.id)) === 'chk').length, cl = confLeft(q).length, p = planOf(q);
+  const S = [
+    A ? ['done', '지남'] : p.draft <= today() ? ['stop', '올릴 차례'] : ['', `${mdy(p.draft)} 예정`],
+    A ? ['done', '지남'] : F(0) ? ['run', '결재 기다림'] : ['', '기안 후'],
+    A ? ['done', '지남'] : F(1) ? ['stop', '보낼 차례'] : ['', '결재 후'],
+    past ? ['done', '지남'] : A ? (q.deadline && q.deadline < today() ? ['done', `${A}건 접수`] : ['run', `${A}건 접수`]) : F(2) ? ['run', '접수 기간'] : ['', '안내 후'],
+    past ? ['done', '지남'] : !A ? ['', '서류가 오면'] : ck ? ['stop', `확인 필요 ${ck}건`] : ['done', '모두 확인'],
+    past ? ['done', '지남'] : !A ? ['', '판독 후'] : nf ? ['stop', `연락 전 ${nf}건`] : of ? ['run', `기다림 ${of}건`] : ['done', '남은 건 없음'],
+    past ? ['done', '지남'] : !A ? ['', '보완이 끝나면'] : cl ? ['run', `미확인 ${cl}명`] : ['done', '모두 확인'],
+    past ? ['done', '지남'] : !A ? ['', '확인이 끝나면'] : und.length ? ['', `판정 ${und.length}건 남음`] : q.exported ? ['done', '만듦'] : ['stop', '만들 차례'],
+    F(10) ? ['done', '지남'] : A && !und.length && q.exported ? (q.budget || {}).okAt === today() ? ['run', '올릴 차례'] : ['stop', '예산 확인 필요'] : ['', '엑셀이 나오면'],
+    F(10) ? ['done', '지남'] : F(8) ? ['stop', 'ERP 로그인 필요'] : ['', '지급 결재 후'],
+    F(9) || F(8) ? ['run', '작성·결재 요청'] : ['', '실행계획 후'],
+    inHist(q) ? ['done', '올림'] : F(10) ? ['stop', '올릴 차례'] : ['', '지출 후'],
+    (inHist(q) || live.length && !und.length) && !gumiRows(q).length ? ['done', '해당 없음'] : F(10) ? ['stop', q.gumiIn ? '반납 지출결의' : '환급 확인 필요'] : ['', '지출 후']];
+  if (!F(9) && F(8) && !F(10)) S[10] = ['', '실행계획 후'];
+  return S.map((s, i) => F(i) ? ['done', `${mdy(F(i).at).replace(/\(.\)/, '')} 마침`] : s);
+}
+let aCur = 0, aPrev = false, aFor = '';
+const go = t => { tab = t; render(); scrollTo(0, 0); };
+const goStep = i => { aCur = i; aPrev = false; go('auto'); };
+function fillV(q, r) {
+  const p = planOf(q), und = undecidedOf(q);
+  const V = {학년도: q.year, 연도: q.year, 분기: q.q, 기준일: q.base.replace(/-0?/g, '. ') + '.', 신청시작: mdy(p.start), 신청기한: mdy(q.deadline), 공문번호: (fl(q, 0) || {}).doc || '총무팀-문서번호', 보완기한: mdy(plusDays(today(), 3)), 회신기한: mdy(plusDays(today(), 5)),
+    지원범위: q.q % 2 ? '고등학교, 대학교 자녀 학비(대학교는 1분기와 3분기에만 신청)' : '고등학교 자녀 학비(대학교는 1분기와 3분기에만 신청)', 합계: won(paySum(q, r)) || '0', 비밀번호안내: '파일 비밀번호: 유선으로 따로 알려드리겠습니다.'};
+  return {V, und};
+}
+function bogoTable(l) { return `<table class="ft"><thead><tr><th>소속</th><th>교수명</th><th>자녀명</th><th>필요 서류</th></tr></thead><tbody>${l.length ? l.map(o => `<tr><td>${esc(o.s.org)} ${esc(o.s.dept)}</td><td>${esc(o.s.name)} ${esc(o.s.rank)}</td><td>${esc(o.a.child)}</td><td>${esc(o.w.replace(/ 제출/g, ''))}</td></tr>`).join('') : '<tr><td colspan="4">지금 요청할 건이 없습니다</td></tr>'}</tbody></table>`; }
+function payTable(q, r) {
+  const m = summary(q, r), c = a => `<td class="n">${a[0]}</td><td class="n">${won(a[1])}</td>`, row = (n, x) => `<tr><td>${esc(n)}</td>${c(x.hs)}${c(x.u)}${c([x.hs[0] + x.u[0], x.hs[1] + x.u[1]])}</tr>`;
+  return `<table class="ft"><thead><tr><th rowspan="2">기관명</th><th colspan="2">고등학교</th><th colspan="2">대학교</th><th colspan="2">합계</th></tr><tr>${'<th>인원(명)</th><th>금액(원)</th>'.repeat(3)}</tr></thead><tbody>${m.rows.filter(x => x.hs[0] + x.u[0]).map(x => row(x.o, x)).join('')}${row('합계', m.tot)}</tbody></table>`;
+}
+function budTable(q, r) {
+  const b = q.budget || {}, t = paySum(q, r), a = num(b.alloc), u = num(b.used);
+  return `<table class="ft"><thead><tr>${['순서', '예산 부서', '회계', '계정과목', '배정예산(A)', '기집행액(B)', '금회사용 신청액(C)', '예산 잔액 D=A-(B+C)'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody><tr><td>1</td><td>총무팀</td><td>등록금회계</td><td>복리후생비-일반</td><td class="n">${won(a) || '확인 전'}</td><td class="n">${won(u) || '확인 전'}</td><td class="n">${won(t)}</td><td class="n">${a != null && u != null ? won(a - u - t) : '확인 전'}</td></tr></tbody></table>`;
+}
+// 미리 보기: 실제 이번 분기 값과 표를 넣어 보여 줌. 표까지 복사해 그룹웨어 편집기에 붙일 수 있음
+function previews(i, q, r) {
+  const s = AS(i), {V, und} = fillV(q, r), put = (v, tb) => { const f = t => esc(t || '').replace(/\{(.+?)\}/g, (m, k) => k === '보완목록' || k === '지급표' ? tb || '' : esc({...V, ...v}[k] ?? m)); return `<b>${f(s.title)}</b>\n\n${f(s.tpl).replace(/(<\/table>)\n/g, '$1')}`; };
+  if (i === 5) { const L = und.map(a => ({a, s: DB.staff[a.sab] || {}, w: openFix(a) ? openFix(a).what : needFix(a, r.get(a.id)) ? docNeed(a, r.get(a.id)) : ''})).filter(o => o.w && isHosp(o.s.org)), G = [...new Set(L.map(o => o.s.org))];
+    return G.length ? G.map(g => [`${g} 인사담당자`, put({}, bogoTable(L.filter(o => o.s.org === g)))]) : [['보낼 병원 없음', put({}, bogoTable([]))]]; }
+  if (i === 6) return ['의전원', '교무팀'].map(p => [`${p} 인사담당자`, put({확인인원: confAll(q, p).length, 확인파일: `${q.year}년도 ${q.q}분기 자녀학비 보조_${p} 인사담당자 확인용.xlsx`})]);
+  if (i === 8) return [['지급 기안', put({}, payTable(q, r)) + '\n' + budTable(q, r)]];
+  return [[i === 2 ? s.to : '', put({})]];
+}
+function recStep(i) {
+  const q = Q(), t = STEPS[i], o = fl(q, i) || {};
+  openDlg(`<h3>${i + 1}. ${esc(t.n)} 마침으로 기록</h3><div class="form"><label>처리한 날<input type="date" id="rs_at" value="${o.at || today()}"></label>${[0, 8, 9, 10].includes(i) ? `<label>문서번호(없으면 빈칸)<input id="rs_doc" value="${esc(o.doc)}"></label>` : ''}<label class="wide">메모<input id="rs_m" value="${esc(o.memo)}"></label></div><br><div class="row"><button class="b p" id="rs_ok">기록</button><button class="b" onclick="closeDlg()">취소</button></div>`);
+  $('#rs_ok').onclick = () => { const at = $('#rs_at').value; if (!at) { toast('날짜를 넣어 주세요'); return; }
+    (q.flow = q.flow || {})[i] = {at, doc: $('#rs_doc') ? $('#rs_doc').value.trim() : '', memo: $('#rs_m').value.trim()}; if (i === 10) q.paidAt = at; if (i === 12) q.gumiDone = at; closeDlg(); save(); render(); toast('기록했습니다'); };
+}
+async function unrecStep(i) { const q = Q(); if (!(await ask(`${i + 1}. ${STEPS[i].n}의 마침 기록을 지울까요?`))) return; delete (q.flow || {})[i]; if (i === 10) { delete q.paidAt; delete q.gumiDone; } if (i === 12) delete q.gumiDone; save(); render(); }
+// 12단계: 지급 건을 누적 지급내역(hist)에 더함. 더한 뒤에는 기록 기준으로 횟수를 세므로 마감해도 두 번 세지 않음
+async function addHist() {
+  const q = Q(), r = evaluate(q), L = payOf(q), und = undecidedOf(q).length, k = q.year * 10 + q.q, last = histRows().length ? qOfBase(histLast()) : 0;
+  if (inHist(q)) { alertBox('이번 분기 내역이 이미 누적 지급내역에 있습니다.'); return; }
+  if (!q.paidAt) { alertBox('지출결의 결재 완료를 먼저 기록해 주세요.'); return; }
+  if (und || !L.length) { alertBox(`판정하지 않은 신청이 ${und}건 있습니다. 판정을 끝낸 뒤 올려 주세요.`); return; }
+  if (k < last) { alertBox('누적 지급내역에 이 분기보다 뒤 분기가 이미 있습니다. 명부·지원 이력에서 누적표를 확인해 주세요.'); return; }
+  if (Object.values(DB.quarters).some(z => z.closed && z.year * 10 + z.q > last && z.year * 10 + z.q < k && !inHist(z))) { alertBox('마감한 앞 분기가 아직 누적 지급내역에 없습니다. 앞 분기부터 올려 주세요.'); return; }
+  const no = L.filter(a => !a.sab || /^TEMP/.test(a.sab)); if (no.length) { alertBox(`사번을 모르는 신청이 ${no.length}건 있습니다. 사번을 넣은 뒤 올려 주세요.`); return; }
+  if (!(await ask(`${qLabel(q)} 지급 ${L.length}건, ${won(paySum(q, r))}원을 누적 지급내역에 더할까요?`))) return;
+  DB.hist[q.year] = [...(DB.hist[q.year] || []), ...L.map(a => [q.base, a.sab, (DB.staff[a.sab] || {}).name || '', a.child, a.school || '', a.kind === '대학생' ? '대학교' : '고등학교', r.get(a.id).pay, '', `프로그램 ${q.year}-${q.q}분기`, 0])];
+  HC = null; (q.flow = q.flow || {})[11] = {at: today(), doc: '', memo: `${L.length}건 ${won(paySum(q, r))}원`}; save(); render(); toast(`${L.length}건을 누적 지급내역에 더했습니다`);
+}
+async function undoHist() {
+  const q = Q(); if (!(await ask(`${qLabel(q)} 내역을 누적 지급내역에서 뺄까요? 이 사이트에서 더한 줄만 뺍니다.`))) return;
+  DB.hist[q.year] = (DB.hist[q.year] || []).filter(x => !(x[0] === q.base && x[8] === `프로그램 ${q.year}-${q.q}분기`)); if (!DB.hist[q.year].length) delete DB.hist[q.year]; HC = null; delete (q.flow || {})[11]; save(); render(); toast('뺐습니다');
+}
+
+// ----- 현황판
+function vBoard(v, q) {
+  const r = evaluate(q), S = flowSt(q, r), live = q.apps.filter(a => a.judge !== '제외'), T = [], und = undecidedOf(q), at = S.findIndex(s => s[0] !== 'done');
+  const nm = l => [...new Set(l.map(a => (DB.staff[a.sab] || {}).name || '이름 확인'))].slice(0, 6).join(', ') + (new Set(l.map(a => a.sab)).size > 6 ? ' 등' : '');
+  const add = (t, s, b, f) => T.push([t, s, b, f]);
+  if (!fl(q, 8) && !fl(q, 10)) {
+    const ck = und.filter(a => cat(a, r.get(a.id)) === 'chk'), nf = und.filter(a => needFix(a, r.get(a.id))), of = und.filter(openFix), late = of.filter(a => openFix(a).due && openFix(a).due < today());
+    if (S[0][0] === 'stop') add('신청 운영 기안을 올릴 차례입니다', `기안일 ${mdy(planOf(q).draft)}`, '기안문 보기', () => goStep(0));
+    if (S[1][0] === 'run') add('신청 운영 기안 결재를 기다리는 중입니다', '팀장, 총무처장 결재가 끝나면 마침으로 기록해 주세요', '열기', () => goStep(1));
+    if (S[2][0] === 'stop') add('신청 안내 메일을 보낼 차례입니다', '운영 기안 결재가 끝났습니다', '메일 보기', () => goStep(2));
+    if (ck.length) add(`판독 확인 필요 ${ck.length}건`, nm(ck), '확인하기', () => go('need'));
+    if (nf.length) add(`보완을 요청할 건 ${nf.length}건`, nm(nf), '요청하기', () => goStep(5));
+    if (of.length) add(`보완 서류 기다리는 중 ${of.length}건`, nm(of) + (late.length ? ` · 기한 지남 ${late.length}건` : ''), '보기', () => go('need'));
+    if (S[6][0] === 'run') add(`임용일 확인이 남은 사람 ${confLeft(q).length}명`, '병원 교수는 의전원, 대학 교수는 교무팀, 대학 직원은 직접 묻기', '확인하기', () => goStep(6));
+    if (S[7][0] === 'stop') add('최종 지원내역 엑셀을 만들 차례입니다', '확인과 판정이 모두 끝났습니다', '만들기', () => goStep(7));
+    if (S[8][0] === 'stop') add('복리후생비-일반 예산을 확인해 주세요', '기안하는 날의 배정예산과 기집행액을 넣습니다', '확인하기', () => goStep(8));
+    if (S[8][0] === 'run') add('지급 기안을 올릴 차례입니다', `합계 ${won(paySum(q, r))}원`, '기안문 보기', () => goStep(8));
+  } else if (!fl(q, 10)) {
+    if (S[9][0] === 'stop') add('ERP 실행계획을 등록할 차례입니다', '지급 기안 결재가 끝났습니다. ERP 로그인과 2차 인증은 직접 합니다', '등록할 내용 보기', () => goStep(9));
+    else add('지출결의를 작성하고 결재를 요청할 차례입니다', '지출처·계좌, 개인지급등록 엑셀과 증빙을 함께 올립니다', '파일 받기', () => goStep(10));
+  } else {
+    if (S[11][0] === 'stop') add('누적 지급내역을 올릴 차례입니다', `지급 ${payOf(q).length}건, ${won(paySum(q, r))}원`, '올리기', () => goStep(11));
+    if (S[12][0] === 'stop') add(q.gumiIn ? '구미차병원 반납 지출결의를 작성할 차례입니다' : '구미차병원 환급 입금을 확인해 주세요', `${gumiRows(q).length}건, ${won(gumiRows(q).reduce((s, g) => s + g.amt, 0))}원`, '확인하기', () => goStep(12));
+    if (at < 0 && !q.closed) add('모든 단계가 끝났습니다', '분기를 마감하면 이번 분기 내용을 더 고치지 않습니다', '마감하러 가기', () => go('home'));
+  }
+  for (const g of gumiTodos()) if (g.q.id !== q.id) add(`${qLabel(g.q)} 구미차병원 반납이 남아 있습니다`, `${g.n}건 ${won(g.sum)}원`, '그 분기로', () => { DB.cur = g.q.id; aCur = 12; save(); go('auto'); });
+  const rec = STEPS.map((t, i) => [i, fl(q, i)]).filter(x => x[1]).sort((a, b) => b[1].at.localeCompare(a[1].at) || b[0] - a[0]);
+  const C = (l, k) => l.filter(a => a.kind === k).length, row = (n, l) => `<tr><td>${esc(n)}</td><td class="n">${C(l, '고등학생')}건</td><td class="n">${C(l, '대학생')}건</td><td class="n">${won(l.reduce((s, a) => s + r.get(a.id).payable, 0))}원</td></tr>`;
+  v.innerHTML = `<div class="trk">${STEPS.map((t, i) => `<button class="${S[i][0]}" data-step="${i}" ${i === at ? 'aria-current="step"' : ''}><i>${i + 1}</i>${t.sn}<span>${esc(S[i][1])}</span></button>`).join('')}</div>
+  <div class="bd2"><div><div class="card"><h2>할 일 <span class="muted" style="font-weight:normal">${mdy(today())}</span></h2><div class="td2">${T.map((t, i) => `<button data-td="${i}"><span><b>${esc(t[0])}</b><span class="muted">${esc(t[1])}</span></span><span class="go2">${t[2]}</span></button>`).join('') || '<p class="muted" style="margin:0">지금 직접 할 일이 없습니다.</p>'}</div></div>
+    <div class="card"><h2>지난 처리</h2>${rec.length ? `<table><tbody>${rec.slice(0, 8).map(([i, f]) => `<tr><td class="nw">${esc(f.at)}</td><td>${i + 1}. ${STEPS[i].n}</td><td>${esc([f.doc, f.memo].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table>` : '<p class="muted" style="margin:0">아직 기록이 없습니다.</p>'}</div></div>
+  <div class="card"><h2>${qLabel(q)} 신청</h2><div class="sum2"><div>신청<b>${q.apps.length}건</b></div><div>${q.paidAt && !und.length ? '지급액' : '지급 예정액(판정 전 포함)'}<b>${won(live.reduce((s, a) => s + r.get(a.id).payable, 0)) || 0}원</b></div></div>
+    <table><thead><tr><th>기관</th><th class="n">고등학교</th><th class="n">대학교</th><th class="n">금액</th></tr></thead><tbody>${groupList(q.apps).map(g => [g, live.filter(a => groupOf(DB.staff[a.sab]) === g)]).filter(([, l]) => l.length).map(([g, l]) => row(g, l)).join('')}${live.length ? row('합계', live).replace('<tr>', '<tr class="sub">') : '<tr><td colspan="4" class="muted">아직 신청이 없습니다.</td></tr>'}</tbody></table></div></div>`;
+  v.querySelectorAll('[data-step]').forEach(b => b.onclick = () => goStep(+b.dataset.step));
+  v.querySelectorAll('[data-td]').forEach(b => b.onclick = T[b.dataset.td][3]);
+}
+
+// ----- 자동화
+const swc = (i, id) => `<label class="sw"><input type="checkbox" role="switch" id="${id}" data-sw="${i}" aria-label="${STEPS[i].n} 자동화" ${AS(i).on ? 'checked' : ''}><i></i></label>`;
+function extra(i, q, r) {
+  const b = q.budget || {}, t = paySum(q, r), n = payOf(q).length, und = undecidedOf(q).length, warn = und ? `<p class="notice" style="margin:8px 0 0">판정하지 않은 신청 ${und}건은 아래 금액과 파일에 들어가지 않습니다.</p>` : '', p = planOf(q);
+  if (i === 0) return ['이번 분기 날짜', `<div class="row"><label>기안일<input type="date" data-plan="draft" value="${p.draft}"></label><label>신청 시작<input type="date" data-plan="start" value="${p.start}"></label><label>제출 기한<input type="date" data-plan="deadline" value="${q.deadline || ''}"></label></div>`];
+  if (i === 3) return ['접수한 신청', `${q.apps.length}건 <button class="b sm" data-goto="main">스캔 올리기</button>`];
+  if (i === 4) return ['이번 분기', `<button class="b" data-goto="need">검토 필요 ${needList(q, r).length}건 보기</button>`];
+  if (i === 5) { const un = undecidedOf(q).filter(a => needFix(a, r.get(a.id)) && !isHosp((DB.staff[a.sab] || {}).org)); return ['직접 요청할 사람', un.length ? `<ul>${un.map(a => `<li>${esc((DB.staff[a.sab] || {}).name)} (자녀 ${esc(a.child)}): ${esc(docNeed(a, r.get(a.id)))}</li>`).join('')}</ul><button class="b" data-goto="msg">보낼 문구 보기</button>` : '대학 교원·직원 중 지금 요청할 사람이 없습니다.']; }
+  if (i === 6) return ['물어볼 곳', `<ul>${PLACES.map(([k]) => `<li>${k} ${confAll(q, k).length}명, 미확인 ${confLeft(q, k).length}명${k === '총무팀' ? ' (메일 없이 카톡·구두로 직접)' : conOf(k) ? '' : ' <span class="tag t-bad">메일 주소 없음</span>'}</li>`).join('')}</ul><button class="b" data-goto="confirm">재직 확인 화면</button>`];
+  if (i === 7) return ['만드는 파일', `<p style="margin:0 0 8px">엑셀은 정리와 보관용, 지급 기안에는 PDF를 붙입니다.</p><button class="b p" data-run="q3">지원내역 엑셀 받기</button>${warn}`];
+  if (i === 8) return ['예산 확인', `<b>복리후생비-일반</b> ${b.okAt === today() ? '<span class="tag t-ok">오늘 확인함</span>' : '<span class="tag t-warn">오늘 확인 필요</span>'}<div class="row" style="margin-top:8px"><label>배정예산<input inputmode="numeric" data-bud="alloc" value="${won(num(b.alloc))}"></label><label>기집행액<input inputmode="numeric" data-bud="used" value="${won(num(b.used))}"></label><button class="b" data-run="bud">예산 확인했음</button></div><p class="muted" style="margin:8px 0 0">금회 사용 신청액 ${won(t) || 0}원${num(b.alloc) != null && num(b.used) != null ? `, 쓰고 남는 금액 ${won(num(b.alloc) - num(b.used) - t)}원` : ''}</p>${warn}`,
+    '결재선', `<table><thead><tr><th>지급 합계</th><th>결재 순서</th></tr></thead><tbody>${AP.map(x => `<tr class="${n && t >= x[0] && t < x[1] ? 'hit' : ''}"><td>${x[2]}</td><td>${x[3]}${n && t >= x[0] && t < x[1] ? ' <span class="tag t-ok">이번 분기</span>' : ''}</td></tr>`).join('')}</tbody></table>`];
+  if (i === 9) return ['등록할 내용', `<div class="kv"><span>예산</span><span>총무팀, 등록금회계, 복리후생비-일반</span><span>건명</span><span>${q.year}학년도 교직원 자녀학비 보조금 지급(${q.year}년 ${q.q}분기)</span><span>금액</span><span>${won(t) || 0}원</span><span>근거 문서</span><span>${esc((fl(q, 8) || {}).doc || '지급 기안 문서번호')}</span></div>${warn}`];
+  if (i === 10) return ['필요한 서류', `<ul><li>지급 기안 결재 완료본 PDF${(fl(q, 8) || {}).doc ? ` (${esc(fl(q, 8).doc)})` : ''}</li><li>자녀학비 보조금 신청내역 PDF</li><li>지출처·계좌(출납정보) 업로드 엑셀</li><li>개인지급등록 업로드 엑셀</li></ul><div class="row"><button class="b p" data-run="cash">지출처·계좌 엑셀 받기</button><button class="b p" data-run="pay">개인지급등록 엑셀 받기</button></div><p style="margin:10px 0 0">두 파일 모두 <b>${n}건, ${won(t) || 0}원</b>입니다. 지급 기안문과 같은지 확인하고 올려 주세요.</p>${noAcct(q)}${warn}`];
+  if (i === 11) return ['더할 내용', `<table><thead><tr><th>구분</th><th class="n">건수</th><th class="n">금액</th></tr></thead><tbody>${['대학생', '고등학생'].map(k => { const l = payOf(q).filter(a => a.kind === k); return `<tr><td>${k}</td><td class="n">${l.length}건</td><td class="n">${won(l.reduce((s, a) => s + r.get(a.id).pay, 0)) || 0}원</td></tr>`; }).join('')}</tbody></table><div class="row" style="margin-top:10px">${inHist(q) ? `<span class="tag t-ok">올림</span>${(DB.hist[q.year] || []).some(x => x[0] === q.base && x[8] === `프로그램 ${q.year}-${q.q}분기`) ? '<button class="b" data-run="unhist">올린 것 빼기</button>' : ''}` : `<button class="b p" data-run="hist" ${q.paidAt ? '' : 'disabled'}>누적 지급내역에 더하기</button>`}<button class="b" data-run="xhist">누적 지급내역 엑셀 받기</button></div>${q.paidAt || inHist(q) ? '' : '<p class="muted" style="margin:6px 0 0">지출결의 결재 완료를 기록하면 누를 수 있습니다.</p>'}${warn}`];
+  if (i === 12) { const g = gumiRows(q); return ['환급 확인', g.length ? `<table><tbody>${g.map(a => `<tr><td>${esc(a.name)} (자녀 ${esc(a.child)})</td><td class="n">${won(a.amt)}원</td></tr>`).join('')}<tr class="sub"><td>환급받을 금액(전액)</td><td class="n">${won(g.reduce((s, a) => s + a.amt, 0))}원</td></tr></tbody></table>${q.paidAt && !q.gumiDone ? q.gumiIn ? `<p>${esc(q.gumiIn)} 입금 확인. 반납으로 지출결의를 작성하고 결재가 끝나면 마침으로 기록해 주세요.</p>` : '<div class="row" style="margin-top:10px"><button class="b p" data-run="gin">입금 확인했음</button></div>' : ''}` : '이번 분기에는 구미차병원 지급 건이 없습니다. 이 단계는 건너뜁니다.']; }
+  return [];
+}
+function noAcct(q) { const l = payOf(q).filter(a => { const c = acctOf(a); return !c.acct || !c.bank || /^TEMP/.test(a.sab); }); return l.length ? `<p class="notice" style="margin:8px 0 0">사번이나 계좌가 빈 사람: ${esc(l.map(a => (DB.staff[a.sab] || {}).name).join(', '))}</p>` : ''; }
+function vAuto(v, q) {
+  const r = evaluate(q), S = flowSt(q, r), A = AU(), i = aCur, t = STEPS[i], s = AS(i), f = (a, b) => `<div class="af"><span>${a}</span><div>${b}</div></div>`, X = extra(i, q, r), jobs = STEPS.map((x, k) => [x, k]).filter(x => x[0].w === 'job'), rec = fl(q, i);
+  v.innerHTML = `<div class="notice">그룹웨어와 ERP 작업은 아직 연결하지 않았습니다. 켜 두어도 메일이나 기안이 나가지 않습니다. 지금은 문구를 복사해 직접 처리하고 마침으로 기록해 주세요. 시험이 끝난 단계부터 하나씩 연결합니다.</div>
+  <div class="acol"><div><div class="row" style="align-items:center;margin-bottom:10px"><span>${A.stop ? '전체 멈춤' : `자동화 ${jobs.length}개 중 ${jobs.filter(x => AS(x[1]).on).length}개 켜짐`}</span><button class="b" id="apause" style="margin-left:auto">${A.stop ? '다시 시작' : '전체 멈춤'}</button></div>
+    ${[...new Set(STEPS.map(x => x.g))].map(g => `<h3 class="gh">${g}</h3><div class="alist">${STEPS.map((x, k) => x.g !== g ? '' : `<div class="at ${k === i ? 'on' : ''}"><button data-as="${k}" ${k === i ? 'aria-current="true"' : ''}><span class="no">${k + 1}</span><span><b>${x.n}</b> <span class="tag ${WHO[x.w][1]}">${WHO[x.w][0]}</span><span class="muted">${x.s}</span></span><span class="as ${S[k][0]}">${esc(S[k][1])}</span></button>${x.w !== 'job' ? `<span class="sw muted">${x.w === 'me' ? '직접' : '사이트'}</span>` : swc(k, 'sw' + k)}</div>`).join('')}</div>`).join('')}</div>
+  <div class="card adet" id="adet"><div class="row" style="align-items:center"><h2 style="margin:0;font-size:18px">${i + 1}. ${t.n}</h2><span class="tag ${WHO[t.w][1]}">${WHO[t.w][0]}</span>${t.w === 'job' ? '<span class="tag t-ex">연결 전</span>' : ''}${t.w !== 'job' ? '' : `<span style="margin-left:auto">${swc(i, 'swd')}</span>`}</div>
+    ${f('이번 분기', `${rec ? `<b>${esc(rec.at)} 마침</b>${[rec.doc, rec.memo].filter(Boolean).length ? ' · ' + esc([rec.doc, rec.memo].filter(Boolean).join(' · ')) : ''} ${i === 11 ? '' : '<button class="b sm" data-run="unrec">기록 지우기</button>'}` : `${esc(S[i][1])} ${i === 11 || S[i][1] === '해당 없음' ? '' : `<button class="b" data-run="rec">마침으로 기록</button>`}`}`)}
+    ${X[0] ? f(X[0], X[1]) : ''}${X[2] ? f(X[2], X[3]) : ''}
+    ${t.m && t.m.length > 1 ? f('자동 범위', `<div class="seg">${t.m.map((m, k) => `<label><input type="radio" name="lv" value="${k}" ${s.lv === k ? 'checked' : ''}>${m}</label>`).join('')}</div>`) : t.m ? f('자동 범위', t.m[0]) : ''}
+    ${f('시작 조건', t.when + (t.time ? ` <input type="time" id="atime" aria-label="시각" value="${s.time}">` : ''))}
+    ${t.to ? f('받는 사람', `<input id="ato" aria-label="받는 사람" style="width:100%" value="${esc(s.to)}"><button class="b sm" data-goto="con" style="margin-top:6px">메일 주소 보기</button>`) : ''}
+    ${t.ap ? f('결재선', t.ap) : ''}${t.chk ? f('함께 하는 일', `<ul>${t.chk.map(x => `<li>${x}</li>`).join('')}</ul>`) : ''}
+    ${f('다음 단계', t.next)}${f(t.w === 'me' ? '주의할 것' : '멈추는 때', `<ul>${t.stop.map(x => `<li>${x}</li>`).join('')}</ul>`)}
+    ${t.tpl ? `<div class="af" style="display:block"><div class="row" style="align-items:center;margin-bottom:8px"><b>${t.m === DOCM ? '기안문' : '메일'} 문구</b><button class="b" id="apv" style="margin-left:auto">${aPrev ? '문구 고치기' : '이번 분기 내용으로 미리 보기'}</button></div>
+      ${aPrev ? previews(i, q, r).map(([to, h], k) => `${to ? `<p class="muted" style="margin:12px 0 4px">받는 사람: ${esc(to)}</p>` : ''}<div class="apv" id="pv${k}">${h}</div><button class="b" data-cpv="${k}" style="margin-top:6px">복사</button>`).join('')
+        : `<input id="ati" aria-label="제목" style="width:100%" value="${esc(s.title)}"><textarea id="abo" aria-label="본문" style="margin-top:8px">${esc(s.tpl)}</textarea><p class="muted" style="margin:6px 0">누르면 본문에 들어가고, 쓸 때 실제 값으로 바뀝니다.</p><div class="flt">${t.vars.map(x => `<button data-av="${x}">${x}</button>`).join('')}</div>
+        <div class="row" style="margin-top:10px"><button class="b p" id="asave">문구 저장</button><button class="b" id="areset">처음 문구로</button></div>`}</div>` : ''}</div></div>`;
+  const keep = id => { const y = $('#adet').scrollTop; render(); $('#adet').scrollTop = y; const e = document.getElementById(id); if (e) e.focus({preventScroll: true}); };
+  $('#apause').onclick = () => { A.stop = !A.stop; save(); keep('apause'); };
+  v.querySelectorAll('[data-as]').forEach(b => b.onclick = async () => { const k = +b.dataset.as; if (!(await leaveOk())) return; aCur = k; aPrev = false; render(); const e = v.querySelector(`[data-as="${k}"]`); if (e) e.focus({preventScroll: true}); });
+  v.querySelectorAll('[data-sw]').forEach(c => c.onchange = async () => { const on = c.checked; if (!(await leaveOk())) { c.checked = !on; return; } setAS(+c.dataset.sw, {on}); keep(c.id); });
+  v.querySelectorAll('[name=lv]').forEach(c => c.onchange = () => { setAS(i, {lv: +c.value}); toast('저장했습니다'); });
+  if ($('#atime')) $('#atime').onchange = e => { setAS(i, {time: e.target.value}); toast('저장했습니다'); };
+  if ($('#ato')) $('#ato').onchange = e => { setAS(i, {to: e.target.value.trim()}); toast('저장했습니다'); };
+  v.querySelectorAll('[data-plan]').forEach(e => e.onchange = async () => { if (!guard()) { render(); return; } if (e.dataset.plan === 'deadline') q.deadline = e.value; else (q.plan = q.plan || {})[e.dataset.plan] = e.value; if (!e.value && q.plan) delete q.plan[e.dataset.plan]; save(); toast('저장했습니다'); });
+  v.querySelectorAll('[data-bud]').forEach(e => e.onchange = () => { const b = q.budget = q.budget || {}; b[e.dataset.bud] = num(e.value); delete b.okAt; save(); });
+  v.querySelectorAll('[data-goto]').forEach(b => b.onclick = async () => { if (await leaveOk()) go(b.dataset.goto); });
+  v.querySelectorAll('[data-run]').forEach(b => b.onclick = () => ({rec: () => recStep(i), unrec: () => unrecStep(i), q3: exportQ3, cash: exportCash, pay: exportPay, hist: addHist, unhist: undoHist, xhist: exportHist,
+    gin: () => { q.gumiIn = today(); save(); render(); },
+    bud: () => { const b = q.budget = q.budget || {}; if (num(b.alloc) == null || num(b.used) == null) { toast('배정예산과 기집행액을 먼저 넣어 주세요'); return; } if (num(b.alloc) - num(b.used) < paySum(q, r)) { alertBox('남은 예산이 이번 지급 금액보다 적습니다. 금액을 다시 확인해 주세요.'); return; } b.okAt = today(); save(); render(); toast('오늘 예산을 확인했습니다'); }})[b.dataset.run]());
+  if ($('#apv')) $('#apv').onclick = async () => { if (!aPrev && !(await leaveOk())) return; aPrev = !aPrev; keep('apv'); };
+  v.querySelectorAll('[data-cpv]').forEach(b => b.onclick = () => { const s = getSelection(), g = document.createRange(); g.selectNodeContents($('#pv' + b.dataset.cpv)); s.removeAllRanges(); s.addRange(g); const ok = document.execCommand('copy'); s.removeAllRanges(); toast(ok ? '표까지 복사했습니다' : '복사하지 못했습니다. 글을 끌어서 복사해 주세요'); });
+  v.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { const e = $('#abo'); e.setRangeText('{' + b.dataset.av + '}', e.selectionStart, e.selectionEnd, 'end'); e.focus(); });
+  if ($('#asave')) $('#asave').onclick = () => { setAS(i, {title: $('#ati').value, tpl: $('#abo').value}); toast('문구를 저장했습니다'); };
+  if ($('#areset')) $('#areset').onclick = async () => { if (!(await ask('처음 문구로 되돌릴까요? 고친 문구는 사라집니다.'))) return; const o = AU().s[i]; if (o) { delete o.title; delete o.tpl; } save(); keep('areset'); };
+}
+async function leaveOk() { const a = $('#ati'), s = AS(aCur); return !a || (a.value === s.title && $('#abo').value === s.tpl) || ask('저장하지 않은 문구가 있습니다. 저장하지 않고 넘어갈까요?'); }
+
+// ----- 소속 담당자 메일 주소
+function vCon(v) {
+  const L = contacts();
+  v.innerHTML = `<div class="card"><h2>소속 담당자</h2><p class="muted">신청 안내, 보완 요청, 신청자 확인 메일을 이 주소로 보내게 됩니다. 비어 있는 곳에는 보내지 않습니다. 대학 직원은 메일 없이 직접 물어봅니다.</p>
+  <table><thead><tr><th>받는 곳</th><th>쓰는 메일</th><th>메일 주소</th></tr></thead><tbody>${L.map((c, i) => `<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td><input type="email" data-con="${i}" aria-label="${esc(c[0])} 메일 주소" style="width:100%" value="${esc(c[2])}"></td></tr>`).join('')}</tbody></table></div>`;
+  v.querySelectorAll('[data-con]').forEach(e => e.onchange = () => { L[e.dataset.con][2] = e.value.trim(); DB.settings.contacts = L; save(); toast('저장했습니다'); });
+}
+
 // ----- 현황
 function vHome(v, q) {
   const r = evaluate(q); const apps = q.apps;
@@ -1112,13 +1351,13 @@ function vHome(v, q) {
     <div class="stat">오류 남음<b style="color:var(--bad)">${bad}건</b></div>
     <div class="stat">기준일<b>${q.base}</b></div></div><br>
     <div class="card"><h2>${qLabel(q)} 진행 단계</h2><div class="steps">${steps.map(([n, d, s], i) => `<div class="step ${d ? 'done' : ''}"><b>${i + 1}. ${n}</b><br><span class="muted">${s}</span></div>`).join('')}</div></div>
-    <div class="card"><h2>지급 완료</h2><p class="muted">지급일을 기록하면, 구미차병원 지급 건이 있는 분기는 메인의 할 일에 "구미차병원 반납금 처리"가 나옵니다.</p>
+    <div class="card"><h2>지급 완료</h2><p class="muted">지급일을 기록하면, 구미차병원 지급 건이 있는 분기는 현황판의 할 일에 "구미차병원 반납금 처리"가 나옵니다.</p>
     ${q.paidAt ? `<b>${q.paidAt}</b> 지급 완료${q.gumiDone ? ` · 구미차병원 반납금 처리 ${q.gumiDone}` : ''} <button class="b" onclick="setPaid('')">취소</button>` : `<div class="row"><label>지급일<input type="date" id="paidd" value="${today()}"></label><button class="b p" ${pay.length ? '' : 'disabled'} onclick="setPaid($('#paidd').value)">지급 완료</button></div>`}</div>
     <div class="card"><h2>분기 마감</h2><p class="muted">마감하면 "지급"으로 판정된 대학생 자녀의 누적학기가 1씩 올라가고, 다음 분기의 계좌 비교 기준이 됩니다. 마감 후에는 이 분기를 수정할 수 없습니다(해제 가능).</p>
     ${q.closed ? `<button class="b" onclick="setClosed(false)">마감 해제</button>` : `<button class="b p" onclick="setClosed(true)" ${undecided || bad ? 'disabled' : ''}>분기 마감</button> ${undecided || bad ? '<span class="muted">미판정·오류가 남아 있으면 마감할 수 없습니다. 오류는 제외하거나 예외 사유를 적고 "지급(예외)"로 판정하세요.</span>' : ''}`}</div>`;
 }
 function setClosed(c) { Q().closed = c; save(); render(); toast(c ? '분기를 마감했습니다' : '마감을 해제했습니다'); }
-function guard() { if (Q().closed) { alertBox('마감된 분기입니다. 현황 탭에서 마감을 해제한 뒤 수정하세요.'); return false; } return true; }
+function guard() { if (Q().closed) { alertBox('마감된 분기입니다. 진행·마감 화면에서 마감을 해제한 뒤 수정하세요.'); return false; } return true; }
 
 // ----- 공통: 상태·요약
 const hardBad = x => x.issues.some(i => i.lv === 'bad' && !['판독', '계좌', '서류'].includes(checkOf(i.m)));
@@ -1763,7 +2002,7 @@ function vConfirm(v, q) {
   v.innerHTML = `<div class="notice">재직기간은 아래 "확인 임용일"(학교 전임·정규직 임용일)로 계산합니다. 이전 분기 자료를 올리면 자동으로 채워지고 다음 분기에도 쓰입니다.</div>
   <div class="card"><h2>이전 자료로 임용일 채우기</h2><div class="row"><label>지난 분기 지원내역·회신 엑셀 (여러 개 가능)<input type="file" id="impPast" accept=".xlsx,.xls" multiple></label><span class="muted">사번과 임용일자 열이 있으면 됩니다. 이미 확인된 임용일은 덮어쓰지 않습니다.</span></div></div>
   <div class="card"><h2>요청 기록</h2><div class="row">${['의전원', '교무팀', '총무팀'].map(p => { const c = (q.confReq || {})[p] || {}; return `<fieldset><legend>${p} · ${confAll(q, p).length}명${placeDone(q, p) ? ' · 확인함' : ''}</legend><div class="row"><label>요청일<input type="date" data-cr="${p}" data-crk="at" value="${esc(c.at)}"></label><label>회신 희망일<input type="date" data-cr="${p}" data-crk="due" value="${esc(c.due)}"></label></div></fieldset>`; }).join('')}</div>
-    <p class="muted" style="margin:8px 0 0">회신 희망일이 지나면 메인의 할 일에 표시됩니다. 요청 문구는 안내 글 탭에 있습니다.</p></div>
+    <p class="muted" style="margin:8px 0 0">회신 희망일이 지나면 현황판의 할 일에 표시됩니다. 요청 문구는 안내 글 탭에 있습니다.</p></div>
   <div class="card"><div class="row">
     <button class="b p" onclick="exportConfirm('의전원')">의전원 확인 요청 엑셀</button>
     <button class="b p" onclick="exportConfirm('교무팀')">교무팀 확인 요청 엑셀</button>

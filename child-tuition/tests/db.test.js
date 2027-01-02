@@ -41,10 +41,10 @@ const settle = pg => pg.waitForFunction(() => !unsynced && !syncing, null, {time
   let {pg, errs} = await open(b);
   ok(await pg.evaluate(() => !!REMOTE), '앱 저장소 모드로 시작');
   await pg.click('#newq'); await pg.fill('#ny', '2026'); await pg.selectOption('#nq', '3'); await pg.fill('#nd', '2026-09-11'); await pg.click('#nok');
-  await pg.click('nav button[data-t=set]'); await pg.setInputFiles('#impApps', S('sample_scan.xlsx')); await pg.click('#c_yes'); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
-  await pg.click('nav button[data-t=confirm]');
+  await pg.evaluate(() => go('set')); await pg.setInputFiles('#impApps', S('sample_scan.xlsx')); await pg.click('#c_yes'); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
+  await pg.evaluate(() => go('confirm'));
   await pg.setInputFiles('#impConf', S('sample_confirm_reply.xlsx')); await pg.waitForSelector('#cfok'); await pg.click('#cfok');
-  await pg.click('nav button[data-t=staff]'); await pg.setInputFiles('#impPay', S('sample_payroll.xlsx')); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
+  await pg.evaluate(() => go('staff')); await pg.setInputFiles('#impPay', S('sample_payroll.xlsx')); await pg.waitForSelector('#dlg[open]'); await pg.evaluate(() => closeDlg());
   // 첫 건을 지급 판정해 판정 값도 저장되는지 본다
   await pg.evaluate(() => { Q().apps[0].judge = '지급'; save(); });
   await settle(pg);
@@ -55,7 +55,7 @@ const settle = pg => pg.waitForFunction(() => !unsynced && !syncing, null, {time
   const w0 = writes; await pg.evaluate(() => save()); await settle(pg); ok(writes === w0 + 1, `바뀐 것 없으면 저장 시각 문서(meta/main)만 다시 씀 (쓰기 ${writes - w0}회)`);
 
   // 엑셀 내려받기가 downloads 기능으로 가는지
-  await pg.click('nav button[data-t=out]');
+  await pg.evaluate(() => go('out'));
   await pg.evaluate(() => { exportList(); exportCash(); return backup(); }); await pg.waitForTimeout(300);
   const saved = await pg.evaluate(() => window.__saved);
   ok(saved.filter(f => f.endsWith('.xlsx')).length === 2 && saved.some(f => f.endsWith('.json')), '엑셀·백업 내려받기가 앱 내려받기 기능으로 전달됨 (' + saved.join(', ') + ')');
