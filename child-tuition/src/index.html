@@ -1385,13 +1385,16 @@ JSON 하나만 답하세요:
 }
 const ORG_MAP = [[/분당/, '분당차병원'], [/강남/, '강남차병원'], [/일산/, '일산차병원'], [/구미/, '구미차병원']];
 const ORG_MAP2 = [...ORG_MAP, [/차의과학대|의과학대|판교|포천|대학원|대학$/, '차의과학대학교']];
-const orgOf = w => (ORG_MAP2.find(([re]) => re.test(String(w || '').replace(/\s/g, ''))) || [0, ''])[1];
+const orgOf = w => { const x = String(w || '').replace(/\s/g, ''); const h = ORG_MAP.find(([re]) => re.test(x)); if (h) return h[1]; if (/의학전문대학원|의전원/.test(x)) return ''; // 의전원만 적으면 병원 소속(어느 병원인지는 명부)
+  return (ORG_MAP2.find(([re]) => re.test(x)) || [0, ''])[1] || (/대학$|전공$|학과$|학부$/.test(x) ? '차의과학대학교' : ''); };
 function orgGuess(f, raw) {
-  const o = orgOf(f.workplace) || orgOf(f.dept); if (o) return {org: o};
+  const med = /의학전문대학원|의전원/.test(String(f.workplace || '') + (f.dept || '')) && !ORG_MAP.some(([re]) => re.test(String(f.workplace || '') + (f.dept || '')));
+  const o = med ? '' : orgOf(f.workplace) || orgOf(f.dept); if (o) return {org: o};
   const nm = String(f.name || '').trim();
   const hit = Object.values(DB.staff).filter(s => s.org && ((raw && (s.hospNos || []).includes(raw)) || (raw && s.sab === raw.toUpperCase()) || s.name === nm));
   const orgs = [...new Set(hit.map(s => s.org))];
   if (orgs.length === 1) return {org: orgs[0], note: `근무지 칸 "${f.workplace || '빈칸'}" → 명부의 ${orgs[0]}로 넣음(확인)`};
+  if (orgs.length !== 1 && /의학전문대학원|의전원/.test(String(f.workplace || '') + (f.dept || ''))) return {org: '', note: '의학전문대학원: 병원 소속, 어느 병원인지 확인'};
   return {org: '', note: `근무지 확인 필요(신청서 근무지 칸: "${f.workplace || '빈칸'}")`};
 }
 function groupPages(pages, fileName) {
