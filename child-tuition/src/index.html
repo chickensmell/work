@@ -1454,8 +1454,7 @@ function groupRows(groups, q) {
       });
       if (st.country || rc.some(r => r.currency && r.currency !== 'KRW')) chk.push(g.enroll ? `해외학교: 재학증명서 ${g.enroll.join('·')}쪽 있음, 분기·학기 다르니 납부 시기 확인` : '해외학교: 재학증명서(Certificate of Enrollment) 추가 제출 요청');
       const famOk = g.family.some(x => (x.members || []).some(m => nm(m).includes(nm(st.name)) || nm(st.name).includes(nm(m))));
-      const HI = histIdx(), before = HI && (HI.byNameAll[nm(f.name)] || []).some(r => nm(r[3] || '') === nm(st.name));
-      if (!g.family.length) chk.push(before ? '가족 증빙 없음(이전에 지원받은 자녀: 예전에 낸 증빙 있는지 먼저 확인)' : '가족 증빙 없음'); else if (!famOk) chk.push('가족 증빙에 자녀 이름이 안 보임(확인)');
+      if (!g.family.length) chk.push('가족 증빙 없음'); else if (!famOk) chk.push('가족 증빙에 자녀 이름이 안 보임(확인)');
       const items = krw.length ? krw.flatMap(r => (r.items || []).map(i => `${String(i.name).replace(/[:;]/g, ' ')}:${num(i.amount) || 0}`)).join('; ') : '';
       const hosp = g.family.find(x => x.type === '인사화면' && x.sabun);
       if (hosp && !raw) chk.push(`인사화면 사원번호 ${hosp.sabun}`);
