@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>자녀학비보조 자동화 관리 (시안)</title>
+<style>
+:root{--b:#1f4e79;--fg:#1a1c20;--sub:#5f6670;--line:#e3e5ea;--bg:#f7f8fa;--site:#1f6feb;--job:#8250df;--me:#bf5700;--ok:#2b8a3e;--warn:#c98a00;--bad:#c92a2a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Pretendard","Noto Sans KR",system-ui,sans-serif;color:var(--fg);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 28px;display:flex;align-items:center;gap:18px}
+header h1{margin:0;font-size:20px;color:var(--b)}header .q{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--sub)}
+.fake{color:var(--bad);font-weight:700;font-size:12px}
+.wrap{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px 28px;max-width:1400px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:0 0 10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center}
+.step.on{outline:2px solid var(--b)}.step .no{width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.step b{display:block;font-size:14px}.step small{color:var(--sub);font-size:12px}
+.st{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}.st.done{background:#e6f4ea;color:var(--ok)}.st.run{background:#fff4d6;color:var(--warn)}.st.wait{background:#eef0f3;color:var(--sub)}.st.me{background:#fdeee3;color:var(--me)}
+.arrow{height:8px;margin-left:24px;border-left:2px dashed #c5cad3}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px;position:sticky;top:12px;align-self:start}
+.panel h2{margin:0 0 4px;font-size:18px}.who{display:inline-block;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px}
+.row{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.row>span:first-child{color:var(--sub)}
+.sw{position:relative;display:inline-block;width:42px;height:24px;vertical-align:middle}.sw input{display:none}.sw i{position:absolute;inset:0;background:#c5cad3;border-radius:12px;transition:.2s}.sw i:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+i{background:var(--ok)}.sw input:checked+i:before{left:21px}
+select,input[type=text],input[type=time],textarea{font:inherit;border:1px solid #c5cad3;border-radius:6px;padding:5px 8px}textarea{width:100%;min-height:170px}
+.chip{display:inline-block;background:#eef2f8;color:var(--b);border-radius:4px;padding:0 6px;margin:0 4px 4px 0;font-size:12px;cursor:pointer;font-family:ui-monospace,Menlo,monospace}
+.note{background:#fffaf0;border:1px solid #f0dca8;border-radius:8px;padding:8px 12px;font-size:13px;color:#6b4600;margin-top:10px}.guess{background:#f3efff;border-color:#d7ccf5;color:#4b2a9a}
+.log{font-size:12px;color:var(--sub)}.log div{padding:2px 0}
+.btn{background:var(--b);color:#fff;border:0;border-radius:6px;padding:6px 14px;cursor:pointer;font:inherit}.btn.l{background:#fff;color:var(--b);border:1px solid var(--b)}
+.prev{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fbfcfd;white-space:pre-wrap;font-size:13px}
+</style></head><body>
+<header><h1>자녀학비보조 자동화 관리 <span style="font-weight:400;font-size:14px;color:var(--sub)">(시안)</span></h1><span class="fake">* 이름·날짜·문구는 지어낸 보기입니다</span>
+<div class="q">분기 <select><option>2027학년도 1분기</option><option>2026학년도 4분기</option></select> <span>마감일 <b>2027-03-20</b></span></div></header>
+<div class="wrap"><div>
+<div class="legend"><span><i style="background:var(--site)"></i>사이트가 혼자 함</span><span><i style="background:var(--job)"></i>예약 작업(Claude가 그룹웨어 접속)</span><span><i style="background:var(--me)"></i>담당자가 함</span></div>
+<div class="steps" id="steps"></div></div>
+<div class="panel" id="panel"></div></div>
+<script>
+const SITE='var(--site)',JOB='var(--job)',ME='var(--me)';
+const S=[
+{t:'승인공문 기안',who:JOB,wn:'예약 작업',sub:'분기 시작 때 한 번',st:['done','완료 02-03'],auto:true,mode:'임시저장까지(상신은 직접)',modes:['임시저장까지(상신은 직접)','결재 요청까지 자동'],when:'분기 시작일 09:00 (예: 2·5·8·11월 첫 근무일)',how:'그룹웨어 기안용지에 제목·본문을 넣고 임시저장. 결재선은 금액 기준(500만원 미만 / 1,000만원 미만 / 이상)으로 맞춤.',tpl:'[제목] {학년도}학년도 {분기}분기 교직원 자녀학비보조금 신청 안내 및 접수(안)\n\n1. 관련: 교직원 복지 규정\n2. {학년도}학년도 {분기}분기 교직원 자녀학비보조금 신청을 아래와 같이 안내하고 접수하고자 합니다.\n  가. 신청 기간: {시작일} ~ {마감일}\n  나. 제출 서류: 신청서, 가족관계증명서, 납입영수증\n  다. 제출처: 총무팀',vars:['학년도','분기','시작일','마감일'],n:'첨부 파일은 그룹웨어에서 자동으로 올라가지 않을 수 있어요(지난 시험에서 안 됨). 첨부가 필요하면 확인 필요.',log:['02-03 09:01 임시저장 완료(문서 임시저장함)','02-03 10:20 담당자가 결재 요청함']},
+{t:'결재 상태 확인',who:JOB,wn:'예약 작업',sub:'기안 다음 날부터 매일',st:['done','결재 완료 02-05'],auto:true,mode:'확인만',modes:['확인만'],when:'기안 다음 날부터 매일 09:00, 완료되면 멈춤',how:'그룹웨어 기안 문서함에서 그 공문의 결재 상태를 봄. 완료되면 다음 단계(신청 안내 메일)를 시작. 반려되면 담당자에게 알림.',tpl:'',vars:[],n:'',log:['02-04 09:00 진행 중(2/3 결재)','02-05 09:00 결재 완료 → 신청 안내 메일 시작']},
+{t:'신청 안내 메일',who:JOB,wn:'예약 작업',sub:'결재 완료되면',st:['done','보냄 02-05'],auto:true,mode:'임시저장까지(보내기는 직접)',modes:['임시저장까지(보내기는 직접)','자동으로 보내기'],when:'공문 결재 완료 확인 즉시',how:'전 교직원(또는 정한 수신 그룹)에게 안내 메일. 신청서 양식과 결재 완료 공문 번호를 넣음.',tpl:'[제목] [총무팀] {학년도}학년도 {분기}분기 교직원 자녀학비보조금 신청 안내\n\n안녕하세요, 총무팀입니다.\n{학년도}학년도 {분기}분기 자녀학비보조금 신청을 아래와 같이 안내드립니다.\n\n1. 신청 기간: {시작일} ~ {마감일}\n2. 제출 서류: 신청서(붙임), 가족관계증명서, 납입영수증(고지서는 인정되지 않습니다)\n3. 해외 학교는 재학증명서(Certificate of Enrollment)를 함께 내 주세요.\n4. 관련 공문: {공문번호}',vars:['학년도','분기','시작일','마감일','공문번호'],n:'',log:['02-05 09:03 임시저장 → 담당자가 10:12에 보냄']},
+{t:'서류 스캔 올리기',who:ME,wn:'담당자',sub:'접수된 서류를 스캔해 사이트에 올림',st:['me','할 차례'],auto:null,when:'접수 기간 중 수시',how:'받은 서류를 스캔한 PDF를 사이트에 올림. 이것만 사람이 하는 일이고, 올리면 다음 단계가 자동으로 이어짐.',log:['03-10 PDF 2개(38쪽) 올림']},
+{t:'서류 판독',who:SITE,wn:'사이트',sub:'패들로 읽고 기준표 규칙으로 판정',st:['run','38쪽 중 31쪽'],auto:true,mode:'올리면 바로',modes:['올리면 바로','버튼 눌러서'],when:'PDF를 올리면 바로',how:'사이트 안 패들이 글자·자리를 읽고 판독 기준표의 양식별 칸 규칙으로 값을 뽑음. 자격·횟수 확인(재직기간·자녀 수·대학 학기 한도)과 금액·증빙 확인(영수증 꼴·장학금·학생회비·해외 선납)도 여기서 함. 못 읽은 칸은 확인 필요로.',n:'Claude 사용량 없음. 규칙은 판독 기준표 시안을 따름.',log:['03-10 14:02 31쪽 읽음, 확인 필요 4건']},
+{t:'신청자 확인 메일',who:JOB,wn:'예약 작업',sub:'소속 담당자에게 사번·소속 묻기',st:['wait','판독 끝나면'],auto:false,mode:'임시저장까지(보내기는 직접)',modes:['임시저장까지(보내기는 직접)','자동으로 보내기'],when:'판독이 끝나고 확인할 사람이 있으면',how:'신청자의 소속 담당자(병원별 인사 담당자, 교원급여 담당자 등)에게 사번·소속·직급·임용일(재직 여부)을 묻는 메일. 소속별로 나눠 보냄.',tpl:'[제목] [총무팀] {분기}분기 자녀학비보조 신청자 재직 확인 요청\n\n안녕하세요, 총무팀입니다.\n{분기}분기 자녀학비보조 신청자 명단(붙임)의 사번·소속·직급·임용일을 확인해 {회신기한}까지 회신 부탁드립니다.',vars:['분기','회신기한','명단'],log:[]},
+{t:'보완 요청 메일',who:JOB,wn:'예약 작업',sub:'빠진·틀린 서류를 신청인에게',st:['wait','판독 끝나면'],auto:false,mode:'임시저장까지(보내기는 직접)',modes:['임시저장까지(보내기는 직접)','자동으로 보내기'],when:'판독에서 ‘서류 다시 받기’가 나온 신청인마다',how:'신청인에게 무엇이 빠졌는지(예: 고지서만 냄 → 납부확인서, 해외 학교 → 재학증명서) 적어 보냄. 사이트의 보완 요청 문구를 그대로 씀.',tpl:'[제목] [총무팀] 자녀학비보조 신청 서류 보완 요청\n\n{신청인} 선생님, 안녕하세요. 총무팀입니다.\n제출하신 {분기}분기 자녀학비보조 신청 서류 중 아래 서류를 {보완기한}까지 보내 주세요.\n\n- {보완내용}',vars:['신청인','분기','보완내용','보완기한'],log:[]},
+{t:'지원내역 엑셀',who:SITE,wn:'사이트',sub:'결재 붙임 양식 그대로',st:['wait','확인 끝나면'],auto:true,mode:'확인 필요 0건이면 바로',modes:['확인 필요 0건이면 바로','버튼 눌러서'],when:'확인 필요가 모두 풀리면',how:'3분기 지원내역 엑셀 양식 그대로 만들고 소속→성명 순으로 정렬. 누적 횟수 칸 포함.',log:[]},
+{t:'지급 기안',who:JOB,wn:'예약 작업',sub:'지원내역 엑셀을 증빙으로',st:['wait','엑셀 나오면'],auto:false,mode:'임시저장까지(상신은 직접)',modes:['임시저장까지(상신은 직접)','결재 요청까지 자동'],when:'지원내역 엑셀이 확정되면',how:'지급 기안을 만들고 지원내역 엑셀을 붙임. 금액 합계로 결재선을 고름.',tpl:'[제목] {학년도}학년도 {분기}분기 교직원 자녀학비보조금 지급(안)\n\n1. 관련: {공문번호}\n2. {분기}분기 자녀학비보조금을 아래와 같이 지급하고자 합니다.\n  가. 대상: {인원}명\n  나. 금액: 금{합계}원\n붙임 지원내역 1부. 끝.',vars:['학년도','분기','공문번호','인원','합계'],n:'그룹웨어 첨부 자동 업로드가 지난 시험에서 안 됐어요. 붙임은 담당자가 직접 올려야 할 수 있음(시험 필요).',log:[]},
+{t:'마감',who:SITE,wn:'사이트',sub:'분기 닫고 백데이터에 반영',st:['wait','지급 후'],auto:true,mode:'지급 기안 결재 완료 후',modes:['지급 기안 결재 완료 후','버튼 눌러서'],when:'지급 기안 결재 완료 확인 뒤',how:'이번 분기 지원 기록을 누적 내역(백데이터)에 더하고 분기를 닫음. 다음 분기 승인공문 예약을 켬.',guess:'가정: 마감 단계는 제가 짐작해 넣은 것이에요. 실제로 하는 일이 있으면 알려 주세요.',log:[]}];
+let cur=4;
+function list(){const el=document.getElementById('steps');el.innerHTML='';S.forEach((s,i)=>{if(i) el.insertAdjacentHTML('beforeend','<div class="arrow"></div>');const d=document.createElement('div');d.className='step'+(i===cur?' on':'');d.style.setProperty('--c',s.who.replace('var(','').replace(')','')?s.who:'');d.style.cssText+=';--c:'+getComputedStyle(document.documentElement).getPropertyValue(s.who.slice(4,-1));
+ d.innerHTML=`<span class="no">${i+1}</span><span><b>${s.t}</b><small>${s.wn} · ${s.sub}</small></span><span>${s.auto===null?'':`<span class="st ${s.auto?'done':'wait'}" style="margin-right:4px">${s.auto?'자동 켬':'자동 끔'}</span>`}<span class="st ${s.st[0]}">${s.st[1]}</span></span>`;d.onclick=()=>{cur=i;list();panel();};el.append(d);});}
+function fill(t){const v={학년도:'2027',분기:'1',시작일:'2027-02-10',마감일:'2027-03-20',공문번호:'총무팀-2027-00012',회신기한:'2027-03-25',신청인:'홍길동',보완내용:'납입영수증(고지서는 납부 확인이 안 되어 인정되지 않습니다)',보완기한:'2027-03-27',인원:'14',합계:'11,357,000',명단:'붙임'};return t.replace(/\{(.+?)\}/g,(m,k)=>v[k]||m);}
+function panel(){const s=S[cur],p=document.getElementById('panel'),c=getComputedStyle(document.documentElement).getPropertyValue(s.who.slice(4,-1));
+ p.innerHTML=`<h2><span class="who" style="background:${c}">${s.wn}</span>${cur+1}. ${s.t}</h2><p style="color:var(--sub);margin:0 0 8px">${s.how}</p>
+ ${s.auto===null?'':`<div class="row"><span>자동화</span><span><label class="sw"><input type="checkbox" id="on" ${s.auto?'checked':''}><i></i></label> <span id="onl">${s.auto?'켜짐':'꺼짐(담당자가 직접)'}</span></span></div>
+ <div class="row"><span>어디까지 자동</span><span><select id="md">${s.modes.map(m=>`<option ${m===s.mode?'selected':''}>${m}</option>`).join('')}</select>${/자동으로 보내기|결재 요청까지/.test(s.mode)?' <span class="st run">밖으로 나가는 일</span>':''}</span></div>`}
+ <div class="row"><span>언제</span><span>${s.when}</span></div>
+ ${s.tpl?`<div class="row"><span>문구</span><span><div style="margin-bottom:4px">${s.vars.map(v=>`<span class="chip" data-v="${v}">{${v}}</span>`).join('')}<span class="log">누르면 넣어져요</span></div><textarea id="tp">${s.tpl}</textarea><div style="margin-top:6px"><b style="font-size:12px;color:var(--sub)">미리 보기(보기 값)</b><div class="prev" id="pv">${fill(s.tpl)}</div></div></span></div>`:''}
+ ${s.guess?`<div class="note guess">${s.guess}</div>`:''}${s.n?`<div class="note">${s.n}</div>`:''}
+ <div class="row" style="border:0"><span>실행 기록</span><span class="log">${s.log.length?s.log.map(x=>`<div>${x}</div>`).join(''):'아직 없음'}</span></div>
+ <div style="display:flex;gap:8px;margin-top:6px">${s.auto===null?'<button class="btn">PDF 올리기</button>':'<button class="btn">지금 한 번 실행</button><button class="btn l">문구 저장</button>'}</div>`;
+ const on=document.getElementById('on');if(on)on.onchange=()=>{s.auto=on.checked;list();panel();};
+ const md=document.getElementById('md');if(md)md.onchange=()=>{s.mode=md.value;panel();};
+ const tp=document.getElementById('tp');if(tp){tp.oninput=()=>{s.tpl=tp.value;document.getElementById('pv').textContent=fill(tp.value);};p.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{const a=tp.selectionStart;tp.value=tp.value.slice(0,a)+'{'+ch.dataset.v+'}'+tp.value.slice(tp.selectionEnd);tp.oninput();});}}
+list();panel();
+</script>
+<section style="padding:0 28px 30px;max-width:1400px"><div class="panel" style="position:static">
+<h2 style="font-size:16px">어떻게 돌아가나</h2>
+<ol style="margin:6px 0;padding-left:20px"><li><b style="color:var(--site)">사이트</b>가 혼자 하는 일: 서류 판독, 지원내역 엑셀, 마감. Claude 앱 안에서 돌아 그룹웨어에는 들어가지 못함.</li>
+<li><b style="color:var(--job)">예약 작업</b>: 기안·결재 확인·메일 세 가지(신청 안내, 신청자 확인, 보완 요청)·지급 기안. 정해진 시각에 Claude가 그룹웨어에 로그인해서 함. 사이트의 켜기·끄기와 문구를 읽어 그대로 따름.</li>
+<li><b style="color:var(--me)">담당자</b>: 스캔 올리기. 그리고 ‘임시저장까지’로 둔 단계는 그룹웨어에서 직접 보내거나 상신.</li></ol>
+<p class="log">처음에는 메일·기안을 모두 ‘임시저장까지’로 두고, 몇 분기 써 보고 믿을 만하면 하나씩 ‘자동으로 보내기’로 바꾸는 것을 권합니다.</p></div></section>
+</body></html>
