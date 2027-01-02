@@ -1,0 +1,37 @@
+[hidden]{display:none!important}
+/* ---- 자동화 시안에서 더한 모양 */
+.demo{background:var(--warn-soft);color:var(--warn);padding:7px var(--gut-r) 7px var(--gut-l);display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.demo button{font:inherit;border:1px solid var(--warn);background:none;color:inherit;border-radius:14px;padding:3px 11px;cursor:pointer}
+.demo button[aria-pressed=true]{background:var(--warn);color:var(--panel);font-weight:bold}
+.trk{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:start}
+.trk button{font:inherit;color:inherit;border:0;background:none;padding:0 4px;text-align:center;position:relative;cursor:pointer;line-height:1.4}
+.trk i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;margin:0 auto 7px;background:var(--sunk);color:var(--muted);font-style:normal;font-weight:bold;position:relative;z-index:1}
+.trk button+button::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--sunk)}
+.trk.no button+button::before{display:none}
+.trk .done i{background:var(--ok);color:var(--on-accent)} .trk button.done+button::before{background:var(--ok)}
+.trk .run i{background:var(--accent);color:var(--on-accent)} .trk .stop i{background:var(--bad);color:var(--on-accent)}
+.trk b{display:block;font-weight:normal} .trk span{display:block;font-size:12.5px;color:var(--muted)} .trk .stop span{color:var(--bad);font-weight:bold}
+.trks{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,8fr) minmax(0,3fr);gap:10px}
+.trks h3{font-size:13px;margin:0 0 12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:start}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.todo{display:flex;flex-direction:column}
+.todo button{font:inherit;color:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 2px;align-items:center;cursor:pointer}
+.todo button:first-child{border:0}.todo button:hover{background:var(--sunk)}.todo b{display:block}
+.bars{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:7px 10px;align-items:center;font-variant-numeric:tabular-nums}
+.bars div{height:16px;background:var(--sunk);border-radius:4px;overflow:hidden}.bars div i{display:block;height:100%;background:var(--accent)}
+.al{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}.al:first-child{border-top:0}.al.on{background:var(--accent-soft)}
+.al .go{font:inherit;color:inherit;border:0;background:none;text-align:left;padding:10px 4px 10px 12px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;cursor:pointer}
+.al .no{font-weight:bold;font-size:16px;text-align:right;color:var(--muted)} .al b{display:block} .al small{display:block;font-size:12.5px;color:var(--muted)}
+.al .s{font-size:12.5px;color:var(--muted);text-align:right}.al .s.done{color:var(--ok)}.al .s.run{color:var(--accent);font-weight:bold}.al .s.stop{color:var(--bad);font-weight:bold}
+.alist{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ag{font-size:13px;color:var(--muted);margin:2px 0 -6px}
+.sw{display:grid;place-items:center;width:64px;min-height:44px;cursor:pointer;font-size:12.5px;color:var(--muted);position:relative}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}.sw i{display:block;width:42px;height:24px;border-radius:12px;background:#8a93a3;position:relative}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw input:checked+i{background:var(--ok)}.sw input:checked+i::after{left:21px}.sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.det{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;gap:0}
+.fr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 14px;padding:10px 0;border-top:1px solid var(--line)}.fr>span:first-child{color:var(--muted)}.fr ul{margin:0;padding-left:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg label{border:1px solid var(--line);border-radius:7px;padding:6px 11px;cursor:pointer;display:flex;gap:7px;align-items:center}.seg label:has(:checked){border-color:var(--accent);background:var(--accent-soft)}
+.det textarea{min-height:260px;line-height:1.6;margin:6px 0}.det input[type=text]{width:100%}
+@media(max-width:1000px){.two,.trks{grid-template-columns:minmax(0,1fr)}.trk{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}.trk button+button::before{display:none}.det{position:static;max-height:none}}
