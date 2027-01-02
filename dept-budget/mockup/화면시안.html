@@ -1,0 +1,353 @@
+<title>부서운영비 화면 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: 위 머리글(회차·설정) + 단계 표시줄(메뉴 겸 상태) + 단계별 본문. 시안 메모는 각 화면 맨 위 상자. 자녀학비보조 시안과 같은 색 체계 */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1d2330; --muted:#677084; --line:#dfe3ea; --head:#f0f2f6; --sunk:#eceef2;
+  --accent:#1f5fbf; --accent-soft:#e8f0fc; --on-accent:#ffffff;
+  --ok:#1e7a46; --ok-soft:#e5f4ea; --warn:#a35a00; --warn-soft:#fff3e0; --bad:#b3261e; --bad-soft:#fdeceb;
+  --memo:#5b3fa8; --memo-soft:#f1edfb; --input:#fffdf3;
+  --gut-l:max(20px, env(safe-area-inset-left, 0px)); --gut-r:max(20px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14171d; --panel:#1c2028; --ink:#e4e8ef; --muted:#9aa3b5; --line:#323947; --head:#252a34; --sunk:#2a2f39;
+  --accent:#7aa7ec; --accent-soft:#1f2c42; --on-accent:#0f1520;
+  --ok:#6cc896; --ok-soft:#173025; --warn:#e8a65a; --warn-soft:#3a2a16; --bad:#f08a80; --bad-soft:#3d1d1b;
+  --memo:#b9a4f0; --memo-soft:#2a2340; --input:#22262f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171d; --panel:#1c2028; --ink:#e4e8ef; --muted:#9aa3b5; --line:#323947; --head:#252a34; --sunk:#2a2f39;
+  --accent:#7aa7ec; --accent-soft:#1f2c42; --on-accent:#0f1520;
+  --ok:#6cc896; --ok-soft:#173025; --warn:#e8a65a; --warn-soft:#3a2a16; --bad:#f08a80; --bad-soft:#3d1d1b;
+  --memo:#b9a4f0; --memo-soft:#2a2340; --input:#22262f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.proto{background:var(--memo);color:var(--panel);font-size:12.5px;padding:6px var(--gut-r) 6px var(--gut-l);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.proto label{display:flex;gap:6px;align-items:center;cursor:pointer}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding-block:10px;padding-left:var(--gut-l);padding-right:var(--gut-r);display:flex;gap:14px;align-items:center;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{font-size:16px;margin:0;letter-spacing:-.2px}
+.qbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--ink)}
+.side{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.side button{font:inherit;border:1px solid transparent;background:none;color:var(--muted);padding:6px 10px;border-radius:6px;cursor:pointer}
+.side button[aria-pressed="true"]{background:var(--sunk);color:var(--ink);font-weight:bold}
+.saved{font-size:12px;color:var(--muted)}
+.stepper{background:var(--panel);border-bottom:1px solid var(--line);padding-block:10px;padding-left:var(--gut-l);padding-right:var(--gut-r);display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.stepper button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;position:relative}
+.stepper button:hover{border-color:var(--accent)}
+.stepper button[aria-current="step"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.stepper .no{font-size:11px;color:var(--muted);letter-spacing:.3px}
+.stepper .nm{font-weight:bold}
+.stepper .st{font-size:12px}
+.s-done .st{color:var(--ok)} .s-doing .st{color:var(--accent)} .s-warn .st{color:var(--warn)} .s-bad .st{color:var(--bad)} .s-wait .st{color:var(--muted)}
+.stepper .dot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%}
+.s-done .dot{background:var(--ok)} .s-doing .dot{background:var(--accent)} .s-warn .dot{background:var(--warn)} .s-bad .dot{background:var(--bad)} .s-wait .dot{background:var(--line)}
+.phase{grid-column:1/-1;display:flex;gap:16px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+main{max-width:1440px;margin:0 auto;padding-block:18px 40px;padding-left:var(--gut-l);padding-right:var(--gut-r);display:flex;flex-direction:column;gap:14px}
+.memo{border:1px dashed var(--memo);background:var(--memo-soft);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:13px}
+.memo b.t{color:var(--memo);display:block;margin-bottom:4px}
+.memo ul{margin:0;padding-left:18px} .memo li{margin:2px 0}
+body.nomemo .memo{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card h2 .sub{font-size:12px;color:var(--muted);font-weight:normal}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.b{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.b.p{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.b.sm{padding:3px 9px;font-size:12px}
+.b:focus-visible,.stepper button:focus-visible,.side button:focus-visible,.chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--muted)}
+.tile b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tile.alert b{color:var(--bad)}
+.todo{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.todo li{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;flex-wrap:wrap}
+.todo li .what{flex:1 1 260px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--head);white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.c,th.c{text-align:center}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--accent-soft)}
+tr.sel td{background:var(--accent-soft)}
+tr.sum td{background:var(--head);font-weight:bold}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;margin:1px 2px 1px 0;white-space:nowrap}
+.t-bad{background:var(--bad-soft);color:var(--bad)} .t-warn{background:var(--warn-soft);color:var(--warn)}
+.t-ok{background:var(--ok-soft);color:var(--ok)} .t-info{background:var(--accent-soft);color:var(--accent)}
+.t-wait{background:var(--sunk);color:var(--muted)}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:3px 10px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.muted{color:var(--muted)}
+.neg{color:var(--bad)}
+.notice{padding:9px 12px;border-radius:8px;background:var(--warn-soft);color:var(--warn)}
+.notice.bad{background:var(--bad-soft);color:var(--bad)}
+.notice.ok{background:var(--ok-soft);color:var(--ok)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:13px;align-items:baseline}
+.kv>span:nth-child(odd){color:var(--muted)}
+.copybox{border:1px solid var(--line);border-radius:8px;background:var(--sunk);padding:10px 12px;white-space:pre-wrap;font-size:13px;line-height:1.7;min-width:0}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.field input,.field select{color:var(--ink);font-size:14px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted)}
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.check li{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;flex-wrap:wrap}
+.mk{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:bold;flex:none}
+.mk.y{background:var(--ok-soft);color:var(--ok)} .mk.n{background:var(--bad-soft);color:var(--bad)} .mk.w{background:var(--warn-soft);color:var(--warn)}
+.icard{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.icard.bad{border-left-color:var(--bad)} .icard.ok{border-left-color:var(--ok)}
+.icard .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.icard .hd .amt{margin-left:auto;font-variant-numeric:tabular-nums}
+.cards{display:flex;flex-direction:column;gap:8px}
+.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.timeline li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.timeline li b{font-size:13px}
+.timeline li.done{border-color:var(--ok);background:var(--ok-soft)}
+.timeline li.now{border-color:var(--bad);background:var(--bad-soft)}
+.timeline .d{font-variant-numeric:tabular-nums;color:var(--muted)}
+@media (prefers-reduced-motion: no-preference){.stepper button{transition:border-color .15s}}
+</style>
+
+<style>
+/* v2: 화면 2개(지급·정산) + 설정. 단계 표시줄 대신 탭과 한 줄 일정 */
+.tabs{display:flex;gap:4px;margin-left:8px}
+.tabs button{font:inherit;font-weight:bold;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:7px 18px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.flow{background:var(--panel);border-bottom:1px solid var(--line);padding-block:8px;padding-left:var(--gut-l);padding-right:var(--gut-r);display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px}
+.flow span.f{padding:3px 10px;border-radius:12px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.flow span.f.done{background:var(--ok-soft);color:var(--ok)}
+.flow span.f.now{background:var(--bad-soft);color:var(--bad);font-weight:bold}
+.flow i{font-style:normal;color:var(--muted)}
+details.sec{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+details.sec>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"▸";color:var(--muted);width:12px}
+details.sec[open]>summary::before{content:"▾"}
+details.sec>summary h2{font-size:15px;margin:0}
+details.sec>summary .st{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+details.sec>.in{padding:0 16px 14px;display:flex;flex-direction:column;gap:12px}
+details.more>summary{cursor:pointer;color:var(--accent);font-size:13px}
+.det{border:1px solid var(--accent);border-radius:10px;padding:12px 14px;background:var(--panel);display:flex;flex-direction:column;gap:10px}
+.det h3{margin:0;font-size:15px}
+td.hl{background:var(--bad-soft);color:var(--bad)}
+td.hw{background:var(--warn-soft);color:var(--warn)}
+</style>
+
+<div class="proto">
+  <b>화면 시안 v6</b><span>가짜 자료 · 탭 이동·접기·행 선택만 됨 · 오늘을 2026-12-24(정산 마감 다음 날)로 가정</span>
+  <label><input type="checkbox" id="memoToggle" checked> 시안 메모 보기</label>
+</div>
+<header>
+  <h1>부서운영비 정산</h1>
+  <div class="qbox">
+    <label for="cycle" class="muted">회차</label>
+    <select id="cycle"><option>2026년 11-12월</option><option>2026년 9-10월 (마감)</option></select>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="side">
+    <button type="button" data-tab="set" id="sideSet">설정</button>
+    <span class="saved">앱 저장소에 저장됨 · 12:04</span>
+  </div>
+</header>
+<div class="flow" id="flow"></div>
+<main id="main"></main>
+
+<script>
+'use strict';
+// ===== 가짜 자료 (시험용 이름·부서 묶음, 실제 자료 아님)
+// m: [[11월 일반, 11월 단기], [12월 일반, 12월 단기]]
+const U = [
+  {no:1, dept:'총무팀·재무팀·시설관리팀', holder:'김가상', prev:'김가상', bank:'우리은행', inList:true, m:[[12,0],[12,0]], add:0, back:0, used:745300, sub:'12-22', is:[]},
+  {no:2, dept:'학사지원팀', holder:'이시험', prev:'이시험', bank:'신한은행', inList:true, m:[[6,0],[6,0]], add:0, back:0, used:372000, sub:'12-19', is:[['보완','영수증 3: 지출증빙 표시 없음']]},
+  {no:3, dept:'연구지원팀', holder:'박예시', prev:'박예시', bank:'우리은행', inList:true, m:[[6,0],[6,0]], add:0, back:0, used:380360, listed:363360, sub:'12-23', is:[['확인','정산금액 363,360 ≠ 항목 합 380,360']]},
+  {no:4, dept:'학생상담센터', holder:'최더미', prev:'최더미', bank:'KB국민은행', inList:true, pay3:330000, m:[[4,2],[4,2]], add:0, back:0, used:318500, sub:'12-18', is:[['보완','영수증 2: 식별번호가 학교 번호 아님']]},
+  {no:5, dept:'입학팀', holder:'정샘플', prev:'정샘플', bank:'하나은행', inList:true, m:[[5,0],[5,0]], add:0, back:60000, used:268000, sub:'12-20', is:[['확인','영수증 4: 꽃 구입']]},
+  {no:6, dept:'교무팀', holder:'한가짜', prev:'한가짜', bank:'신한은행', inList:true, m:[[4,0],[4,0]], add:30000, back:0, used:281200, sub:'12-22', is:[['보완','영수증 1: 기간 밖(10-28 승인)']]},
+  {no:7, dept:'기획팀', holder:'오테스', prev:'오테스', bank:'우리은행', inList:true, m:[[5,0],[5,0]], add:0, back:0, used:290000, sub:'12-23', is:[['보완','사용액 미달 10,000원'],['확인','영수증 5: 홍보팀과 승인번호 같음']]},
+  {no:8, dept:'홍보팀', holder:'윤모의', prev:'장이전', bank:'IBK기업은행', inList:true, m:[[3,0],[3,0]], add:0, back:0, used:186400, sub:'12-21', is:[['확인','영수증 2: 기획팀과 승인번호 같음']]},
+  {no:9, dept:'도서관', holder:'장해외', prev:'노정상', bank:'농협은행', inList:false, m:[[4,0],[4,0]], add:0, back:0, used:null, sub:null, is:[]},
+  {no:10, dept:'국제교류팀', holder:'강신입', prev:'강신입', bank:'우리은행', inList:true, m:[[3,0],[3,0]], add:0, back:30000, used:null, sub:null, is:[]},
+  {no:11, dept:'산학협력팀', holder:'문두명', prev:'문두명', bank:'부산은행', inList:true, m:[[7,0],[6,0]], add:0, back:0, used:401900, sub:'12-17', is:[['확인','영수증 6: 사진 흐림, 홈택스 대조']]},
+  {no:12, dept:'학생지원팀', holder:'서누락', prev:'서누락', bank:'신한은행', inList:true, m:[[6,1],[6,1]], add:0, back:0, used:402700, sub:'12-19', is:[]},
+];
+const CHANGES = [
+  {apply:'11·12월 칸 지움 · 입학팀 5→4명', dept:'입학팀', who:'백제외 사원', kind:'퇴사', date:'2026-11-03', res:'11·12월 환수 60,000원', st:['warn','회신 대기'], mail:true},
+  {apply:'12월 칸 지움 · 국제교류팀 12월 3→2명', dept:'국제교류팀', who:'윤사직 주임', kind:'퇴사', date:'2026-12-10', res:'12월 환수 30,000원', st:['bad','메일 안 보냄'], mail:true, months:'12월', amt:30000},
+  {apply:'12월 칸 추가 · 교무팀 12월 4→5명', dept:'교무팀', who:'정입사 사원', kind:'입사', date:'2026-12-02', res:'12월 추가 지급 30,000원', st:['warn','추가 지급 중']},
+  {apply:'11·12월 칸 추가 (15일 당일 → 담당자 판단: 지급)', dept:'기획팀', who:'노보름 사원', kind:'입사', date:'2026-11-15', res:'15일 당일 → 지급(담당자 판단)', st:['ok','명단 반영']},
+  {apply:'예금주 장이전 → 윤모의', dept:'홍보팀', who:'장이전 대리', kind:'퇴사·담당자', date:'2026-10-31', res:'예금주 장이전 → 윤모의', st:['ok','명단 반영']},
+];
+const P = {gen:30000, short:15000, m1:11, m2:12, year:2026, due:'2026-12-23', paid:'2026-11-06'};
+const won = n => Number(n).toLocaleString('ko-KR');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base = u => (u.m[0][0] + u.m[1][0]) * P.gen + (u.m[0][1] + u.m[1][1]) * P.short;
+const fin = u => base(u) + u.add - u.back;
+const mc = (i, k) => U.reduce((s, u) => s + u.m[i][k], 0);
+const total = U.reduce((s, u) => s + base(u), 0);
+const wd = iso => '일월화수목금토'[new Date(iso + 'T00:00:00').getDay()];
+const krDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${y}년 ${m}월 ${d}일(${wd(iso)})`; };
+const subNo = U.filter(u => !u.sub);
+const cntK = k => U.reduce((s, u) => s + u.is.filter(i => i[0] === k).length, 0);
+const rosterIssues = [
+  ['n', '도서관: 예금주 장해외가 도서관 명단에 없음'],
+  ['n', '학생상담센터: 출납명세서 330,000원 ≠ 명단 300,000원'],
+  ['w', '홍보팀: 예금주 바뀜 장이전 → 윤모의 (담당자 퇴사, 입퇴사에 기록 있음)'],
+];
+const memo = (title, items) => `<div class="memo"><b class="t">시안 메모 · ${title}</b><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+const copyBtn = id => `<button class="b sm" type="button" data-copy="${id}">복사</button>`;
+const mk = k => `<span class="mk ${k}">${k === 'y' ? '✓' : k === 'n' ? '✕' : '!'}</span>`;
+const sec = (id, title, status, inner, open) => `<details class="sec" id="${id}"${open ? ' open' : ''}><summary><h2>${title}</h2><span class="st">${status}</span></summary><div class="in">${inner}</div></details>`;
+const tag = (cls, t) => `<span class="tag t-${cls}">${esc(t)}</span>`;
+
+let tab = 'settle', sel = 2;
+
+function flow() {
+  return `<span class="f done">지급 결의 11-04</span><i>→</i><span class="f done">입금·안내 메일 11-06</span><i>→</i><span class="f now">정산 마감 ${krDate(P.due)} · 미제출 ${subNo.length}</span><i>→</i><span class="f">정산 결의(대체결의서)</span><i>→</i><span class="f">1-2월 명단·비예산 결의 (12월 말)</span><i>→</i><span class="f">1월 초 입금</span>`;
+}
+
+const V = {};
+V.pay = () => {
+  const n1 = mc(0,0), s1 = mc(0,1), n2 = mc(1,0), s2 = mc(1,1);
+  const title = `[총무팀] ${P.year}학년도 부서운영비 지급 건(${P.m1}-${P.m2}월)`;
+  const body = `1. ${P.m1}월: ${n1 + s1}명(${n1}명*30,000원 + ${s1}명*15,000원)\n2. ${P.m2}월: ${n2 + s2}명(${n2}명*30,000원 + ${s2}명*15,000원)`;
+  const notice = `안녕하십니까, 총무처 총무팀 {담당자}입니다.\n\n금일 부서운영비(${P.year}년 ${P.m1}-${P.m2}월)가 각 부서 담당자에게 입금되었음을 안내드립니다.\n전보발령, 휴직 등에 따라 지급대상자가 일부 변경된 부서가 있을 수 있으니 반드시 명단과 금액을 확인하여 주시기 바랍니다.\n\n포털(업무시스템) 내 부서운영비 메뉴를 활용하여 정산서 제출을 요청드리오니\n첨부파일 매뉴얼과 정산 양식을 이용하여 ${krDate(P.due)}까지 부서운영비를 정산을 완료하여 주시기 바랍니다.\n\n기한 내 정산서 미제출 시 다음 부서운영비 지급이 불가하므로 원활한 지급을 위해 반드시 기한을 지켜 제출해 주시면 감사하겠습니다.\n\n[주의사항]\n- (보내 주신 주의사항 6줄 그대로)\n\n부서운영(단합)비 관련하여 궁금한 점이 있으시다면 언제든지 연락주시기 바랍니다.\n\n감사합니다.\n{담당자} 올림`;
+  const c = CHANGES[1];
+  const back = `안녕하십니까, 총무처 총무팀입니다.\n\n${P.year}년 ${P.m1}-${P.m2}월 부서운영비와 관련하여\n면직자 발생에 따른 ${c.months} 부서운영비 ${c.amt / 10000}만원을 환수 요청하고자 안내 드립니다.\n\n  -대상자: ${c.who}\n  -환수 금액: ${won(c.amt)}원\n  -입금 계좌: {설정의 수납 계좌}\n\n위 계좌로 입금 후 송금확인증을 본 메일로 회신해주시기 바랍니다.\n문의사항이 있으신 경우, 내선번호로 연락 부탁 드립니다.\n\n업무 협조에 감사합니다.`;
+  return `
+${memo('지급', ['한 화면에 위에서 아래로 일하는 순서대로 둡니다: 명단 → 결의서 → 안내 메일 → 기간 중 입퇴사.', '구역마다 오른쪽에 상태가 보이고, 끝난 구역은 접어 둡니다.', '명단은 순번별 11월·12월 인원과 금액, 합계를 바로 보이게 했습니다. 출납명세서 목록처럼 긴 것만 "펼치기" 안에 둡니다.', '명단 변동은 사이트에 적기만 하면 됩니다(부서·이름·구분·날짜). 사이트가 15일 기준으로 명단 칸을 고치고, 고친 명단을 지금 양식 그대로 엑셀로 받을 수 있습니다.', '변동은 자주 없으므로 맨 아래에 접어 둡니다. 없으면 "이번 회차 변동 없음" 한 줄과 입력 칸만 보입니다(시안에는 예시 변동을 넣어 둠).', '지급 결의 뒤에 생긴 변동은 지급 결의를 바꾸지 않고, 환수·추가 지급과 정산 결의서 최종 인원, 다음 회차 명단에 들어갑니다.'])}
+${sec('s-roster', '명단 확인', `${tag('bad', '확인 2')}${tag('warn', '바뀜 1')}`, `
+  <div class="row"><span class="muted">2026년 11-12월 지급 명단 · ${U.length}건 · 11월 ${n1 + s1}명 · 12월 ${n2 + s2}명 · ${won(total)}원</span><button class="b sm" type="button">고친 명단 엑셀 받기</button><button class="b sm" type="button">명단 파일로 다시 올리기</button><button class="b sm" type="button">출납명세서 붙여넣기</button></div>
+  <ul class="check">${rosterIssues.map(([k, t]) => `<li>${mk(k)}<span>${esc(t)}</span></li>`).join('')}</ul>
+  <div class="scroll"><table>
+    <thead><tr><th rowspan="2">순번</th><th rowspan="2">부서</th><th colspan="2" class="c">11월</th><th colspan="2" class="c">12월</th><th rowspan="2" class="n">합계 금액</th><th rowspan="2">예금주</th><th rowspan="2">확인</th></tr>
+    <tr><th class="n">인원</th><th class="n">금액</th><th class="n">인원</th><th class="n">금액</th></tr></thead>
+    <tbody>${U.map(u => { const ma = i => u.m[i][0] * P.gen + u.m[i][1] * P.short, pp = i => `${u.m[i][0] + u.m[i][1]}${u.m[i][1] ? ` <span class="muted">(반일제 ${u.m[i][1]})</span>` : ''}`; const k = !u.inList || u.pay3 ? 'n' : u.prev !== u.holder ? 'w' : 'y'; return `<tr><td>${u.no}</td><td>${esc(u.dept)}</td><td class="n">${pp(0)}</td><td class="n">${won(ma(0))}</td><td class="n">${pp(1)}</td><td class="n">${won(ma(1))}</td><td class="n"><b>${won(base(u))}</b></td><td>${esc(u.holder)}</td><td>${mk(k)}</td></tr>`; }).join('')}
+    <tr class="sum"><td colspan="2">합계</td><td class="n">${n1 + s1}</td><td class="n">${won(n1 * P.gen + s1 * P.short)}</td><td class="n">${n2 + s2}</td><td class="n">${won(n2 * P.gen + s2 * P.short)}</td><td class="n">${won(total)}</td><td colspan="2"></td></tr></tbody></table></div>`, true)}
+${sec('s-resol', '지급 결의서', tag('ok', '11-04 상신'), `
+  <div class="kv">
+    <span>결의명·제목</span><span><span id="c-title">${esc(title)}</span> ${copyBtn('c-title')}</span>
+    <span>금액</span><span>${won(total)}원 <span class="muted">(명단 합계와 같음)</span></span>
+    <span>출납</span><span>${esc(U[0].holder)} 외 ${U.length - 1}명</span>
+    <span>결의내역</span><span><span class="copybox" id="c-body" style="display:inline-block">${esc(body)}</span> ${copyBtn('c-body')}</span>
+  </div>
+  <details class="more"><summary>출납명세서용 목록 (${U.length}건)</summary><div class="scroll" style="margin-top:8px"><table><thead><tr><th>순번</th><th>은행</th><th>예금주</th><th class="n">금액</th></tr></thead>
+  <tbody>${U.map(u => `<tr><td>${u.no}</td><td>${esc(u.bank)}</td><td>${esc(u.holder)}</td><td class="n">${won(base(u))}</td></tr>`).join('')}</tbody></table></div></details>`)}
+${sec('s-notice', '입금·안내 메일', tag('ok', '11-06 보냄'), `
+  <div class="row"><label class="field" for="paidDate">입금일<input id="paidDate" type="date" value="${P.paid}"></label><label class="field" for="dueDate">정산 마감일<input id="dueDate" type="date" value="${P.due}"></label></div>
+  <div class="row"><b>메일 본문</b>${copyBtn('c-notice')}<span class="muted">받는 사람은 전 직원(사이트에서 다루지 않음)</span></div>
+  <div class="copybox" id="c-notice">${esc(notice)}</div>`)}
+${sec('s-change', '명단 변동 <span class="muted" style="font-weight:normal;font-size:12px">있을 때만</span>', `${tag('bad', '환수 메일 1')}${tag('warn', '추가 지급 1')}`, `
+  <div class="row">
+    <label class="field" for="cgDept">부서<select id="cgDept">${U.map(u => `<option>${esc(u.dept)}</option>`).join('')}</select></label>
+    <label class="field" for="cgName">이름·직급<input id="cgName" placeholder="예: 홍길동 사원"></label>
+    <label class="field" for="cgKind">구분<select id="cgKind"><option>입사</option><option>퇴사</option><option>전보(부서 이동)</option><option>휴직·복직</option><option>반일제 ↔ 전일제</option><option>부서 담당자(예금주) 변경</option></select></label>
+    <label class="field" for="cgDate">일자<input id="cgDate" type="date"></label>
+    <button class="b p" type="button" style="align-self:flex-end">명단에 반영</button>
+  </div>
+  <p class="muted" style="margin:0">15일 기준: 15일까지 입사 → 그달부터 지급 / 14일까지 퇴사 → 그달 환수 / 15일 당일·휴일 낀 건은 반영 전에 지급 여부를 물어봄</p>
+  <div class="scroll"><table><thead><tr><th>부서</th><th>대상자</th><th>구분</th><th>일자</th><th>명단에 반영된 내용</th><th>돈</th><th>상태</th><th></th></tr></thead>
+  <tbody>${CHANGES.map(x => `<tr><td>${esc(x.dept)}</td><td>${esc(x.who)}</td><td>${esc(x.kind)}</td><td>${x.date}</td><td>${esc(x.apply)}</td><td>${esc(x.res.includes('환수') || x.res.includes('추가') ? x.res : '')}</td><td>${tag(x.st[0], x.st[1])}</td><td>${x.mail ? '<button class="b sm" type="button">환수 메일</button>' : ''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row"><button class="b sm" type="button">고친 명단 엑셀 받기</button><span class="muted">지금 명단 양식(순번·부서·대상자·11월·12월·입금계좌·인원·입금액·정산 사용액·차액, 변동사항 표) 그대로</span></div>
+  <div class="row"><b>환수 메일 · 국제교류팀</b>${copyBtn('c-back')}<button class="b sm" type="button">보냄으로 표시</button></div>
+  <div class="copybox" id="c-back">${esc(back)}</div>`, false)}`;
+};
+
+V.settle = () => {
+  // 확인할 것: [순번, 구분, 짧은 제목, 사이트가 읽은 내용]
+  const CK = [
+    [2, '보완', '지출증빙 번호 안 보임', '영수증 3 · 12-09 ○○마트 58,000원: 현금영수증 사진에 지출증빙 표시와 식별번호 부분이 잘려 있음'],
+    [4, '보완', '식별번호가 학교 번호 아님', '영수증 2 · 12-05 ○○레스토랑 133,800원: 식별번호 01****5521 (개인 번호로 보임)'],
+    [6, '보완', '정산 기간 밖 영수증', '영수증 1 · 승인일 2026-10-28 (11-12월분에 청구)'],
+    [7, '보완', '사용액이 지급액보다 적음', '사용액 290,000원 < 지급액 300,000원 (10,000원 미달)'],
+    [3, '확인', '사용액과 총합 다름', '정산서 상단 정산금액 363,360원 · 항목 7개 합 380,360원 · 영수증 합 380,360원 → 접수 목록 사용액을 380,360원으로 고칠지'],
+    [5, '확인', '내역 이상: 꽃', '영수증 4 · 12-10 ○○플라워 45,000원: 품목 "꽃다발", 정산서 내역 "다과"'],
+    [7, '확인', '승인번호 중복', '영수증 5 승인번호 40417762 = 홍보팀 영수증 2 (같은 결제를 두 부서가 청구했는지)'],
+    [8, '확인', '승인번호 중복', '영수증 2 승인번호 40417762 = 기획팀 영수증 5'],
+    [11, '확인', '사진 흐림', '영수증 6: 금액·승인번호를 못 읽음 → 홈택스 매입 내역에서 확인'],
+  ];
+  const fix = CK.filter(c => c[1] === '보완'), chk = CK.filter(c => c[1] === '확인');
+  const dn = no => esc(U.find(x => x.no === no).dept);
+  const card = c => `<div class="icard${c[1] === '보완' ? ' bad' : ''}"><div class="hd"><b>${dn(c[0])}</b>${tag(c[1] === '보완' ? 'bad' : 'warn', c[1])}<b>${esc(c[2])}</b>${c[3].startsWith('영수증') ? '<button class="b sm" type="button" style="margin-left:auto">영수증 사진 보기</button>' : ''}</div><div class="muted">${esc(c[3])}</div><div class="row">${c[1] === '보완' ? '<label class="row" style="gap:6px"><input type="checkbox"> 연락함</label><input type="text" placeholder="메모" aria-label="메모" style="flex:1 1 200px;min-width:0">' : '<div class="chips"><button type="button" aria-pressed="false">문제없음</button><button type="button" aria-pressed="false">보완으로</button></div>'}</div></div>`;
+  const rows = U.map(x => {
+    const d = x.used == null ? null : x.used - fin(x);
+    const f = CK.filter(c => c[0] === x.no && c[1] === '보완').length, k = CK.filter(c => c[0] === x.no && c[1] === '확인').length;
+    const res = !x.sub ? tag('bad', '미제출') : (f ? tag('bad', `보완 ${f}`) : '') + (k ? tag('warn', `확인 ${k}`) : '') || tag('ok', '이상 없음');
+    return `<tr><td>${x.no}</td><td>${esc(x.dept)}</td><td>${x.sub || ''}</td><td class="n">${won(fin(x))}</td><td class="n">${x.used == null ? '' : won(x.used)}</td><td class="n${d != null && d < 0 ? ' neg' : ''}">${d == null ? '' : (d > 0 ? '+' : '') + won(d)}</td><td>${res}</td></tr>`;
+  }).join('');
+  const sumF = U.reduce((s, x) => s + fin(x), 0), sumU = U.reduce((s, x) => s + (x.used || 0), 0);
+  return `
+${memo('정산', ['영수증 전체 내역은 보여 주지 않습니다. 사이트가 다 읽고, 확인이 필요한 것만 모아 보여 줍니다.', '확인할 것: 내역 이상, 지출증빙·식별번호 안 보임/다름, 사용액과 총합 다름, 기간 밖, 승인번호 중복, 사용액 미달, 사진 흐림.', '"보완" = 부서에 직접 연락할 것(연락함 체크만). "확인" = 보시고 문제없음/보완으로 고를 것.', '"영수증 사진 보기"는 그 한 장만 띄웁니다. 아래 부서 표는 금액 요약만 둡니다.'])}
+<div class="tiles">
+  <div class="tile">제출<b>${U.length - subNo.length} / ${U.length}</b></div>
+  <div class="tile alert">미제출<b>${subNo.map(x => x.dept).join(', ')}</b></div>
+  <div class="tile alert">보완 (직접 연락)<b>${fix.length}건</b></div>
+  <div class="tile">확인 (보고 판단)<b>${chk.length}건</b></div>
+</div>
+<div class="card"><h2>확인할 것 <span class="sub">${CK.length}건 · 나머지 영수증은 이상 없음</span><span class="r"><button class="b sm p" type="button">ZIP·PDF 올리기</button><button class="b sm" type="button">접수 목록 PDF 올리기</button></span></h2>
+  <div class="cards">${fix.map(card).join('')}${chk.map(card).join('')}</div>
+</div>
+<div class="card"><h2>부서별 금액 요약</h2>
+  <div class="scroll"><table><thead><tr><th>순번</th><th>부서</th><th>제출일</th><th class="n">지급액</th><th class="n">사용액</th><th class="n">차액</th><th>결과</th></tr></thead>
+  <tbody>${rows}<tr class="sum"><td colspan="3">합계</td><td class="n">${won(sumF)}</td><td class="n">${won(sumU)}</td><td colspan="2"></td></tr></tbody></table></div>
+</div>
+${settleResol()}`;
+};
+
+function settleResol() {
+  // 가짜 자료: 환수·추가 지급을 반영한 최종 인원 (11월 −1, 12월 −1 −1 +1)
+  const a1 = mc(0,0) - 1, b1 = mc(0,1), a2 = mc(1,0) - 1, b2 = mc(1,1);
+  const x1 = a1 * P.gen + b1 * P.short, x2 = a2 * P.gen + b2 * P.short, sumF = U.reduce((s, x) => s + fin(x), 0);
+  const title = `[총무팀] ${P.year}년 ${P.m1}-${P.m2}월 부서운영비 정산`;
+  const body = `1. ${P.m1}월 지급 내역(${won(x1)}원)\n  가. 전일제: ${a1}명*30,000원= ${won(a1 * P.gen)}원\n  나. 반일제 근무 직원: ${b1}명*15,000원= ${won(b1 * P.short)}원\n2. ${P.m2}월 지급 내역(${won(x2)}원)\n  가. 전일제: ${a2}명*30,000원= ${won(a2 * P.gen)}원\n  나. 반일제 근무 직원: ${b2}명*15,000원= ${won(b2 * P.short)}원`;
+  return `<details class="sec" open><summary><h2>정산 결의서 (대체결의서)</h2><span class="st">${tag('bad', `미제출 ${subNo.length} · 보완 ${cntK('보완')} 남음`)}</span></summary><div class="in">
+  <div class="memo"><b class="t">시안 메모 · 정산 결의서</b><ul><li>보내 주신 9-10월 대체결의서 형식 그대로입니다. 금액은 사용액이 아니라 그 회차에 실제 지급한 금액(가지급금 → 복리후생비로 바꿈)입니다.</li><li>달별 인원은 환수·추가 지급을 반영한 최종 인원입니다(명단 변동에서 자동 계산).</li><li>지급 결의서와 달리 결의명은 "학년도"가 아니라 "${P.year}년"으로 씁니다(예시 기준).</li></ul></div>
+  <div class="kv">
+    <span>결의명·제목</span><span><span id="c-stitle">${esc(title)}</span> ${copyBtn('c-stitle')}</span>
+    <span>금액</span><span>${won(x1 + x2)}원 ${x1 + x2 === sumF ? tag('ok', '확정 지급액 합과 같음') : tag('bad', '확정 지급액 합과 다름')}</span>
+    <span>차변</span><span>관리운영비 · 운영비 · 복리후생비 · 복리후생비-일반 <span class="muted">(사업실행계획 ${P.year}학년도 부서운영(단합)비 지급 건)</span></span>
+    <span>대변</span><span>유동자산 · 기타유동자산 · 가지급금</span>
+    <span>결의내역</span><span><span class="copybox" id="c-sbody" style="display:inline-block">${esc(body)}</span> ${copyBtn('c-sbody')}</span>
+  </div>
+  <div class="row"><button class="b" type="button">명단(정산 사용액 포함) 엑셀 받기</button><button class="b" type="button">검토 결과 보고서 보기</button></div>
+</div></details>`;
+}
+
+V.set = () => `
+<div class="grid2">
+  <div class="card"><h2>기본 값 <span class="sub">앱 저장소(본인만)에만 저장</span></h2><div class="kv">
+    <span>담당자 이름</span><span><input id="setName" placeholder="메일 서명"></span>
+    <span>학교 사업자번호</span><span><input id="setBiz" placeholder="식별번호 대조"></span>
+    <span>환수 입금 계좌</span><span><input id="setAcct" placeholder="은행 계좌번호"></span>
+    <span>월 단가</span><span>일반 ${won(P.gen)}원 · 단기 ${won(P.short)}원</span>
+  </div></div>
+  <div class="card"><h2>용도 확인 단어</h2><p style="margin:0">꽃 · 비품 · 상품권 · 선물 · 포인트 · 충전기 · 키보드 · 의류 · 식재료 · 주유비 · 화장품 · 장난감</p></div>
+</div>`;
+
+function render() {
+  document.getElementById('tabs').innerHTML = [['pay', '지급'], ['settle', '정산']].map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${n}</button>`).join('');
+  document.getElementById('sideSet').setAttribute('aria-pressed', String(tab === 'set'));
+  document.getElementById('flow').innerHTML = flow();
+  document.getElementById('main').innerHTML = V[tab]();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  const r = e.target.closest('[data-unit]');
+  if (r) { sel = +r.dataset.unit; render(); document.querySelector('.det')?.scrollIntoView({block:'nearest'}); return; }
+  const c = e.target.closest('[data-copy]');
+  if (c) {
+    const el = document.getElementById(c.dataset.copy);
+    const done = () => { c.textContent = '복사됨'; setTimeout(() => { c.textContent = '복사'; }, 1500); };
+    const pick = () => { const s = getSelection(), rg = document.createRange(); rg.selectNodeContents(el); s.removeAllRanges(); s.addRange(rg); c.textContent = '선택됨 · Ctrl+C'; };
+    try { navigator.clipboard.writeText(el.innerText).then(done, pick); } catch { pick(); }
+    return;
+  }
+  const chip = e.target.closest('.chips button');
+  if (chip) chip.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === chip)));
+});
+document.getElementById('memoToggle').addEventListener('change', e => document.body.classList.toggle('nomemo', !e.target.checked));
+render();
+</script>
