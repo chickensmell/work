@@ -1,70 +1,139 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>자녀학비보조 자동화 관리 (시안)</title>
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자녀학비보조 자동화 시안</title>
+<meta name="claude:search" content="자녀학비보조 업무의 자동화 작업 10개를 순서대로 보여 주고, 작업마다 켜기·끄기, 자동 처리 범위, 시각, 기안·메일 문구를 고치는 관리 화면 시안이다. 실행 기록과 만들기 전에 준비할 것도 볼 수 있다. 지어낸 보기 자료이며 실제 발송은 하지 않는다.">
 <style>
-:root{--b:#1f4e79;--fg:#1a1c20;--sub:#5f6670;--line:#e3e5ea;--bg:#f7f8fa;--site:#1f6feb;--job:#8250df;--me:#bf5700;--ok:#2b8a3e;--warn:#c98a00;--bad:#c92a2a}
-*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Pretendard","Noto Sans KR",system-ui,sans-serif;color:var(--fg);background:var(--bg)}
-header{background:#fff;border-bottom:1px solid var(--line);padding:16px 28px;display:flex;align-items:center;gap:18px}
-header h1{margin:0;font-size:20px;color:var(--b)}header .q{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--sub)}
-.fake{color:var(--bad);font-weight:700;font-size:12px}
-.wrap{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px 28px;max-width:1400px}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:0 0 10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-.steps{display:flex;flex-direction:column;gap:8px}
-.step{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center}
-.step.on{outline:2px solid var(--b)}.step .no{width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
-.step b{display:block;font-size:14px}.step small{color:var(--sub);font-size:12px}
-.st{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}.st.done{background:#e6f4ea;color:var(--ok)}.st.run{background:#fff4d6;color:var(--warn)}.st.wait{background:#eef0f3;color:var(--sub)}.st.me{background:#fdeee3;color:var(--me)}
-.arrow{height:8px;margin-left:24px;border-left:2px dashed #c5cad3}
-.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px;position:sticky;top:12px;align-self:start}
-.panel h2{margin:0 0 4px;font-size:18px}.who{display:inline-block;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px}
-.row{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.row>span:first-child{color:var(--sub)}
-.sw{position:relative;display:inline-block;width:42px;height:24px;vertical-align:middle}.sw input{display:none}.sw i{position:absolute;inset:0;background:#c5cad3;border-radius:12px;transition:.2s}.sw i:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+i{background:var(--ok)}.sw input:checked+i:before{left:21px}
-select,input[type=text],input[type=time],textarea{font:inherit;border:1px solid #c5cad3;border-radius:6px;padding:5px 8px}textarea{width:100%;min-height:170px}
-.chip{display:inline-block;background:#eef2f8;color:var(--b);border-radius:4px;padding:0 6px;margin:0 4px 4px 0;font-size:12px;cursor:pointer;font-family:ui-monospace,Menlo,monospace}
-.note{background:#fffaf0;border:1px solid #f0dca8;border-radius:8px;padding:8px 12px;font-size:13px;color:#6b4600;margin-top:10px}.guess{background:#f3efff;border-color:#d7ccf5;color:#4b2a9a}
-.log{font-size:12px;color:var(--sub)}.log div{padding:2px 0}
-.btn{background:var(--b);color:#fff;border:0;border-radius:6px;padding:6px 14px;cursor:pointer;font:inherit}.btn.l{background:#fff;color:var(--b);border:1px solid var(--b)}
-.prev{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fbfcfd;white-space:pre-wrap;font-size:13px}
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f8,#14171d);--panel:light-dark(#fff,#1c2028);--ink:light-dark(#1d2330,#e4e8ef);--muted:light-dark(#596275,#a3acbd);--line:light-dark(#dce1e9,#323947);--sunk:light-dark(#eceff4,#272c36);
+--site:light-dark(#1f5fbf,#86b0f0);--site2:light-dark(#e6eefb,#1f2c42);--job:light-dark(#6a3fb0,#bfa0f5);--job2:light-dark(#f0eafa,#2e2542);--me:light-dark(#9a5300,#eab06a);--me2:light-dark(#fdf0dd,#3a2a16);
+--ok:light-dark(#1e7a46,#6cc896);--ok2:light-dark(#e3f3e9,#173025);--bad:light-dark(#b3261e,#f08a80);--on:light-dark(#fff,#10151f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--site);outline-offset:2px}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;max-width:1440px;margin:auto;padding:16px 24px 8px}
+h1{font-size:22px;margin:0}h2{font-size:20px;margin:0}h3{font-size:15px;margin:0 0 8px}p{margin:0}
+.mu{color:var(--muted);font-size:13px}
+.all{margin-left:auto;display:flex;gap:10px;align-items:center}
+nav{display:flex;gap:4px;max-width:1440px;margin:auto;padding:0 24px}
+nav button{border:0;background:none;padding:10px 14px;color:var(--muted);border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--site)}
+main{max-width:1440px;margin:auto;padding:18px 24px 48px}
+.now{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
+.now b{font-size:17px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;font-size:13px;color:var(--muted);align-items:center}
+.g{margin-bottom:16px}.g>h3{color:var(--muted);margin:0 0 6px}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.t{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}.t:first-child{border-top:0}
+.t.on{background:var(--site2)}
+.t .go{border:0;background:none;text-align:left;padding:11px 4px 11px 14px;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center}
+.no{font-weight:700;font-size:17px;text-align:right;color:var(--muted)}
+.t b{display:block}.t .sm{display:block;font-size:13px;color:var(--muted)}
+.t.off b{color:var(--muted)}
+.tag{display:inline-block;font-size:13px;border-radius:5px;padding:0 7px;white-space:nowrap}
+.site{background:var(--site2);color:var(--site)}.job{background:var(--job2);color:var(--job)}.me{background:var(--me2);color:var(--me)}
+.t.on .site{background:var(--panel)}
+.s{font-size:13px;white-space:nowrap;text-align:right;color:var(--muted)}.s.done{color:var(--ok)}.s.run{color:var(--site);font-weight:700}.s.stop{color:var(--bad);font-weight:700}
+.sw{display:grid;place-items:center;width:66px;min-height:44px;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}.sw i{display:block;width:42px;height:24px;border-radius:12px;background:light-dark(#aab2c0,#555e6e);position:relative}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked+i{background:light-dark(#1e7a46,#3c9a66)}.sw input:checked+i:after{left:21px}.sw input:focus-visible+i{outline:2px solid var(--site);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.sw i:after{transition:none}}
+.d{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+@media(min-width:981px){.d{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}}
+.dh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dh .sw{margin-left:auto}
+.f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 14px;padding:11px 0;border-top:1px solid var(--line)}.f>span:first-child{color:var(--muted)}
+.f ul{margin:0;padding-left:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg label{border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer;display:flex;gap:7px;align-items:center}
+.seg label:has(:checked){border-color:var(--site);background:var(--site2)}
+input[type=text],input[type=time],select,textarea{border:1px solid light-dark(#b9c1ce,#4a5263);border-radius:7px;background:var(--panel);padding:7px 10px;max-width:100%}
+input[type=text],textarea{width:100%}textarea{min-height:250px;line-height:1.6;resize:vertical;margin-top:8px}
+.ch{display:flex;flex-wrap:wrap;gap:5px}.ch button{border:1px solid var(--line);background:var(--sunk);border-radius:5px;font-size:13px;padding:3px 8px}
+.pv{white-space:pre-wrap;background:var(--sunk);border-radius:8px;padding:14px 16px;margin-top:8px}
+.b{border:1px solid light-dark(#b9c1ce,#4a5263);background:var(--panel);border-radius:7px;padding:8px 14px}.b.p{background:var(--site);border-color:var(--site);color:var(--on);font-weight:700}.b:disabled{opacity:.45;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.w{background:var(--me2);color:var(--me);border-radius:8px;padding:10px 14px;margin:12px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-bottom:16px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--line)}th{border:0;color:var(--muted);font-size:13px}td:first-child{font-weight:700}
+#say{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;visibility:hidden}#say.on{visibility:visible}
+[hidden]{display:none!important}
 </style></head><body>
-<header><h1>자녀학비보조 자동화 관리 <span style="font-weight:400;font-size:14px;color:var(--sub)">(시안)</span></h1><span class="fake">* 이름·날짜·문구는 지어낸 보기입니다</span>
-<div class="q">분기 <select><option>2027학년도 1분기</option><option>2026학년도 4분기</option></select> <span>마감일 <b>2027-03-20</b></span></div></header>
-<div class="wrap"><div>
-<div class="legend"><span><i style="background:var(--site)"></i>사이트가 혼자 함</span><span><i style="background:var(--job)"></i>예약 작업(Claude가 그룹웨어 접속)</span><span><i style="background:var(--me)"></i>담당자가 함</span></div>
-<div class="steps" id="steps"></div></div>
-<div class="panel" id="panel"></div></div>
+<header><div class="top"><h1>자녀학비보조 자동화</h1>
+<span>2027학년도 1분기</span><span class="mu">시안: 날짜·건수는 지어낸 보기이고, 실제로 보내거나 올리지 않습니다</span>
+<div class="all"><span id="allt"></span><button class="b" id="pause"></button></div></div>
+<nav role="tablist"><button role="tab" data-v="list">자동화 목록</button><button role="tab" data-v="log">실행 기록</button><button role="tab" data-v="ready">만들기 전 준비</button></nav></header>
+<main>
+<section id="v-list">
+<div class="now"><b id="nowt"></b><span id="nowd"></span></div>
+<div class="cols"><div><div class="key"><span><span class="tag job">예약 작업</span> Claude가 정한 시각에 그룹웨어 접속</span><span><span class="tag site">사이트</span> 사이트 안에서 처리</span><span><span class="tag me">담당자</span> 직접 하는 일</span></div><div id="list"></div></div>
+<div class="d" id="d"></div></div></section>
+<section id="v-log" hidden><div class="box"><h2 style="margin-bottom:12px">실행 기록</h2><table><thead><tr><th>일시</th><th>작업</th><th>결과</th></tr></thead><tbody id="logs"></tbody></table></div></section>
+<section id="v-ready" hidden><div class="box"><h2 style="margin-bottom:4px">만들기 전 준비</h2><p class="mu" style="margin-bottom:12px">지금까지 그룹웨어에서 해 본 결과를 기준으로 적었습니다.</p><table><thead><tr><th>할 일</th><th>지금 상태</th><th>필요한 것</th></tr></thead><tbody id="ready"></tbody></table></div></section>
+</main><div id="say" role="status"></div>
 <script>
-const SITE='var(--site)',JOB='var(--job)',ME='var(--me)';
-const S=[
-{t:'승인공문 기안',who:JOB,wn:'예약 작업',sub:'분기 시작 때 한 번',st:['done','완료 02-03'],auto:true,mode:'임시저장까지(상신은 직접)',modes:['임시저장까지(상신은 직접)','결재 요청까지 자동'],when:'분기 시작일 09:00 (예: 2·5·8·11월 첫 근무일)',how:'그룹웨어 기안용지에 제목·본문을 넣고 임시저장. 결재선은 금액 기준(500만원 미만 / 1,000만원 미만 / 이상)으로 맞춤.',tpl:'[제목] {학년도}학년도 {분기}분기 교직원 자녀학비보조금 신청 안내 및 접수(안)\n\n1. 관련: 교직원 복지 규정\n2. {학년도}학년도 {분기}분기 교직원 자녀학비보조금 신청을 아래와 같이 안내하고 접수하고자 합니다.\n  가. 신청 기간: {시작일} ~ {마감일}\n  나. 제출 서류: 신청서, 가족관계증명서, 납입영수증\n  다. 제출처: 총무팀',vars:['학년도','분기','시작일','마감일'],n:'첨부 파일은 그룹웨어에서 자동으로 올라가지 않을 수 있어요(지난 시험에서 안 됨). 첨부가 필요하면 확인 필요.',log:['02-03 09:01 임시저장 완료(문서 임시저장함)','02-03 10:20 담당자가 결재 요청함']},
-{t:'결재 상태 확인',who:JOB,wn:'예약 작업',sub:'기안 다음 날부터 매일',st:['done','결재 완료 02-05'],auto:true,mode:'확인만',modes:['확인만'],when:'기안 다음 날부터 매일 09:00, 완료되면 멈춤',how:'그룹웨어 기안 문서함에서 그 공문의 결재 상태를 봄. 완료되면 다음 단계(신청 안내 메일)를 시작. 반려되면 담당자에게 알림.',tpl:'',vars:[],n:'',log:['02-04 09:00 진행 중(2/3 결재)','02-05 09:00 결재 완료 → 신청 안내 메일 시작']},
-{t:'신청 안내 메일',who:JOB,wn:'예약 작업',sub:'결재 완료되면',st:['done','보냄 02-05'],auto:true,mode:'임시저장까지(보내기는 직접)',modes:['임시저장까지(보내기는 직접)','자동으로 보내기'],when:'공문 결재 완료 확인 즉시',how:'전 교직원(또는 정한 수신 그룹)에게 안내 메일. 신청서 양식과 결재 완료 공문 번호를 넣음.',tpl:'[제목] [총무팀] {학년도}학년도 {분기}분기 교직원 자녀학비보조금 신청 안내\n\n안녕하세요, 총무팀입니다.\n{학년도}학년도 {분기}분기 자녀학비보조금 신청을 아래와 같이 안내드립니다.\n\n1. 신청 기간: {시작일} ~ {마감일}\n2. 제출 서류: 신청서(붙임), 가족관계증명서, 납입영수증(고지서는 인정되지 않습니다)\n3. 해외 학교는 재학증명서(Certificate of Enrollment)를 함께 내 주세요.\n4. 관련 공문: {공문번호}',vars:['학년도','분기','시작일','마감일','공문번호'],n:'',log:['02-05 09:03 임시저장 → 담당자가 10:12에 보냄']},
-{t:'서류 스캔 올리기',who:ME,wn:'담당자',sub:'접수된 서류를 스캔해 사이트에 올림',st:['me','할 차례'],auto:null,when:'접수 기간 중 수시',how:'받은 서류를 스캔한 PDF를 사이트에 올림. 이것만 사람이 하는 일이고, 올리면 다음 단계가 자동으로 이어짐.',log:['03-10 PDF 2개(38쪽) 올림']},
-{t:'서류 판독',who:SITE,wn:'사이트',sub:'패들로 읽고 기준표 규칙으로 판정',st:['run','38쪽 중 31쪽'],auto:true,mode:'올리면 바로',modes:['올리면 바로','버튼 눌러서'],when:'PDF를 올리면 바로',how:'사이트 안 패들이 글자·자리를 읽고 판독 기준표의 양식별 칸 규칙으로 값을 뽑음. 자격·횟수 확인(재직기간·자녀 수·대학 학기 한도)과 금액·증빙 확인(영수증 꼴·장학금·학생회비·해외 선납)도 여기서 함. 못 읽은 칸은 확인 필요로.',n:'Claude 사용량 없음. 규칙은 판독 기준표 시안을 따름.',log:['03-10 14:02 31쪽 읽음, 확인 필요 4건']},
-{t:'신청자 확인 메일',who:JOB,wn:'예약 작업',sub:'소속 담당자에게 사번·소속 묻기',st:['wait','판독 끝나면'],auto:false,mode:'임시저장까지(보내기는 직접)',modes:['임시저장까지(보내기는 직접)','자동으로 보내기'],when:'판독이 끝나고 확인할 사람이 있으면',how:'신청자의 소속 담당자(병원별 인사 담당자, 교원급여 담당자 등)에게 사번·소속·직급·임용일(재직 여부)을 묻는 메일. 소속별로 나눠 보냄.',tpl:'[제목] [총무팀] {분기}분기 자녀학비보조 신청자 재직 확인 요청\n\n안녕하세요, 총무팀입니다.\n{분기}분기 자녀학비보조 신청자 명단(붙임)의 사번·소속·직급·임용일을 확인해 {회신기한}까지 회신 부탁드립니다.',vars:['분기','회신기한','명단'],log:[]},
-{t:'보완 요청 메일',who:JOB,wn:'예약 작업',sub:'빠진·틀린 서류를 신청인에게',st:['wait','판독 끝나면'],auto:false,mode:'임시저장까지(보내기는 직접)',modes:['임시저장까지(보내기는 직접)','자동으로 보내기'],when:'판독에서 ‘서류 다시 받기’가 나온 신청인마다',how:'신청인에게 무엇이 빠졌는지(예: 고지서만 냄 → 납부확인서, 해외 학교 → 재학증명서) 적어 보냄. 사이트의 보완 요청 문구를 그대로 씀.',tpl:'[제목] [총무팀] 자녀학비보조 신청 서류 보완 요청\n\n{신청인} 선생님, 안녕하세요. 총무팀입니다.\n제출하신 {분기}분기 자녀학비보조 신청 서류 중 아래 서류를 {보완기한}까지 보내 주세요.\n\n- {보완내용}',vars:['신청인','분기','보완내용','보완기한'],log:[]},
-{t:'지원내역 엑셀',who:SITE,wn:'사이트',sub:'결재 붙임 양식 그대로',st:['wait','확인 끝나면'],auto:true,mode:'확인 필요 0건이면 바로',modes:['확인 필요 0건이면 바로','버튼 눌러서'],when:'확인 필요가 모두 풀리면',how:'3분기 지원내역 엑셀 양식 그대로 만들고 소속→성명 순으로 정렬. 누적 횟수 칸 포함.',log:[]},
-{t:'지급 기안',who:JOB,wn:'예약 작업',sub:'지원내역 엑셀을 증빙으로',st:['wait','엑셀 나오면'],auto:false,mode:'임시저장까지(상신은 직접)',modes:['임시저장까지(상신은 직접)','결재 요청까지 자동'],when:'지원내역 엑셀이 확정되면',how:'지급 기안을 만들고 지원내역 엑셀을 붙임. 금액 합계로 결재선을 고름.',tpl:'[제목] {학년도}학년도 {분기}분기 교직원 자녀학비보조금 지급(안)\n\n1. 관련: {공문번호}\n2. {분기}분기 자녀학비보조금을 아래와 같이 지급하고자 합니다.\n  가. 대상: {인원}명\n  나. 금액: 금{합계}원\n붙임 지원내역 1부. 끝.',vars:['학년도','분기','공문번호','인원','합계'],n:'그룹웨어 첨부 자동 업로드가 지난 시험에서 안 됐어요. 붙임은 담당자가 직접 올려야 할 수 있음(시험 필요).',log:[]},
-{t:'마감',who:SITE,wn:'사이트',sub:'분기 닫고 백데이터에 반영',st:['wait','지급 후'],auto:true,mode:'지급 기안 결재 완료 후',modes:['지급 기안 결재 완료 후','버튼 눌러서'],when:'지급 기안 결재 완료 확인 뒤',how:'이번 분기 지원 기록을 누적 내역(백데이터)에 더하고 분기를 닫음. 다음 분기 승인공문 예약을 켬.',guess:'가정: 마감 단계는 제가 짐작해 넣은 것이에요. 실제로 하는 일이 있으면 알려 주세요.',log:[]}];
-let cur=4;
-function list(){const el=document.getElementById('steps');el.innerHTML='';S.forEach((s,i)=>{if(i) el.insertAdjacentHTML('beforeend','<div class="arrow"></div>');const d=document.createElement('div');d.className='step'+(i===cur?' on':'');d.style.setProperty('--c',s.who.replace('var(','').replace(')','')?s.who:'');d.style.cssText+=';--c:'+getComputedStyle(document.documentElement).getPropertyValue(s.who.slice(4,-1));
- d.innerHTML=`<span class="no">${i+1}</span><span><b>${s.t}</b><small>${s.wn} · ${s.sub}</small></span><span>${s.auto===null?'':`<span class="st ${s.auto?'done':'wait'}" style="margin-right:4px">${s.auto?'자동 켬':'자동 끔'}</span>`}<span class="st ${s.st[0]}">${s.st[1]}</span></span>`;d.onclick=()=>{cur=i;list();panel();};el.append(d);});}
-function fill(t){const v={학년도:'2027',분기:'1',시작일:'2027-02-10',마감일:'2027-03-20',공문번호:'총무팀-2027-00012',회신기한:'2027-03-25',신청인:'홍길동',보완내용:'납입영수증(고지서는 납부 확인이 안 되어 인정되지 않습니다)',보완기한:'2027-03-27',인원:'14',합계:'11,357,000',명단:'붙임'};return t.replace(/\{(.+?)\}/g,(m,k)=>v[k]||m);}
-function panel(){const s=S[cur],p=document.getElementById('panel'),c=getComputedStyle(document.documentElement).getPropertyValue(s.who.slice(4,-1));
- p.innerHTML=`<h2><span class="who" style="background:${c}">${s.wn}</span>${cur+1}. ${s.t}</h2><p style="color:var(--sub);margin:0 0 8px">${s.how}</p>
- ${s.auto===null?'':`<div class="row"><span>자동화</span><span><label class="sw"><input type="checkbox" id="on" ${s.auto?'checked':''}><i></i></label> <span id="onl">${s.auto?'켜짐':'꺼짐(담당자가 직접)'}</span></span></div>
- <div class="row"><span>어디까지 자동</span><span><select id="md">${s.modes.map(m=>`<option ${m===s.mode?'selected':''}>${m}</option>`).join('')}</select>${/자동으로 보내기|결재 요청까지/.test(s.mode)?' <span class="st run">밖으로 나가는 일</span>':''}</span></div>`}
- <div class="row"><span>언제</span><span>${s.when}</span></div>
- ${s.tpl?`<div class="row"><span>문구</span><span><div style="margin-bottom:4px">${s.vars.map(v=>`<span class="chip" data-v="${v}">{${v}}</span>`).join('')}<span class="log">누르면 넣어져요</span></div><textarea id="tp">${s.tpl}</textarea><div style="margin-top:6px"><b style="font-size:12px;color:var(--sub)">미리 보기(보기 값)</b><div class="prev" id="pv">${fill(s.tpl)}</div></div></span></div>`:''}
- ${s.guess?`<div class="note guess">${s.guess}</div>`:''}${s.n?`<div class="note">${s.n}</div>`:''}
- <div class="row" style="border:0"><span>실행 기록</span><span class="log">${s.log.length?s.log.map(x=>`<div>${x}</div>`).join(''):'아직 없음'}</span></div>
- <div style="display:flex;gap:8px;margin-top:6px">${s.auto===null?'<button class="btn">PDF 올리기</button>':'<button class="btn">지금 한 번 실행</button><button class="btn l">문구 저장</button>'}</div>`;
- const on=document.getElementById('on');if(on)on.onchange=()=>{s.auto=on.checked;list();panel();};
- const md=document.getElementById('md');if(md)md.onchange=()=>{s.mode=md.value;panel();};
- const tp=document.getElementById('tp');if(tp){tp.oninput=()=>{s.tpl=tp.value;document.getElementById('pv').textContent=fill(tp.value);};p.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{const a=tp.selectionStart;tp.value=tp.value.slice(0,a)+'{'+ch.dataset.v+'}'+tp.value.slice(tp.selectionEnd);tp.oninput();});}}
-list();panel();
-</script>
-<section style="padding:0 28px 30px;max-width:1400px"><div class="panel" style="position:static">
-<h2 style="font-size:16px">어떻게 돌아가나</h2>
-<ol style="margin:6px 0;padding-left:20px"><li><b style="color:var(--site)">사이트</b>가 혼자 하는 일: 서류 판독, 지원내역 엑셀, 마감. Claude 앱 안에서 돌아 그룹웨어에는 들어가지 못함.</li>
-<li><b style="color:var(--job)">예약 작업</b>: 기안·결재 확인·메일 세 가지(신청 안내, 신청자 확인, 보완 요청)·지급 기안. 정해진 시각에 Claude가 그룹웨어에 로그인해서 함. 사이트의 켜기·끄기와 문구를 읽어 그대로 따름.</li>
-<li><b style="color:var(--me)">담당자</b>: 스캔 올리기. 그리고 ‘임시저장까지’로 둔 단계는 그룹웨어에서 직접 보내거나 상신.</li></ol>
-<p class="log">처음에는 메일·기안을 모두 ‘임시저장까지’로 두고, 몇 분기 써 보고 믿을 만하면 하나씩 ‘자동으로 보내기’로 바꾸는 것을 권합니다.</p></div></section>
-</body></html>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const W={job:'예약 작업',site:'사이트',me:'담당자'};
+const DOC=['결재 요청까지 자동','임시저장까지만'],MAIL=['자동 발송','임시저장까지만'];
+const V={학년도:'2027',연도:'2027',분기:'1',신청기한:'3. 19.(금)',기준일:'2027. 3. 1.',공문번호:'총무팀-2027-00000',회신기한:'3. 26.(금)',보완기한:'3. 26.(금)',확인명단:'1. 임용일과 재직 상태: 홍길동(내과), 김가나(교양학부)\n2. 휴직·퇴직 등 변동 여부: 이다라(간호학과)',보완목록:'1. 박마바 선생님 (자녀 박사아): 납입영수증. 고지서는 납부 확인이 되지 않아 인정되지 않습니다.\n2. 최자차 선생님 (자녀 최카타): 재학증명서(해외 학교)',지급표:'대학교 9명 10,200,000원 / 고등학교 3명 1,300,000원',합계:'11,500,000'};
+const BASE='나. 지원 기준(기준일 {기준일})\n    1) 고등학교: 분기별 50만원 한도(실 납부금액), 재직 3년 미만 자녀 1명, 3년 이상 자녀 3명\n    2) 대학교: 학기당 500만원 한도(실 납부금액), 재직 3년 이상 자녀 1명, 10년 이상 자녀 3명\n  다. 제출 서류: 신청서, 가족관계증명서(또는 주민등록등본), 납입영수증 원본\n  라. 제출처: 소속 병원 인사담당자(병원), 총무팀(대학)';
+const T=[
+{g:'신청 안내',n:'승인공문 기안',w:'job',s:'분기 시작일에 기안 올리기',st:['done','3. 2. 올림'],on:1,m:DOC,when:'분기 첫 근무일',time:'09:00',next:'다음 날부터 결재 상태 확인',stop:['같은 분기 공문이 이미 있을 때','기안 화면이 열리지 않을 때'],title:'{학년도}학년도 {분기}분기 교직원 자녀학비 보조금 신청 안내',tpl:'1. 관련 근거: 교직원 자녀 학비보조에 관한 규정\n2. {연도}년 {분기}분기 교직원 자녀학비 보조금 신청을 아래와 같이 안내하고자 합니다.\n  가. 신청 기한: {신청기한}까지\n  '+BASE+'.  끝.',vars:['학년도','연도','분기','신청기한','기준일']},
+{g:'신청 안내',n:'결재 상태 확인',w:'job',s:'올린 다음 날부터 매일 보고',st:['done','3. 4. 결재 완료'],on:1,when:'기안 다음 날부터 매일, 결재가 끝나면 멈춤',time:'09:00',next:'완료되면 신청 안내 메일 발송',stop:['반려되면 사유를 알리고 멈춤','로그인이 안 되면 한 번 더 해 보고 알림'],rep:1},
+{g:'신청 안내',n:'신청 안내 메일',w:'job',s:'결재가 끝나면 전 교직원에게',st:['done','3. 4. 발송'],on:1,m:MAIL,when:'결재 완료를 확인한 즉시',to:'전 교직원(수신 그룹 지정)',next:'서류 접수',stop:['결재가 끝나지 않았을 때','같은 분기 안내를 이미 보냈을 때'],title:'[총무팀] {학년도}학년도 {분기}분기 교직원 자녀학비 보조금 신청 안내',tpl:'안녕하세요, 총무팀입니다.\n{연도}년 {분기}분기 교직원 자녀학비 보조금 신청을 아래와 같이 안내드리오니, 해당하시는 분은 기한 내 신청해 주시기 바랍니다.\n\n  가. 신청 기한: {신청기한}까지\n  '+BASE+'\n  마. 유의사항: 고지서, 통장사본은 납입영수증으로 인정되지 않습니다. 해외 학교는 재학증명서를 함께 제출해 주세요.\n\n관련 공문: {공문번호}',vars:['학년도','연도','분기','신청기한','기준일','공문번호']},
+{g:'접수와 확인',n:'스캔 서류 올리기',w:'me',s:'받은 서류를 스캔해 사이트에 올리기',st:['done','3. 22. 38쪽'],when:'접수된 서류가 모이면',next:'올리는 즉시 서류 판독 시작',stop:['전자결재로 들어온 서류는 PDF로 내려받아 함께 올려야 함']},
+{g:'접수와 확인',n:'서류 판독',w:'site',s:'읽기, 자격·횟수, 금액·증빙까지 한 번에',st:['stop','확인 필요 2건'],on:1,when:'PDF를 올리는 즉시(사이트 창을 열어 둔 동안)',next:'물어볼 것은 신청자 확인 메일, 빠진 서류는 보완 요청 메일',chk:['서류 읽기: 서류별 판독 기준표대로 칸 읽기','자격·횟수: 재직기간, 자녀 수, 지금까지 받은 횟수','금액·증빙: 영수증 금액, 장학금, 학생회비, 가족 증빙'],stop:['못 읽은 칸이나 규정에 안 맞는 건은 빼지 않고 ‘확인 필요’로 남김']},
+{g:'접수와 확인',n:'신청자 확인 메일',w:'job',s:'소속 담당자에게 사번·소속·직급·임용일 묻기',st:['run','오늘 14:00'],on:1,m:MAIL,when:'판독이 끝난 뒤 가까운 발송 시각',time:'14:00',to:'소속별 담당자(병원 인사담당, 교무팀, 총무팀)',next:'회신을 매일 확인하고, 회신이 오면 신청 건에 반영',stop:['담당자 주소가 없는 소속이 있을 때','확인할 사람이 없으면 보내지 않음'],title:'[총무팀] {연도}년 {분기}분기 자녀학비 보조금 신청자 재직 확인 요청',tpl:'안녕하세요, 총무팀입니다.\n{연도}년 {분기}분기 자녀학비 보조금 지급을 위해 신청하신 분들의 재직 사항 확인을 부탁드립니다.\n\n{확인명단}\n\n첨부한 엑셀에 사번, 소속, 직급, 임용일을 적어 {회신기한}까지 회신해 주시면 지급 일정에 맞춰 처리하겠습니다.',vars:['연도','분기','확인명단','회신기한']},
+{g:'접수와 확인',n:'보완 요청 메일',w:'job',s:'빠지거나 잘못된 서류 다시 받기',st:['run','오늘 14:00'],on:1,m:MAIL,when:'판독이 끝난 뒤 가까운 발송 시각',time:'14:00',to:'서류를 낸 곳(병원은 인사담당, 대학은 신청인)',next:'보완 서류를 스캔해 올리면 그 건만 다시 판독',stop:['받는 사람을 찾지 못할 때','보완할 서류가 없으면 보내지 않음'],title:'[총무팀] {연도}년 {분기}분기 자녀학비 보조금 서류 보완 요청',tpl:'안녕하세요, 총무팀입니다.\n{연도}년 {분기}분기 자녀학비 보조금 서류 중 아래 내용을 확인 부탁드립니다.\n\n{보완목록}\n\n{보완기한}까지 보내주시면 이번 지급에 반영하겠습니다. 이미 제출하셨거나 사정이 있으시면 편하게 말씀해 주세요.',vars:['연도','분기','보완목록','보완기한']},
+{g:'지급',n:'최종 지원내역 엑셀',w:'site',s:'결재에 붙이는 양식 그대로 만들기',st:['','확인이 끝나면'],on:1,when:'확인 필요와 보완 요청이 모두 정리되면',next:'지급 기안에 증빙으로 붙임',stop:['확인 필요가 한 건이라도 남아 있을 때','합계가 신청 건별 금액의 합과 다를 때']},
+{g:'지급',n:'지급 기안',w:'job',s:'최종 엑셀을 증빙으로 붙여 올리기',st:['','엑셀이 나오면'],on:1,m:DOC,when:'최종 엑셀이 나온 다음 근무일',time:'09:00',next:'결재 상태를 매일 확인해 보고',stop:['엑셀 합계와 기안 금액이 다를 때','금액에 맞는 결재선이 들어가지 않을 때'],title:'{학년도}학년도 교직원 자녀학비 보조금 지급 건({연도}년 {분기}분기)',tpl:'1. 관련 근거: 교직원 자녀 학비보조에 관한 규정 제4조 및 제5조\n2. 위 규정과 관련하여 {연도}년도 {분기}분기 교직원 자녀학비 보조금을 아래와 같이 지급하고자 합니다.\n  가. {연도}년도 {분기}분기 지급 내용: {지급표}\n  나. 소요예산액: {합계}원\n\n붙임  {학년도}학년도 자녀학비 보조금 지원내역({연도}년도 {분기}분기) 1부.  끝.',vars:['학년도','연도','분기','지급표','합계']},
+{g:'지급',n:'마감',w:'site',s:'지원 횟수에 더하고 분기 닫기',st:['','지급 결재 후'],on:1,when:'지급 기안 결재가 끝나면',next:'다음 분기 승인공문 예약',stop:['지급 결재가 끝나지 않았을 때'],guess:'마감은 제가 짐작해 넣은 단계입니다. 필요 없으면 빼겠습니다.'}];
+const L=[['3. 22.(월) 10:42',4,'38쪽, 12명 판독. 확인 필요 2건, 보완 요청 2건'],['3. 22.(월) 10:30',3,'PDF 2개 올림'],['3. 4.(목) 09:03',2,'전 교직원에게 발송'],['3. 4.(목) 09:00',1,'결재 완료. 신청 안내 메일로 넘어감'],['3. 3.(수) 09:00',1,'결재 진행 중(3명 중 1명 완료)'],['3. 2.(화) 09:00',0,'승인공문 결재 요청']];
+const R=[['결재 상태 확인, 메일 읽기','해 봤고 됩니다','예약 시각만 정하면 됨'],['기안·메일 임시저장','해 봤고 됩니다','없음'],['기안 결재 요청, 메일 자동 발송','아직 해 보지 않았습니다. 지금 작업 규칙은 ‘임시저장까지만’입니다','규칙 변경 동의와 첫 발송 시험'],['기안에 엑셀 붙이기','지난번에 자동 첨부가 되지 않았습니다','다른 방법으로 시험'],['금액별 결재선 넣기','사람 빼기는 되고 더하기는 되지 않았습니다','다른 방법으로 시험'],['사이트 설정을 예약 작업이 읽기','아직 만들지 않았습니다','켜기·끄기, 문구, 신청 건을 읽는 시험'],['서류 판독','사이트 창이 열려 있을 때만 움직입니다','올린 뒤 끝날 때까지 창을 열어 두기'],['받는 사람 주소','소속별 담당자 목록이 없습니다','담당자 이름과 메일 주소'],['그룹웨어 로그인','가끔 연결이 늦어 실패합니다','한 번 더 해 보고, 안 되면 알림']];
+for(const t of T){t.lv=0;t.o={title:t.title,tpl:t.tpl};}
+let cur=5,stop=false,prev=false,tm;
+const say=m=>{const e=$('#say');e.textContent=m;e.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('on'),2200)};
+const fill=s=>s.replace(/\{(.+?)\}/g,(m,k)=>V[k]??m);
+const sw=(i,id)=>`<label class="sw"><input type="checkbox" id="${id}" data-i="${i}" aria-label="${T[i].n} 자동화" ${T[i].on?'checked':''}><i></i></label>`;
+const stat=t=>t.w==='me'||t.st[0]==='done'?t.st:stop?['','멈춤']:!t.on?['','직접 처리']:t.st;
+function list(){
+ $('#list').innerHTML=[...new Set(T.map(t=>t.g))].map(g=>`<div class="g"><h3>${g}</h3><div class="list">${T.map((t,i)=>t.g!==g?'':`<div class="t ${i===cur?'on':''} ${t.on||t.w==='me'?'':'off'}"><button class="go" data-go="${i}" ${i===cur?'aria-current="true"':''}><span class="no">${i+1}</span><span><b>${t.n} <span class="tag ${t.w}" style="font-weight:400">${W[t.w]}</span></b><span class="sm">${t.s}${t.m&&t.lv?' · 임시저장까지만':''}</span></span><span class="s ${stat(t)[0]}">${stat(t)[1]}</span></button>${t.w==='me'?'<span class="sw mu">직접</span>':sw(i,'s'+i)}</div>`).join('')}</div></div>`).join('');
+ const a=T.filter(t=>t.w!=='me');$('#allt').textContent=stop?'전체 멈춤':`자동화 ${a.length}개 중 ${a.filter(t=>t.on).length}개 켜짐`;$('#pause').textContent=stop?'다시 시작':'전체 멈춤';
+ const m=[5,6].filter(i=>T[i].on),dr=m.filter(i=>T[i].lv),se=m.filter(i=>!T[i].lv),nm=x=>x.map(i=>T[i].n).join(', ');
+ $('#nowt').textContent='3. 22.(월) 오늘';
+ $('#nowd').textContent=stop?'모든 자동화가 멈춰 있습니다. 다시 시작하면 멈춘 단계부터 이어집니다.':`직접 볼 것: 판독 확인 필요 2건. ${se.length?`14:00 발송 예정: ${nm(se)}. `:''}${dr.length?`14:00 임시저장 예정: ${nm(dr)}.`:''}`;
+}
+function det(){const t=T[cur],f=(a,b)=>`<div class="f"><span>${a}</span><div>${b}</div></div>`;
+ $('#d').innerHTML=`<div class="dh"><h2>${cur+1}. ${t.n}</h2><span class="tag ${t.w}">${W[t.w]}</span>${t.w==='me'?'':sw(cur,'don')}</div><p class="mu" style="margin:4px 0 12px">${t.s}</p>
+ ${t.guess?`<p class="w">${t.guess}</p>`:''}${t.w!=='me'&&!t.on?`<p class="w">꺼져 있습니다. 직접 처리한 뒤 아래 단추를 눌러야 다음 단계로 넘어갑니다.<br><button class="b" id="did" style="margin-top:8px">직접 처리했음</button></p>`:''}
+ ${t.m?f('자동 범위',`<div class="seg" role="radiogroup" aria-label="자동 범위">${t.m.map((m,k)=>`<label><input type="radio" name="lv" value="${k}" ${t.lv===k?'checked':''}>${m}</label>`).join('')}</div>${t.lv?`<p class="mu" style="margin-top:6px">그룹웨어에서 확인하고 직접 ${t.m===DOC?'결재 요청':'발송'}을 누릅니다.</p>`:''}`):''}
+ ${f('시작 조건',t.when+(t.time?` <input type="time" id="time" aria-label="시각" value="${t.time}">`:''))}
+ ${t.to?f('받는 사람',`<input type="text" id="to" aria-label="받는 사람" value="${esc(t.to)}">`):''}
+ ${t.rep?f('보고 방법',`<select id="rep" aria-label="보고 방법"><option>Claude 채팅과 이 화면</option><option>이 화면만</option></select>`):''}
+ ${t.chk?f('함께 하는 일',`<ul>${t.chk.map(x=>`<li>${x}</li>`).join('')}</ul>`):''}
+ ${f('다음 단계',t.next)}${f(t.w==='me'?'주의할 것':'멈추거나 남기는 때',`<ul>${t.stop.map(x=>`<li>${x}</li>`).join('')}</ul>`)}
+ ${t.tpl?`<div style="border-top:1px solid var(--line);padding-top:14px"><div class="bar" style="margin:0 0 10px"><h3 style="margin:0">${t.m===DOC?'기안문':'메일'} 문구</h3><button class="b" id="pv" style="margin-left:auto">${prev?'문구 고치기':'미리 보기'}</button></div>
+ ${prev?`<div class="pv"><b>${esc(fill(t.dt??t.title))}</b>\n\n${esc(fill(t.db??t.tpl))}</div>`:`<input type="text" id="ti" aria-label="제목" value="${esc(t.dt??t.title)}"><textarea id="bo" aria-label="본문">${esc(t.db??t.tpl)}</textarea><p class="mu" style="margin:6px 0">누르면 본문에 들어가고, 보낼 때 실제 값으로 바뀝니다.</p><div class="ch">${t.vars.map(v=>`<button data-var="${v}">${v}</button>`).join('')}</div>`}
+ <div class="bar"><button class="b p" id="save">문구 저장</button><button class="b" id="reset">처음 문구로</button><span class="mu" id="dirty"></span></div></div>`:''}`;mark();}
+function mark(){const t=T[cur];if(!t.tpl)return;const d=(t.dt??t.title)!==t.title||(t.db??t.tpl)!==t.tpl;$('#save').disabled=!d;$('#dirty').textContent=d?'저장하지 않은 수정이 있습니다':'';$('#reset').disabled=!d&&t.title===t.o.title&&t.tpl===t.o.tpl;}
+function view(v){for(const x of ['list','log','ready'])$('#v-'+x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T[cur],q=b.dataset;
+ if(q.v)view(q.v);else if(q.go){cur=+q.go;prev=false;list();det();if(innerWidth<981)$('#d').scrollIntoView();else $('#d').scrollTop=0;document.querySelector(`[data-go="${cur}"]`).focus({preventScroll:true});}
+ else if(b.id==='pause'){stop=!stop;list();}
+ else if(b.id==='did'){t.st=['done','직접 처리함'];list();say('다음 단계로 넘어갑니다');}
+ else if(b.id==='pv'){prev=!prev;det();}
+ else if(b.id==='save'){t.title=t.dt??t.title;t.tpl=t.db??t.tpl;delete t.dt;delete t.db;mark();say('문구를 저장했습니다. 다음 실행부터 씁니다');}
+ else if(b.id==='reset'){t.title=t.o.title;t.tpl=t.o.tpl;delete t.dt;delete t.db;det();say('처음 문구로 되돌렸습니다');}
+ else if(q.var){const a=$('#bo'),s=a.selectionStart;a.setRangeText('{'+q.var+'}',s,a.selectionEnd,'end');t.db=a.value;a.focus();mark();}
+});
+document.addEventListener('input',e=>{const t=T[cur];if(e.target.id==='ti')t.dt=e.target.value;else if(e.target.id==='bo')t.db=e.target.value;else if(e.target.id==='to')t.to=e.target.value;else if(e.target.id==='time')t.time=e.target.value;else return;mark();});
+document.addEventListener('change',e=>{const x=e.target;if(x.dataset.i){const id=x.id;T[x.dataset.i].on=x.checked?1:0;list();det();document.getElementById(id)?.focus({preventScroll:true});}else if(x.name==='lv'){T[cur].lv=+x.value;list();det();document.querySelector('[name=lv]:checked').focus({preventScroll:true});}});
+$('#logs').innerHTML=L.map(([d,i,r])=>`<tr><td>${d}</td><td>${i+1}. ${T[i].n}</td><td>${r}</td></tr>`).join('');
+$('#ready').innerHTML=R.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+list();det();view('list');
+}
+</script></body></html>
