@@ -315,7 +315,7 @@ function months(from, to) {
 }
 const ym = m => m == null ? '' : `${Math.floor(m / 12)}년${m % 12}개월`;
 const childKey = (sab, name) => sab + '|' + String(name).trim();
-const bankStd = b => { b = String(b || '').trim(); return DB.settings.bankAlias[b] || b; };
+const bankStd = b => { b = String(b || '').trim(); return DB.settings.bankAlias[b] || (!BANKS.includes(b) && BANKS.includes(b + '은행') ? b + '은행' : b); };
 const qBase = (y, q) => `${y}-${String([3, 6, 9, 12][q - 1]).padStart(2, '0')}-01`;
 const Q = () => DB.quarters[DB.cur];
 const qLabel = q => q ? `${q.year}년 ${q.q}분기` : '';
@@ -1390,7 +1390,7 @@ JSON 하나만 답하세요:
 const ORG_MAP = [[/분당/, '분당차병원'], [/강남/, '강남차병원'], [/일산/, '일산차병원'], [/구미/, '구미차병원']];
 const ORG_MAP2 = [...ORG_MAP, [/차의과학대|의과학대|판교|포천|대학원|대학$/, '차의과학대학교']];
 const orgOf = w => { const x = String(w || '').replace(/\s/g, ''); const h = ORG_MAP.find(([re]) => re.test(x)); if (h) return h[1]; if (/의학전문대학원|의전원/.test(x)) return ''; // 의전원만 적으면 병원 소속(어느 병원인지는 명부)
-  return (ORG_MAP2.find(([re]) => re.test(x)) || [0, ''])[1] || (/대학$|전공$|학과$|학부$/.test(x) ? '차의과학대학교' : ''); };
+  return (ORG_MAP2.find(([re]) => re.test(x)) || [0, ''])[1] || (/대학$|전공$|학과$|학부$/.test(x) && !/의학과$/.test(x) ? '차의과학대학교' : ''); };
 function orgGuess(f, raw) {
   const med = /의학전문대학원|의전원/.test(String(f.workplace || '') + (f.dept || '')) && !ORG_MAP.some(([re]) => re.test(String(f.workplace || '') + (f.dept || '')));
   const o = med ? '' : orgOf(f.workplace) || orgOf(f.dept); if (o) return {org: o};
@@ -1413,6 +1413,13 @@ function groupPages(pages, fileName) {
   }
   return groups;
 }
+function termOf(t) {
+  const s = String(t || '').replace(/\s/g, ''); let m;
+  if ((m = s.match(/^([1-4])\/4(분기)?$/)) || (m = s.match(/^(?:20\d\d(?:학년도|년)?)?([1-4])(?:\/4)?분기$/))) return {k: 'q', n: +m[1]};
+  if ((m = s.match(/^(20\d\d)(?:학년도|년)?[\/-]?([12])(?:학기)?$/))) return {k: 's', y: +m[1], n: +m[2]};
+  if ((m = s.match(/^([12])학기$/))) return {k: 's', n: +m[1]};
+  return null;
+}
 function groupRows(groups, q) {
   const head = ['구분', '소속', '부서', '직급', '교번/사번', '신청서 사번', '성명', '교원/직원', '임용일자', '자녀성명', '학교명', '학년', '신청금액', '영수증항목', '계좌구분', '은행', '계좌번호',
     '신청서', '신청서확인란', '가족관계증명서', '납입영수증', '영수증형태', '국외', '접수일', '확인필요', '쪽'];
@@ -1429,7 +1436,7 @@ function groupRows(groups, q) {
         const nn = nm(f.name); const byStaff = Object.values(DB.staff).filter(s => /^[PU]\d+$/i.test(s.sab || '') && ((raw && (s.hospNos || []).includes(raw)) || (nn && nm(s.name) === nn)));
         const H = histIdx(); const byHist = H && nn && H.sabsOf[nn] ? [...H.sabsOf[nn]].filter(x => /^[PU]\d+$/i.test(x)) : [];
         const cand = [...new Set([...byStaff.map(s => s.sab.toUpperCase()), ...byHist.map(x => x.toUpperCase())])];
-        if (cand.length === 1) { sabOut = cand[0]; chk.push(`신청서 사번 ${raw || '빈칸'} → ${byStaff.length ? '명부' : '지난 지원기록'}에서 이름으로 찾은 ${cand[0]}(확인)`); }
+        if (cand.length === 1) { sabOut = cand[0]; if (!(H && (H.bySab[cand[0]] || []).some(x => normKid(x[3]) === nm(st.name)))) chk.push(`신청서 사번 ${raw || '빈칸'} → ${byStaff.length ? '명부' : '지난 지원기록'}에서 이름으로 찾은 ${cand[0]}(확인)`); }
         else chk.push(`${raw ? `신청서 사번 ${raw}(학교 사번 P·U 아님)` : '신청서에 사번 없음'}${cand.length > 1 ? `, 같은 이름 사번 ${cand.join('·')}` : ''}: 메타ERP 지출처에서 사번 확인`);
       }
       else { const ms = DB.staff[raw.toUpperCase()];
@@ -1452,13 +1459,16 @@ function groupRows(groups, q) {
         if (r.currency && r.currency !== 'KRW') chk.push(`${r.page}쪽 외화(${r.currency}) 납부, 환산 확인`);
         const abroad = (r.currency && r.currency !== 'KRW') || st.country;
         (r.paid_dates || []).forEach(d => { const t = new Date(d); if (!isNaN(t) && (t < lo || t > hi)) chk.push(`${r.page}쪽 납부일 ${d}(${t < lo ? '이전 분기에 낸 서류인지' : abroad ? '해외학교 선납분인지' : '이번 분기 납부인지'} 확인)`); });
+        const tm = termOf(r.term), want = kind === '고등학생' ? q.q : q.q < 3 ? 1 : 2;
+        if (!abroad && tm && tm.k === (kind === '고등학생' ? 'q' : 's') && (tm.n !== want || (tm.y && tm.y !== q.year))) chk.push(`${r.page}쪽 영수증은 ${tm.y ? tm.y + '년 ' : ''}${tm.n}${tm.k === 'q' ? '분기' : '학기'}분(이번 신청과 다름, 이전 서류인지 확인)`);
+        const ft = termOf(st.term); if (!abroad && kind === '대학생' && tm && ft && tm.k === 's' && ft.k === 's' && tm.n !== ft.n) chk.push(`신청서는 ${ft.n}학기, ${r.page}쪽 영수증은 ${tm.n}학기(확인)`);
         (r.items || []).filter(i => /학생회|동문회|동창회|student\s*(union|association|activity)|alumni/i.test(i.name || '')).forEach(i => chk.push(`${r.page}쪽 ${i.name} 포함(신청금액에서 뺐는지 확인)`));
         if (r.scholarship) chk.push(`${r.page}쪽 장학금·감면 ${won(r.scholarship)}원`);
       });
       if (st.country || rc.some(r => r.currency && r.currency !== 'KRW')) chk.push(g.enroll ? `해외학교: 재학증명서 ${g.enroll.join('·')}쪽 있음, 분기·학기 다르니 납부 시기 확인` : '해외학교: 재학증명서(Certificate of Enrollment) 추가 제출 요청');
-      const famOk = g.family.some(x => (x.members || []).some(m => nm(m).includes(nm(st.name)) || nm(st.name).includes(nm(m))));
+      const famOk = g.family.some(x => (x.members || []).some(m => nm(m) && (nm(m).includes(nm(st.name)) || nm(st.name).includes(nm(m)))) || (nm(x.person) === nm(st.name) && (x.members || []).some(m => nm(m) === nm(f.name))));
       if (!g.family.length) chk.push('가족 증빙 없음'); else if (!famOk) chk.push('가족 증빙에 자녀 이름이 안 보임(확인)');
-      const items = krw.length ? krw.flatMap(r => (r.items || []).map(i => `${String(i.name).replace(/[:;]/g, ' ')}:${num(i.amount) || 0}`)).join('; ') : '';
+      const items = krw.length ? krw.flatMap(r => (r.items || []).map(i => `${String(i.name).replace(/[:;]/g, ' ')}:${num(i.amount) || 0}${r.issuer_kind === '학원' && /^교육비/.test(String(i.name).trim()) ? '(인정)' : ''}`)).join('; ') : '';
       const hosp = g.family.find(x => x.type === '인사화면' && x.sabun);
       if (hosp && !raw) chk.push(`인사화면 사원번호 ${hosp.sabun}`);
       const acc = f.account && f.account.number ? f.account : null;
@@ -1607,9 +1617,10 @@ function importRows(head, rows, doneMsg) {
         docs: {form: has('form') ? yesv(r[I.form]) : true, pledge: has('pledge') ? yesv(r[I.pledge]) : true, family: yes(r[I.fam]), receipt: yes(r[I.rec]), receiptType: has('rtype') && String(r[I.rtype]).trim() ? String(r[I.rtype]).trim() : '원본'},
         judge: /불가|제외/.test(String(r[0])) ? '제외' : '', reason: /불가|제외/.test(String(r[0])) ? `${String(r[0]).trim()}: ${String(r[I.bojik] || '').trim()}` : '', received: has('recv') ? ymd(r[I.recv]) : ''});
       // 같은 분기에 같은 신청인·자녀·구분이 있으면 새로 넣지 않고 바뀐 내용만 고침(판정·사유는 그대로)
-      const old = q.apps.find(a => a.kind === kind && normKid(a.child) === normKid(child) && (a.sab === sab || (st.name && staffName(a.sab) === st.name)));
+      const old = q.apps.find(a => a.kind === kind && normKid(a.child) === normKid(child) && (a.sab === sab || (st.name && staffName(a.sab) === st.name))) || nearKid(q, rows, I, {sab, kind, child, school, grade: String(r[I.grade] ?? '')});
       if (r.src) { na.src = [r.src]; const fx = fxFrom(r.src.receipts); if (fx.length) na.fx = fx; }
       if (!old) { q.apps.push(na); n++; if (DRY) DRY.hit.push({id: na.id, r, how: ''}); continue; }
+      if (r.src) noteMerge(old, na, child);
       const ch = mergeApp(old, na, has('items') && String(r[I.items]).trim());
       if (r.src) old.src = [...(old.src || []), r.src].slice(-3);
       if (na.fx && !(SCAN_IMPORT && old.fx)) { old.fx = na.fx; fxApply(old); }
@@ -1627,6 +1638,18 @@ function importRows(head, rows, doneMsg) {
 }
 
 // 다시 올린 신청 건을 기존 건에 합침. 빈 값은 덮지 않고, 서류는 O로만 바꿈. 바뀐 항목 이름 목록을 돌려줌
+// 한 글자만 다르고 신청인·학교·학년이 같으면 같은 자녀. 형제가 함께 올라온 경우는 제외
+function nearKid(q, rows, I, n) {
+  const a1 = normKid(n.child), c = q.apps.filter(a => { const b = normKid(a.child); return a.sab === n.sab && a.kind === n.kind && normKid(a.school) === normKid(n.school) && num(a.grade) === num(n.grade) && b.length === a1.length && b.length > 1 && [...b].filter((x, i) => x !== a1[i]).length === 1 && !rows.some(r => normKid(r[I.child]) === b); });
+  return c.length === 1 ? c[0] : undefined;
+}
+// 확인 메모(needCheck)만 바꾸고 신청값은 안 바꿈
+function noteMerge(old, na, child) {
+  const key = m => m.replace(/\([^()]*\)$/, '').trim(), nw = splitNote(na.needCheck).filter(m => !/^신청서 사번 .*→|^신청서에 사번 없음|^인사화면 사원번호/.test(m) || String(old.sab).startsWith('TEMP-'));
+  if (normKid(old.child) !== normKid(child)) nw.unshift(`자녀 이름이 다름: 입력된 이름 ${old.child}, 이번 서류 ${child}(확인)`);
+  const ks = new Set(nw.map(key));
+  old.needCheck = [...splitNote(old.needCheck).filter(m => !ks.has(key(m)) && !(na.docs.family && /^가족 증빙/.test(m))), ...nw].join(' / ');
+}
 function mergeApp(old, na, realItems) {
   const ch = [], diff = []; const has = x => x !== '' && x != null && !(Array.isArray(x) && !x.length);
   const set = (k, label, v, fmt = x => x) => { if (v === '' || v == null) return; if (JSON.stringify(old[k]) !== JSON.stringify(v)) { if (SCAN_IMPORT && has(old[k])) { diff.push(`${label} ${fmt(v)}`); return; } ch.push(`${label} ${fmt(old[k]) || '없음'}→${fmt(v)}`); old[k] = v; } };
