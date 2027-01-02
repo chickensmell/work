@@ -1,6 +1,6 @@
 // ================= 자동화 시안에서 더한 것 (가짜 자료, 저장·발송·ERP 입력 없음)
 const KR = iso => { if (!iso) return ''; const [, m, d] = iso.split('-').map(Number); return `${m}. ${d}.(${wd(iso)})`; };
-const D = {k: 'D', t: '2027-04-26', annual: 2, avg: 7500000, bud: [600000000, 0], budOk: false, memos: [], off: false, log: []};
+const D = {k: 'D', t: '2027-04-26', annual: 2, avg: 7800000, bud: [600000000, 0], budOk: false, memos: [], off: false, log: []};
 let cur = 'read', pvw = true;
 const W = {job: ['예약 작업', 'info'], site: ['사이트', 'ok'], me: ['담당자', 'warn']};
 const DOC = ['결재 요청까지 자동', '임시저장까지만'], MAIL = ['자동 발송', '임시저장까지만'], ERP = ['입력·첨부까지 자동, 결재 요청은 내가'];
